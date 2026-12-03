@@ -683,6 +683,50 @@ html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chi
   color: var(--ztu-ink-secondary);
 }
 
+.ztu-update-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--ztu-orange-border);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-orange-soft);
+  color: var(--ztu-orange-ink);
+  font-size: 0.78125rem;
+  font-weight: 700;
+}
+
+.ztu-update-pill__link {
+  color: var(--ztu-orange-ink) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.ztu-update-pill__link:hover {
+  text-decoration: underline !important;
+}
+
+.ztu-update-pill__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--ztu-radius-tag);
+  background: transparent;
+  color: var(--ztu-orange-ink);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ztu-update-pill__close:hover {
+  background: rgba(238, 120, 28, 0.16);
+}
+
 /* ==========================================================================
    COMMAND DIALOG (Native <dialog> Ctrl+K Quick Navigation)
    ========================================================================== */

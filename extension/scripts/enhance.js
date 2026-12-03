@@ -740,7 +740,7 @@
         .filter((t) => !isDuplicate(t))
         .map((t) => (t.type === 'text' ? t.value : t.label))
         .join('')
-        .replace(/[\s:;,.\-–—]+/g, '');
+        .replace(/[\s:;,.\-\u2013\u2014]+/g, '');
       if (!leftover) {
         note.classList.add('ztu-legacy-hidden');
         return;
@@ -915,6 +915,38 @@
       head.append(textWrap, tabs);
       head.classList.add('ztu-sfee-head-row');
     }
+
+    const classifyFee = () => {
+      page.querySelectorAll('.sfee-summary').forEach((summary) => {
+        const cls = summary.className || '';
+        const badgeText = (summary.querySelector('.sfee-summary__badge')?.textContent || '').trim().toLowerCase();
+        const isOk = /sfee-summary--(ok|paid|zero|overpay|credit)/.test(cls)
+          || badgeText.includes('немає')
+          || badgeText.includes('оплачено')
+          || badgeText.includes('переплата');
+        const isDebt = !isOk && (cls.includes('sfee-summary--debt') || badgeText.includes('сплатити') || badgeText.includes('борг'));
+        summary.dataset.ztuFeeState = isDebt ? 'debt' : 'ok';
+      });
+
+      page.querySelectorAll('.sfee-history__item').forEach((item) => {
+        const amountEl = item.querySelector('.sfee-history__amount');
+        if (!amountEl) return;
+        const txt = amountEl.textContent.trim();
+        const cls = `${item.className || ''} ${amountEl.className || ''}`.toLowerCase();
+        let sign = 'neutral';
+        if (txt.startsWith('+') || /(plus|pay|paid|credit|income|in\b)/.test(cls)) {
+          sign = 'plus';
+        } else if (/^[-−\u2212]/.test(txt) || /(minus|charge|debt|out\b)/.test(cls)) {
+          sign = 'minus';
+        }
+        amountEl.dataset.ztuSign = sign;
+        item.dataset.ztuSign = sign;
+      });
+    };
+
+    classifyFee();
+    const obs = new MutationObserver(() => requestAnimationFrame(classifyFee));
+    obs.observe(page, { childList: true, subtree: true });
   };
 
   const enhanceIndividualPlanPage = () => {
@@ -1068,6 +1100,85 @@
     updateThemeButtons();
   };
 
+  const checkUpdateNotice = () => {
+    const actions = document.querySelector('.ztu-topbar__actions');
+    if (!actions || actions.querySelector('.ztu-update-pill')) return;
+
+    const showPill = (info) => {
+      if (!info?.available || !info.latestVersion) return;
+      try {
+        if (localStorage.getItem('ztu_dismissed_update') === info.latestVersion) return;
+      } catch {}
+      if (actions.querySelector('.ztu-update-pill')) return;
+
+      const pill = document.createElement('div');
+      pill.className = 'ztu-update-pill';
+      pill.innerHTML = `
+        <a href="${info.url || 'https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest'}" target="_blank" rel="noopener noreferrer" class="ztu-update-pill__link" title="Доступна нова версія розширення Кабінет Політехніки">Оновлення v${info.latestVersion}</a>
+        <button type="button" class="ztu-update-pill__close" aria-label="Сховати повідомлення про оновлення" title="Сховати">×</button>
+      `;
+      pill.querySelector('.ztu-update-pill__close').addEventListener('click', () => {
+        try { localStorage.setItem('ztu_dismissed_update', info.latestVersion); } catch {}
+        pill.remove();
+      });
+      actions.prepend(pill);
+    };
+
+    const api = typeof browser !== 'undefined' && browser.runtime ? browser : (typeof chrome !== 'undefined' && chrome.runtime ? chrome : null);
+    if (api?.runtime?.sendMessage) {
+      let done = false;
+      const finish = (info) => {
+        if (done) return;
+        done = true;
+        showPill(info);
+      };
+      try {
+        const p = api.runtime.sendMessage({ type: 'ztu:check-update', force: false }, finish);
+        if (p && typeof p.then === 'function') p.then(finish).catch(() => {});
+      } catch {}
+      return;
+    }
+
+    // Fallback check for Userscript builds
+    const current = window.__ZTU_VERSION__;
+    if (!current) return;
+    const parseVer = (v) => String(v || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+    const isNewer = (a, b) => {
+      const pa = parseVer(a), pb = parseVer(b);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        if ((pa[i] || 0) > (pb[i] || 0)) return true;
+        if ((pa[i] || 0) < (pb[i] || 0)) return false;
+      }
+      return false;
+    };
+    try {
+      const raw = localStorage.getItem('ztu_us_update_cache');
+      const cached = raw ? JSON.parse(raw) : null;
+      if (cached && cached.currentVersion === current && (Date.now() - (cached.checkedAt || 0)) < 6 * 60 * 60 * 1000) {
+        showPill(cached);
+        return;
+      }
+    } catch {}
+    fetch('https://api.github.com/repos/mallardask-ops/The-Amazing-Digital-University/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.tag_name) return;
+        const latestVersion = String(data.tag_name).replace(/^v/i, '').trim();
+        const info = {
+          available: isNewer(latestVersion, current),
+          currentVersion: current,
+          latestVersion,
+          url: data.html_url || 'https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest',
+          checkedAt: Date.now()
+        };
+        try { localStorage.setItem('ztu_us_update_cache', JSON.stringify(info)); } catch {}
+        showPill(info);
+      })
+      .catch(() => {});
+  };
+
   const init = () => {
     loadBrandFont();
     enhanceCabinetShell();
@@ -1078,6 +1189,7 @@
     enhanceSessionPage();
     enhanceLoginPage();
     enhanceChangePasswordPage();
+    checkUpdateNotice();
 
     document.addEventListener('ztu:prefs-changed', updateThemeButtons);
   };

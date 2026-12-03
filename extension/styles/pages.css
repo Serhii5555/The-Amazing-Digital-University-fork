@@ -1356,10 +1356,13 @@ html[data-ztu-enabled="true"] .elective-results .er-prog {
 }
 
 html[data-ztu-enabled="true"] .elective-results .ztu-er-prio {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 html[data-ztu-enabled="true"] .elective-results .er-prio-label {
@@ -1367,23 +1370,33 @@ html[data-ztu-enabled="true"] .elective-results .er-prio-label {
   color: var(--ztu-ink-secondary) !important;
   font-size: 0.75rem !important;
   font-weight: 600 !important;
+  line-height: 1.2 !important;
   margin: 0 !important;
   padding: 0 !important;
-  white-space: nowrap;
+  white-space: nowrap !important;
 }
 
 html[data-ztu-enabled="true"] .elective-results .er-badge {
   position: static !important;
   top: auto !important;
   right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: 32px !important;
   height: 32px !important;
   min-width: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   border-radius: var(--ztu-radius-tag) !important;
   background: var(--ztu-blue-deep) !important;
   color: #FFFFFF !important;
   font-size: 0.875rem !important;
   font-weight: 700 !important;
+  line-height: 1 !important;
   box-shadow: none !important;
   font-variant-numeric: tabular-nums;
 }
@@ -1591,27 +1604,41 @@ html[data-ztu-enabled="true"] .sfee-pay {
   color: var(--ztu-ink) !important;
 }
 
-html[data-ztu-enabled="true"] .sfee-summary--debt {
+html[data-ztu-enabled="true"] .sfee-summary--debt,
+html[data-ztu-enabled="true"] .sfee-summary[data-ztu-fee-state="debt"] {
   background: var(--ztu-red-soft) !important;
   border: 1px solid rgba(229, 62, 35, 0.28) !important;
 }
 
 html[data-ztu-enabled="true"] .sfee-summary--ok,
 html[data-ztu-enabled="true"] .sfee-summary--zero,
-html[data-ztu-enabled="true"] .sfee-summary--paid {
+html[data-ztu-enabled="true"] .sfee-summary--paid,
+html[data-ztu-enabled="true"] .sfee-summary--overpay,
+html[data-ztu-enabled="true"] .sfee-summary[data-ztu-fee-state="ok"] {
   background: var(--ztu-green-soft) !important;
-  border: 1px solid rgba(76, 173, 59, 0.32) !important;
+  border: 1px solid rgba(76, 173, 59, 0.34) !important;
 }
 
 html[data-ztu-enabled="true"] .sfee-summary__badge {
   background: var(--ztu-surface) !important;
-  border: 1px solid var(--ztu-red) !important;
+  border: 1px solid var(--ztu-green) !important;
   box-shadow: none !important;
-  color: var(--ztu-red-ink) !important;
+  color: var(--ztu-green-ink) !important;
   border-radius: var(--ztu-radius-tag) !important;
 }
 
+html[data-ztu-enabled="true"] .sfee-summary--debt .sfee-summary__badge,
+html[data-ztu-enabled="true"] .sfee-summary[data-ztu-fee-state="debt"] .sfee-summary__badge {
+  border-color: var(--ztu-red) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
 html[data-ztu-enabled="true"] .sfee-summary__amount {
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-summary--debt .sfee-summary__amount,
+html[data-ztu-enabled="true"] .sfee-summary[data-ztu-fee-state="debt"] .sfee-summary__amount {
   color: var(--ztu-red-ink) !important;
 }
 
@@ -1745,7 +1772,33 @@ html[data-ztu-enabled="true"] .sfee-history__icon {
   border-radius: var(--ztu-radius-control) !important;
 }
 
+html[data-ztu-enabled="true"] .sfee-history__item[data-ztu-sign="plus"] .sfee-history__icon {
+  background: var(--ztu-green-soft) !important;
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-history__item[data-ztu-sign="minus"] .sfee-history__icon {
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
 html[data-ztu-enabled="true"] .sfee-history__amount {
+  color: var(--ztu-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-history__amount[data-ztu-sign="plus"],
+html[data-ztu-enabled="true"] .sfee-history__item--payment .sfee-history__amount,
+html[data-ztu-enabled="true"] .sfee-history__item--pay .sfee-history__amount,
+html[data-ztu-enabled="true"] .sfee-history__amount--plus,
+html[data-ztu-enabled="true"] .sfee-history__amount--in {
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-history__amount[data-ztu-sign="minus"],
+html[data-ztu-enabled="true"] .sfee-history__item--charge .sfee-history__amount,
+html[data-ztu-enabled="true"] .sfee-history__amount--minus,
+html[data-ztu-enabled="true"] .sfee-history__amount--out {
   color: var(--ztu-red-ink) !important;
 }
 

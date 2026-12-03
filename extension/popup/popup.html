@@ -16,6 +16,14 @@
   </header>
 
   <main class="pop-main">
+    <div id="pop-update" class="pop-update" hidden>
+      <div class="pop-update__text">
+        <strong>Доступне оновлення</strong>
+        <span id="pop-update-ver"></span>
+      </div>
+      <a id="pop-update-link" href="https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest" target="_blank" rel="noopener" class="pop-update__btn">Завантажити</a>
+    </div>
+
     <div class="pop-row pop-row--toggle">
       <div>
         <div class="pop-label">Новий інтерфейс</div>
@@ -51,8 +59,10 @@
     </nav>
 
     <div class="pop-footer">
-      <a href="../welcome/welcome.html" target="_blank" rel="noopener" class="pop-about">Про розширення та підтримка</a>
+      <a href="../welcome/welcome.html" target="_blank" rel="noopener" class="pop-about">Про розширення</a>
+      <button type="button" id="btn-check-update" class="pop-about pop-about--btn">Перевірити оновлення</button>
     </div>
+    <div id="pop-version" class="pop-version"></div>
   </main>
 
   <script src="popup.js"></script>

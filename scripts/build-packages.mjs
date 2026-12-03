@@ -125,13 +125,16 @@ const chromiumZip = path.join(DIST, `ztu-cabinet-chromium-v${VERSION}.zip`);
 createZip(chromiumDir, chromiumZip);
 
 // 2. Firefox (Firefox Desktop, Zen, Floorp, LibreWolf, Waterfox, Firefox Android)
+const FIREFOX_ID = 'ztu-cabinet-ui@mallar2d.dev';
+const REPO_SLUG = 'mallardask-ops/The-Amazing-Digital-University';
 const firefoxDir = path.join(DIST, 'firefox');
 copyExtensionTree(firefoxDir, (m) => {
   m.background = { scripts: ['scripts/background.js'] };
   m.browser_specific_settings = {
     gecko: {
-      id: 'ztu-cabinet-ui@mallar2d.dev',
-      strict_min_version: '109.0'
+      id: FIREFOX_ID,
+      strict_min_version: '109.0',
+      update_url: `https://raw.githubusercontent.com/${REPO_SLUG}/main/updates.json`
     },
     gecko_android: {
       strict_min_version: '120.0'
@@ -140,6 +143,21 @@ copyExtensionTree(firefoxDir, (m) => {
 });
 const firefoxXpi = path.join(DIST, `ztu-cabinet-firefox-v${VERSION}.xpi`);
 createZip(firefoxDir, firefoxXpi);
+
+// Update self-hosted Firefox updates.json manifest at repository root
+const updatesManifest = {
+  addons: {
+    [FIREFOX_ID]: {
+      updates: [
+        {
+          version: VERSION,
+          update_link: `https://github.com/${REPO_SLUG}/releases/download/v${VERSION}/ztu-cabinet-firefox-v${VERSION}.xpi`
+        }
+      ]
+    }
+  }
+};
+fs.writeFileSync(path.join(ROOT, 'updates.json'), JSON.stringify(updatesManifest, null, 2) + '\n', 'utf8');
 
 // 3. Safari Web Extension source (for Xcode safari-web-extension-converter on macOS/iOS)
 const safariDir = path.join(DIST, 'safari');
@@ -166,6 +184,8 @@ const userscript = `// ==UserScript==
 // @author       Шевчук Едуард Леонідович (@mallar2d)
 // @match        https://cabinet.ztu.edu.ua/*
 // @match        https://newcabinet.ztu.edu.ua/*
+// @updateURL    https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
+// @downloadURL  https://github.com/${REPO_SLUG}/releases/latest/download/ztu-cabinet.user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
@@ -173,6 +193,7 @@ const userscript = `// ==UserScript==
 (() => {
   'use strict';
 
+  window.__ZTU_VERSION__ = ${JSON.stringify(VERSION)};
   const ZTU_CSS = ${JSON.stringify(cssBundle)};
 
   const injectStyles = () => {
@@ -202,9 +223,11 @@ ${enhanceJs}
 `;
 
 const userscriptPath = path.join(DIST, `ztu-cabinet-v${VERSION}.user.js`);
+const userscriptLatestPath = path.join(DIST, 'ztu-cabinet.user.js');
 fs.writeFileSync(userscriptPath, userscript, 'utf8');
+fs.writeFileSync(userscriptLatestPath, userscript, 'utf8');
 
-const artifacts = [chromiumZip, firefoxXpi, safariZip, userscriptPath];
+const artifacts = [chromiumZip, firefoxXpi, safariZip, userscriptPath, userscriptLatestPath];
 const checksumLines = artifacts.map((p) => {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   return `${hash}  ${path.basename(p)}`;
