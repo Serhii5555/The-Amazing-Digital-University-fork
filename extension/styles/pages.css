@@ -494,7 +494,107 @@ html[data-ztu-enabled="true"] #schedule .pair-description-note i {
 html[data-ztu-enabled="true"] #schedule .pair-description-note a {
   color: var(--ztu-blue) !important;
   text-decoration: underline !important;
-  word-break: break-all !important;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+/* Note body: keeps the teacher's line breaks; raw view keeps every space too */
+html[data-ztu-enabled="true"] #schedule .ztu-note-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-note-text,
+html[data-ztu-enabled="true"] #schedule .ztu-note-raw {
+  display: block;
+  width: 100%;
+  white-space: pre-line !important;
+  overflow-wrap: anywhere !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-note-raw {
+  white-space: pre-wrap !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-note-text[hidden],
+html[data-ztu-enabled="true"] #schedule .ztu-note-raw[hidden] {
+  display: none !important;
+}
+
+/* Compact link chip that stands in for a long duplicate URL */
+html[data-ztu-enabled="true"] #schedule .pair-description-note a.ztu-note-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 7px !important;
+  margin: 0 2px;
+  border: 1px solid var(--ztu-blue-ring) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: var(--ztu-blue-soft) !important;
+  color: var(--ztu-blue) !important;
+  font-weight: 600;
+  line-height: 1.6;
+  text-decoration: none !important;
+  vertical-align: baseline;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-note a.ztu-note-chip::after {
+  content: "\2197";
+  margin-left: 3px;
+  font-weight: 400;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-note a.ztu-note-chip:hover {
+  border-color: var(--ztu-blue) !important;
+  background: var(--ztu-surface) !important;
+}
+
+/* Subtle "Original / Clean view" toggle */
+html[data-ztu-enabled="true"] #schedule .ztu-note-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 28px;
+  padding: 2px 8px !important;
+  margin: 0 0 0 -8px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  font: inherit;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: color var(--ztu-dur-fast) ease, background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-note-toggle:hover,
+html[data-ztu-enabled="true"] #schedule .ztu-note-toggle[aria-pressed="true"] {
+  color: var(--ztu-blue) !important;
+  background: var(--ztu-surface) !important;
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-note-toggle:focus-visible,
+html[data-ztu-enabled="true"] #schedule .pair-description-note a:focus-visible {
+  outline: 2px solid var(--ztu-blue) !important;
+  outline-offset: 2px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-note-toggle .ztu-svg {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"] #schedule .ztu-note-toggle,
+  html[data-ztu-enabled="true"] #schedule .pair-description-note a.ztu-note-chip {
+    transition: none !important;
+  }
 }
 
 html[data-ztu-enabled="true"] #schedule .pair-description-links {
