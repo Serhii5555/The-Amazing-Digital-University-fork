@@ -26,9 +26,12 @@
   const CACHE_MAX = 6;
   const STYLE_LOAD_TIMEOUT_MS = 3000;
   const LEARNED_KEY = 'ztu_nav_scripted_routes';
+  const WARM_ROUTES = ['/student/schedule', '/student/session'];
+  const WARM_DELAY_MS = 1500;
+  const WARM_KEY = 'ztu_nav_warmed';
 
   const root = document.documentElement;
-  // Extension on and the "fast navigation" switch (popup) not turned off
+  // The new interface is switched on (popup)
   const isEnabled = () => root.getAttribute('data-ztu-enabled') !== 'false';
   const saveData = () => Boolean(navigator.connection && navigator.connection.saveData);
 
@@ -559,6 +562,17 @@
     if (a) startIntent(a, e.pointerType === 'touch' ? 0 : INTENT_DELAY_MS);
   }, { passive: true });
 
+  // Mouse press: start now instead of waiting out the hover delay (the click
+  // follows ~100ms later, on release)
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = linkFrom(e.target);
+    if (!a) return;
+    clearTimeout(intentTimer);
+    intentLink = a;
+    onIntent(a);
+  }, { passive: true });
+
   document.addEventListener('pointerout', (e) => {
     const a = linkFrom(e.target);
     if (a && !(e.relatedTarget instanceof Node && a.contains(e.relatedTarget))) cancelIntent(a);
@@ -607,6 +621,40 @@
     cache.clear();
     progress.reset();
   }).observe(root, { attributes: true, attributeFilter: ['data-ztu-enabled'] });
+
+  // Idle warm-up (Chromium): the first cabinet page of a tab prerenders the two
+  // most used routes once it is idle, so a click made without hovering first is
+  // still instant. Once per tab: later pages rely on hover, so browsing around
+  // never multiplies the load on the cabinet server.
+  const warmUp = () => {
+    if (!isEnabled() || saveData() || document.visibilityState !== 'visible') return;
+    if (/2g$/.test((navigator.connection && navigator.connection.effectiveType) || '')) return;
+    const links = [...document.querySelectorAll('.menu-aside a[href]')];
+    const urls = WARM_ROUTES
+      .map((path) => links.find((a) => trimPath(a.pathname) === path))
+      .map((a) => a && eligibleUrl(a))
+      .filter(Boolean);
+    if (!urls.length) return; // login page or no sidebar yet: try on the next page
+    try {
+      if (sessionStorage.getItem(WARM_KEY)) return;
+      sessionStorage.setItem(WARM_KEY, '1');
+    } catch {
+      return;
+    }
+    urls.forEach((url) => prerender(url.href));
+  };
+
+  if (MODE === 'prerender') {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 0));
+    const scheduleWarmUp = () => setTimeout(() => idle(warmUp, { timeout: 2000 }), WARM_DELAY_MS);
+    const afterLoad = () => {
+      if (document.readyState === 'complete') scheduleWarmUp();
+      else window.addEventListener('load', scheduleWarmUp, { once: true });
+    };
+    // A page that is itself prerendered waits until the user actually opens it
+    if (document.prerendering) document.addEventListener('prerenderingchange', afterLoad, { once: true });
+    else afterLoad();
+  }
 
   // Back/forward cache restore: never leave a stale bar behind
   window.addEventListener('pageshow', () => progress.reset());

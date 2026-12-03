@@ -292,6 +292,13 @@ html[data-ztu-enabled="true"] .menu-aside .menu-link.active {
   font-weight: 600 !important;
 }
 
+/* Press feedback on the frame the button goes down (navigation starts on
+   pointerdown too, see nav.js); scale only, so layout never moves */
+html[data-ztu-enabled="true"] .menu-aside .menu-link:active,
+html[data-ztu-enabled="true"] .site-content .btn:not(:disabled):active {
+  transform: scale(0.985);
+}
+
 /* Official ZTU orange accent bar on the active route */
 html[data-ztu-enabled="true"] .menu-aside .menu-link.active::before {
   content: "";

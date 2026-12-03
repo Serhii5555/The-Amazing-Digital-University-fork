@@ -2454,3 +2454,18 @@ html[data-ztu-enabled="true"] .site-content .loader .spinner-border {
   height: 28px;
   border-width: 3px;
 }
+
+/* Schedule list view: the server sends every day of the week and the site's
+   script hides all but the selected day only on jQuery ready, so the page used
+   to collapse by thousands of pixels after it was shown. Apply the same day
+   filter from the start. Hide-only, and the script's inline styles still win,
+   so an unknown day name just falls back to the old behaviour. */
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Понеділок"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Понеділок"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Вівторок"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Вівторок"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Середа"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Середа"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Четвер"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Четвер"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="П`ятниця"])) .schedule-week-pane.active .schedule-day-content[data-day-name="П`ятниця"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Субота"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Субота"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Неділя"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Неділя"] {
+  display: none;
+}
