@@ -39,6 +39,8 @@
     expand: wrap('<path d="M9 4v16M15 8l4 4-4 4"/>', 17),
     logout: wrap('<path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/>', 17),
     group: wrap('<circle cx="9" cy="8" r="3"/><path d="M3 19c.6-3 2.8-4.5 6-4.5s5.4 1.5 6 4.5"/><circle cx="17" cy="9" r="2.2"/><path d="M17 14.5c2 0 3.6 1 4 3.5"/>', 16),
+    eye: wrap('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', 14),
+    eyeOff: wrap('<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', 14),
     arrowLeft: wrap('<path d="M19 12H5M11 6l-6 6 6 6"/>', 16),
     fallback: wrap('<rect x="4" y="4" width="16" height="16"/><path d="M9 12h6"/>', 18)
   };

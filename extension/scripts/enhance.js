@@ -597,53 +597,207 @@
       }
     });
 
-    // Clean up raw duplicate URLs inside List view notes (.pair-description-note)
-    const normUrl = (u) => (u || '').trim().replace(/\/+$/, '');
+    // Schedule notes (List view .pair-description-note):
+    // keep the teacher's line breaks and links, replace raw URLs that duplicate the
+    // links block with compact link chips, and offer a toggle to view the original.
+    enhanceScheduleNotes(schedule);
+  };
+
+  const NOTE_URL_RE = /https?:\/\/[^\s<>"']+/gi;
+  const NOTE_BLOCK_TAGS = /^(P|DIV|LI|UL|OL|H[1-6]|TR|BLOCKQUOTE)$/;
+
+  const normalizeNoteUrl = (u) => {
+    const raw = (u || '').trim();
+    try {
+      return new URL(raw).href.replace(/\/+$/, '');
+    } catch {
+      return raw.replace(/\/+$/, '');
+    }
+  };
+
+  // Drop sentence punctuation and unbalanced closing brackets glued to the end of a URL
+  const trimNoteUrl = (raw) => {
+    let url = raw;
+    for (;;) {
+      const last = url.slice(-1);
+      if (/[.,;:!?»…]/.test(last)) {
+        url = url.slice(0, -1);
+        continue;
+      }
+      if (last === ')' && (url.match(/\(/g) || []).length < (url.match(/\)/g) || []).length) {
+        url = url.slice(0, -1);
+        continue;
+      }
+      return url;
+    }
+  };
+
+  // Flatten the note's real content into text/link tokens without losing <br>, block
+  // breaks, newline characters or the href of links the site already rendered.
+  const readNoteTokens = (root) => {
+    const tokens = [];
+    const pushText = (value) => {
+      if (!value) return;
+      const text = value.replace(/\r\n?/g, '\n');
+      let last = 0;
+      let m;
+      NOTE_URL_RE.lastIndex = 0;
+      while ((m = NOTE_URL_RE.exec(text)) !== null) {
+        const url = trimNoteUrl(m[0]);
+        if (m.index > last) tokens.push({ type: 'text', value: text.slice(last, m.index) });
+        tokens.push({ type: 'link', href: url, label: url, raw: true });
+        last = m.index + url.length;
+        NOTE_URL_RE.lastIndex = last;
+      }
+      if (last < text.length) tokens.push({ type: 'text', value: text.slice(last) });
+    };
+    const walk = (node) => {
+      node.childNodes.forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          pushText(child.nodeValue);
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          const tag = child.tagName;
+          if (tag === 'BR') {
+            tokens.push({ type: 'text', value: '\n' });
+          } else if (tag === 'A' && child.getAttribute('href')) {
+            const label = child.textContent.trim();
+            tokens.push({ type: 'link', href: child.href, label: label || child.href, raw: !label || label === child.href });
+          } else {
+            const block = NOTE_BLOCK_TAGS.test(tag);
+            if (block) tokens.push({ type: 'text', value: '\n' });
+            walk(child);
+            if (block) tokens.push({ type: 'text', value: '\n' });
+          }
+        }
+      });
+    };
+    walk(root);
+    return tokens;
+  };
+
+  const noteLinkHost = (href) => {
+    try {
+      return new URL(href).hostname.replace(/^www\./, '');
+    } catch {
+      return href;
+    }
+  };
+
+  const makeNoteLink = (href, text, className) => {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    if (className) a.className = className;
+    a.textContent = text;
+    return a;
+  };
+
+  // Tidy whitespace per line: collapse runs of spaces/tabs, never newlines
+  const tidyNoteTokens = (tokens) => {
+    const merged = [];
+    tokens.forEach((t) => {
+      const prev = merged[merged.length - 1];
+      if (t.type === 'text' && prev && prev.type === 'text') prev.value += t.value;
+      else merged.push({ ...t });
+    });
+    merged.forEach((t) => {
+      if (t.type === 'text') {
+        t.value = t.value
+          .replace(/[^\S\n]+/g, ' ')
+          .replace(/ *\n */g, '\n')
+          .replace(/\n{3,}/g, '\n\n');
+      }
+    });
+    const first = merged[0];
+    const last = merged[merged.length - 1];
+    if (first && first.type === 'text') first.value = first.value.replace(/^\s+/, '');
+    if (last && last.type === 'text') last.value = last.value.replace(/\s+$/, '');
+    return merged.filter((t) => t.type !== 'text' || t.value);
+  };
+
+  const enhanceScheduleNotes = (schedule) => {
+    const icons = window.__ZTU_ICONS__;
+    let noteSeq = 0;
+
     schedule.querySelectorAll('.schedule-list-content-pair').forEach((pair) => {
       const note = pair.querySelector('.pair-description-note');
-      if (!note) return;
-      const span = note.querySelector('span');
+      if (!note || note.dataset.ztuNote === 'done') return;
+      const span = note.querySelector(':scope > span');
       if (!span) return;
+      note.dataset.ztuNote = 'done';
 
       const existingLinks = new Set(
-        [...pair.querySelectorAll('.pair-description-links a[href]')].map((a) => normUrl(a.href))
+        [...pair.querySelectorAll('.pair-description-links a[href]')].map((a) => normalizeNoteUrl(a.href))
       );
+      const isDuplicate = (t) => t.type === 'link' && t.raw && existingLinks.has(normalizeNoteUrl(t.href));
 
-      const rawText = span.textContent || '';
-      const urlRe = /https?:\/\/[^\s<>()]+/gi;
-      const cleaned = rawText
-        .replace(urlRe, (match) => {
-          const cleanMatch = match.replace(/[.,;!?]+$/, '');
-          return existingLinks.has(normUrl(cleanMatch)) ? '' : match;
-        })
-        .replace(/:\s*:/g, ':')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const original = readNoteTokens(span);
+      const tidy = tidyNoteTokens(original);
 
-      if (!cleaned) {
+      // Note made only of duplicate URLs: the links block already shows everything
+      const leftover = tidy
+        .filter((t) => !isDuplicate(t))
+        .map((t) => (t.type === 'text' ? t.value : t.label))
+        .join('')
+        .replace(/[\s:;,.\-–—]+/g, '');
+      if (!leftover) {
         note.classList.add('ztu-legacy-hidden');
         return;
       }
 
-      // Render remaining text safely, linkifying any extra non-duplicate URLs
-      span.textContent = '';
-      let lastIdx = 0;
-      let m;
-      urlRe.lastIndex = 0;
-      while ((m = urlRe.exec(cleaned)) !== null) {
-        if (m.index > lastIdx) {
-          span.appendChild(document.createTextNode(cleaned.slice(lastIdx, m.index)));
+      // Clean view: line breaks kept, duplicate raw URLs shown as short link chips
+      const clean = document.createElement('span');
+      clean.className = 'ztu-note-text';
+      let hasChip = false;
+      tidy.forEach((t) => {
+        if (t.type === 'text') {
+          clean.appendChild(document.createTextNode(t.value));
+        } else if (isDuplicate(t)) {
+          hasChip = true;
+          const host = noteLinkHost(t.href);
+          const chip = makeNoteLink(t.href, host, 'ztu-note-chip');
+          chip.title = t.href;
+          chip.setAttribute('aria-label', `${host} (відкриється в новій вкладці)`);
+          clean.appendChild(chip);
+        } else {
+          clean.appendChild(makeNoteLink(t.href, t.label));
         }
-        const a = document.createElement('a');
-        a.href = m[0];
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = m[0];
-        span.appendChild(a);
-        lastIdx = m.index + m[0].length;
-      }
-      if (lastIdx < cleaned.length) {
-        span.appendChild(document.createTextNode(cleaned.slice(lastIdx)));
+      });
+
+      // Original view: exactly as written, every URL shown in full and clickable
+      noteSeq += 1;
+      const raw = document.createElement('span');
+      raw.className = 'ztu-note-raw';
+      raw.id = `ztu-note-raw-${noteSeq}`;
+      raw.hidden = true;
+      original.forEach((t) => {
+        raw.appendChild(t.type === 'text' ? document.createTextNode(t.value) : makeNoteLink(t.href, t.label));
+      });
+
+      // Keep the site's own span in the DOM (hidden) in case its scripts look for it
+      const body = document.createElement('div');
+      body.className = 'ztu-note-body';
+      span.replaceWith(body);
+      span.classList.add('ztu-legacy-hidden');
+      body.append(span, clean, raw);
+
+      // Toggle only when the clean view hides something the teacher wrote
+      if (hasChip && icons) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'ztu-note-toggle';
+        toggle.setAttribute('aria-controls', raw.id);
+        const render = (showRaw) => {
+          toggle.setAttribute('aria-pressed', String(showRaw));
+          toggle.innerHTML = `${showRaw ? icons.ui.eyeOff : icons.ui.eye}<span>${showRaw ? 'Охайний вигляд' : 'Оригінал'}</span>`;
+          toggle.title = showRaw ? 'Показати охайний вигляд примітки' : 'Показати примітку так, як її написав викладач';
+          clean.hidden = showRaw;
+          raw.hidden = !showRaw;
+        };
+        render(false);
+        toggle.addEventListener('click', () => render(toggle.getAttribute('aria-pressed') !== 'true'));
+        body.appendChild(toggle);
       }
     });
   };
