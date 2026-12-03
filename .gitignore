@@ -1,0 +1,5 @@
+dist/
+.unslop-anything/
+.DS_Store
+node_modules/
+*.log

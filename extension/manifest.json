@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Кабінет Політехніки",
+  "short_name": "ZTU Кабінет",
+  "version": "1.0.1",
+  "description": "Єдиний інтерфейс для кабінету здобувача Житомирської політехніки (cabinet.ztu.edu.ua) за офіційним брендбуком.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Кабінет Політехніки",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "scripts/background.js"
+  },
+  "host_permissions": [
+    "https://cabinet.ztu.edu.ua/*",
+    "https://newcabinet.ztu.edu.ua/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://cabinet.ztu.edu.ua/*",
+        "https://newcabinet.ztu.edu.ua/*"
+      ],
+      "js": [
+        "scripts/theme-boot.js"
+      ],
+      "css": [
+        "styles/tokens.css",
+        "styles/shell.css",
+        "styles/pages.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://cabinet.ztu.edu.ua/*",
+        "https://newcabinet.ztu.edu.ua/*"
+      ],
+      "js": [
+        "scripts/icons.js",
+        "scripts/enhance.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ztu-cabinet-ui@unslop.local",
+      "strict_min_version": "109.0"
+    }
+  }
+}

@@ -1,0 +1,936 @@
+(() => {
+  const ROUTE_META = {
+    '/student/schedule': { title: 'Розклад занять', group: 'study', order: 1 },
+    '/student/session': { title: 'Сесія та оцінки', group: 'study', order: 2, injectHeader: true, subtitle: 'Результати екзаменів, заліків та практик за семестрами' },
+    '/student/session-schedule': { title: 'Розклад сесії', group: 'study', order: 3 },
+    '/student/individual-plan': { title: 'Індивідуальний план', group: 'study', order: 4 },
+    '/student/elective-choice': { title: 'Вибіркові дисципліни', group: 'study', order: 5 },
+    '/student/qualification-work': { title: 'Кваліфікаційна робота', group: 'study', order: 6, injectHeader: true },
+    '/student/poll': { title: 'Опитування', group: 'study', order: 7, injectHeader: true },
+    '/student/fee': { title: 'Оплата', group: 'finance', order: 1 },
+    '/student/financial-documents': { title: 'Фінансові документи', group: 'finance', order: 2 },
+    '/student/contract': { title: 'Мій договір', group: 'finance', order: 3 },
+    '/student/acknowledgement': { title: 'Ознайомлення', group: 'finance', order: 4 },
+    '/student/bypass-sheet': { title: 'Обхідний лист', group: 'finance', order: 5, injectHeader: true },
+    '/student/student/personal-info': { title: 'Особиста інформація', group: 'profile', order: 1 },
+    '/student/name-transliteration': { title: 'Транслітерація імені', group: 'profile', order: 2 },
+    '/student/settings': { title: 'Фотографія здобувача', group: 'profile', order: 3 },
+    '/site/change-password': { title: 'Зміна паролю', group: 'profile', order: 4 }
+  };
+
+  const GROUP_LABELS = {
+    study: 'Навчання',
+    finance: 'Документи і фінанси',
+    profile: 'Профіль і безпека'
+  };
+
+  const normalizePath = (url) => {
+    try {
+      return new URL(url, location.origin).pathname.replace(/\/+$/, '') || '/';
+    } catch {
+      return (url || '').split('?')[0].replace(/\/+$/, '') || '/';
+    }
+  };
+
+  const loadBrandFont = () => {
+    if (document.getElementById('ztu-montserrat-font')) return;
+    const pre1 = document.createElement('link');
+    pre1.rel = 'preconnect';
+    pre1.href = 'https://fonts.googleapis.com';
+    const pre2 = document.createElement('link');
+    pre2.rel = 'preconnect';
+    pre2.href = 'https://fonts.gstatic.com';
+    pre2.crossOrigin = 'anonymous';
+    const font = document.createElement('link');
+    font.id = 'ztu-montserrat-font';
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap';
+    document.head.append(pre1, pre2, font);
+  };
+
+  const isDark = () => document.documentElement.getAttribute('data-ztu-theme') === 'dark';
+
+  const toggleTheme = () => {
+    const next = isDark() ? 'light' : 'dark';
+    window.__ZTU_PREFS__?.save({ theme: next });
+  };
+
+  const updateThemeButtons = () => {
+    const dark = isDark();
+    document.querySelectorAll('.ztu-theme-toggle').forEach((btn) => {
+      btn.innerHTML = dark ? window.__ZTU_ICONS__.ui.sun : window.__ZTU_ICONS__.ui.moon;
+      btn.setAttribute('aria-label', dark ? 'Увімкнути світлу тему' : 'Увімкнути темну тему');
+      btn.setAttribute('title', dark ? 'Світла тема' : 'Темна тема');
+      btn.setAttribute('aria-pressed', String(dark));
+    });
+  };
+
+  const buildCommandDialog = (items) => {
+    if (document.getElementById('ztu-cmd-dialog')) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'ztu-cmd-dialog';
+    dialog.className = 'ztu-cmd-dialog';
+    dialog.setAttribute('aria-label', 'Швидкий перехід по кабінету');
+
+    dialog.innerHTML = `
+      <div class="ztu-cmd-head">
+        ${window.__ZTU_ICONS__.ui.search}
+        <input type="search" class="ztu-cmd-input" placeholder="Пошук розділів кабінету..." aria-label="Пошук розділів кабінету" autocomplete="off">
+        <button type="button" class="ztu-cmd-close" aria-label="Закрити пошук">Esc</button>
+      </div>
+      <div class="ztu-cmd-list" role="listbox"></div>
+      <div class="ztu-cmd-foot">
+        <span>Стрілки для вибору, Enter для переходу</span>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+
+    const input = dialog.querySelector('.ztu-cmd-input');
+    const list = dialog.querySelector('.ztu-cmd-list');
+    const closeBtn = dialog.querySelector('.ztu-cmd-close');
+    let activeIdx = 0;
+    let filtered = items.slice();
+
+    const render = () => {
+      list.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'ztu-cmd-empty';
+        empty.textContent = 'Нічого не знайдено. Спробуйте іншу назву розділу.';
+        list.appendChild(empty);
+        return;
+      }
+      filtered.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ztu-cmd-item' + (idx === activeIdx ? ' is-selected' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', String(idx === activeIdx));
+        btn.innerHTML = `
+          <span class="ztu-cmd-icon">${item.icon}</span>
+          <span class="ztu-cmd-label">${item.label}</span>
+          <span class="ztu-cmd-group">${item.groupLabel}</span>
+        `;
+        btn.addEventListener('click', () => {
+          dialog.close();
+          item.action();
+        });
+        list.appendChild(btn);
+      });
+    };
+
+    const openDialog = () => {
+      if (dialog.open) return;
+      input.value = '';
+      filtered = items.slice();
+      activeIdx = 0;
+      render();
+      dialog.showModal();
+      input.focus();
+    };
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      filtered = items.filter((it) =>
+        it.label.toLowerCase().includes(q) || it.groupLabel.toLowerCase().includes(q)
+      );
+      activeIdx = 0;
+      render();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx + 1) % filtered.length;
+          render();
+          list.children[activeIdx]?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          render();
+          list.children[activeIdx]?.scrollIntoView({ block: 'nearest' });
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = filtered[activeIdx];
+        if (target) {
+          dialog.close();
+          target.action();
+        }
+      }
+    });
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (document.documentElement.getAttribute('data-ztu-enabled') !== 'true') return;
+        e.preventDefault();
+        if (dialog.open) dialog.close();
+        else openDialog();
+      }
+    });
+
+    return openDialog;
+  };
+
+  const enhanceCabinetShell = () => {
+    const aside = document.querySelector('aside.menu-aside');
+    const siteContent = document.querySelector('.site-content');
+    if (!aside || !siteContent || aside.dataset.ztuEnhanced === 'true') return;
+    aside.dataset.ztuEnhanced = 'true';
+
+    const icons = window.__ZTU_ICONS__;
+    const currentPath = normalizePath(location.pathname);
+
+    // 1. Add Skip-to-Content link for keyboard users
+    if (!document.querySelector('.ztu-skip-link')) {
+      const skip = document.createElement('a');
+      skip.href = '#ztu-main-content';
+      skip.className = 'ztu-skip-link';
+      skip.textContent = 'Перейти до основного вмісту';
+      document.body.prepend(skip);
+      siteContent.id = siteContent.id || 'ztu-main-content';
+    }
+
+    // 2. Fix active link detection and upgrade sidebar icons
+    const menuItems = [...aside.querySelectorAll('.menu-block__item')];
+    const cmdItems = [];
+    let currentTitle = document.title?.trim() || '';
+
+    menuItems.forEach((item) => {
+      const link = item.querySelector('a.menu-link, button.menu-link');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      const path = normalizePath(href);
+      const labelEl = link.querySelector('.menu-label');
+      const label = labelEl ? labelEl.textContent.trim() : link.textContent.trim();
+
+      // Accurate active highlight (fixes host bug where "Сесія" stayed active on other pages)
+      const isCurrent = href && (currentPath === path || (path !== '/' && currentPath.startsWith(path + '/')));
+      link.classList.toggle('active', Boolean(isCurrent));
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'page');
+        if (!currentTitle) currentTitle = label;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+
+      // Replace duplicate CSS background icons with crisp unique inline SVG
+      const iconEl = link.querySelector('.menu-icon');
+      const svgMarkup = icons.forRoute(path);
+      if (iconEl) {
+        iconEl.innerHTML = svgMarkup;
+        iconEl.classList.add('ztu-icon-upgraded');
+      }
+      link.setAttribute('title', label);
+
+      const meta = ROUTE_META[path];
+      const groupKey = meta ? meta.group : 'profile';
+      item.dataset.ztuGroup = groupKey;
+      item.dataset.ztuOrder = String(meta ? meta.order : 99);
+
+      cmdItems.push({
+        label,
+        icon: svgMarkup,
+        groupLabel: GROUP_LABELS[groupKey],
+        action: () => link.click()
+      });
+    });
+
+    // Add utility commands to quick jumper
+    cmdItems.push({
+      label: 'Перемкнути світлу / темну тему',
+      icon: icons.ui.moon,
+      groupLabel: 'Інтерфейс',
+      action: toggleTheme
+    });
+
+    // 3. Reorganize menu items into logical semantic groups inside .menu
+    const menuContainer = aside.querySelector('.menu');
+    if (menuContainer) {
+      const oldHeadings = [...menuContainer.querySelectorAll(':scope > h2')];
+      const oldBlocks = [...menuContainer.querySelectorAll(':scope > .menu-block')];
+      oldHeadings.forEach((h) => h.classList.add('ztu-legacy-hidden'));
+
+      const groups = { study: [], finance: [], profile: [] };
+      menuItems.forEach((item) => {
+        const g = item.dataset.ztuGroup || 'profile';
+        (groups[g] || groups.profile).push(item);
+      });
+
+      const navWrapper = document.createElement('nav');
+      navWrapper.className = 'ztu-nav-groups';
+      navWrapper.setAttribute('aria-label', 'Навігація кабінету');
+
+      ['study', 'finance', 'profile'].forEach((groupKey) => {
+        const list = groups[groupKey].sort(
+          (a, b) => Number(a.dataset.ztuOrder) - Number(b.dataset.ztuOrder)
+        );
+        if (!list.length) return;
+        const section = document.createElement('div');
+        section.className = 'ztu-nav-group';
+
+        const heading = document.createElement('div');
+        heading.className = 'ztu-nav-group__title';
+        heading.textContent = GROUP_LABELS[groupKey];
+        section.appendChild(heading);
+
+        const itemsBox = document.createElement('div');
+        itemsBox.className = 'ztu-nav-group__items';
+        list.forEach((el) => itemsBox.appendChild(el));
+        section.appendChild(itemsBox);
+        navWrapper.appendChild(section);
+      });
+
+      oldBlocks.forEach((b) => {
+        if (!b.children.length) b.classList.add('ztu-legacy-hidden');
+      });
+      menuContainer.prepend(navWrapper);
+    }
+
+    // 4. Build crisp Brand Header in Sidebar
+    const inner = aside.querySelector('.menu-aside__inner');
+    const brandBar = document.createElement('div');
+    brandBar.className = 'ztu-brand-bar';
+    brandBar.innerHTML = `
+      <a href="/student/schedule" class="ztu-brand-link" aria-label="Житомирська політехніка, на головну">
+        ${icons.crest}
+        <span class="ztu-brand-text">
+          <span class="ztu-brand-name">Житомирська політехніка</span>
+          <span class="ztu-brand-sub">Кабінет здобувача</span>
+        </span>
+      </a>
+      <button type="button" class="ztu-sidebar-collapse-btn" aria-label="Згорнути бокове меню" title="Згорнути меню">
+        ${icons.ui.collapse}
+      </button>
+      <button type="button" class="ztu-drawer-close-btn" aria-label="Закрити меню">
+        ${icons.ui.close}
+      </button>
+    `;
+
+    const searchBtn = document.createElement('button');
+    searchBtn.type = 'button';
+    searchBtn.className = 'ztu-sidebar-search';
+    searchBtn.innerHTML = `
+      ${icons.ui.search}
+      <span class="ztu-sidebar-search__text">Швидкий пошук</span>
+      <kbd class="ztu-kbd">Ctrl K</kbd>
+    `;
+
+    // Organize footer inside sidebar (profile + group + logout)
+    const userCard = aside.querySelector('.user-card');
+    const eduBtn = aside.querySelector('#educationSelectButton');
+    const footerWrap = document.createElement('div');
+    footerWrap.className = 'ztu-sidebar-footer';
+
+    const eduModal = document.getElementById('educationModal');
+    const eduList = document.getElementById('modalEducationList');
+    const eduItems = eduList ? [...eduList.querySelectorAll('.modal-education')] : [];
+    const singleGroupOnly = eduItems.length <= 1;
+
+    if (singleGroupOnly && eduList) {
+      eduList.innerHTML = '<div class="ztu-edu-notice">Вибір груп не працює</div>';
+    }
+
+    if (eduBtn) {
+      const iconSpan = eduBtn.querySelector('[data-icon="group"]');
+      if (iconSpan) {
+        iconSpan.innerHTML = icons.ui.group;
+        iconSpan.classList.add('ztu-icon-upgraded');
+      }
+      if (singleGroupOnly) {
+        eduBtn.dataset.ztuSingleGroup = 'true';
+        const gLabel = eduBtn.querySelector('.group-name')?.textContent?.trim() || 'Поточна група';
+        eduBtn.setAttribute('title', `Група ${gLabel}`);
+        eduBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }, true);
+      } else {
+        eduBtn.setAttribute('title', 'Змінити групу або освітню програму');
+      }
+      footerWrap.appendChild(eduBtn);
+    }
+    if (userCard) {
+      const logoutDesktop = userCard.querySelector('.logout-container.desktop');
+      if (logoutDesktop) {
+        logoutDesktop.innerHTML = icons.ui.logout;
+        logoutDesktop.setAttribute('aria-label', 'Вийти з акаунту');
+      }
+      footerWrap.appendChild(userCard);
+    }
+
+    if (inner) {
+      inner.prepend(searchBtn);
+      inner.prepend(brandBar);
+      inner.appendChild(footerWrap);
+    }
+
+    // 5. Build Command Dialog
+    const openCommand = buildCommandDialog(cmdItems);
+    searchBtn.addEventListener('click', openCommand);
+
+    // 6. Collapse sidebar button (desktop)
+    const collapseBtn = brandBar.querySelector('.ztu-sidebar-collapse-btn');
+    const syncCollapseBtn = () => {
+      const collapsed = document.documentElement.getAttribute('data-ztu-sidebar') === 'collapsed';
+      collapseBtn.innerHTML = collapsed ? icons.ui.expand : icons.ui.collapse;
+      collapseBtn.setAttribute('aria-label', collapsed ? 'Розгорнути бокове меню' : 'Згорнути бокове меню');
+      collapseBtn.setAttribute('title', collapsed ? 'Розгорнути меню' : 'Згорнути меню');
+      collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    };
+    syncCollapseBtn();
+    collapseBtn.addEventListener('click', () => {
+      const collapsed = document.documentElement.getAttribute('data-ztu-sidebar') === 'collapsed';
+      window.__ZTU_PREFS__?.save({ collapsed: !collapsed });
+      syncCollapseBtn();
+    });
+
+    // 7. Mobile Drawer open/close + backdrop + Escape
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ztu-drawer-backdrop';
+    document.body.appendChild(backdrop);
+
+    const setDrawerOpen = (open) => {
+      aside.classList.toggle('open', open);
+      backdrop.classList.toggle('is-visible', open);
+      document.documentElement.classList.toggle('ztu-drawer-open', open);
+      const mobileTrigger = document.querySelector('.ztu-mobile-menu-btn');
+      if (mobileTrigger) mobileTrigger.setAttribute('aria-expanded', String(open));
+    };
+
+    backdrop.addEventListener('click', () => setDrawerOpen(false));
+    brandBar.querySelector('.ztu-drawer-close-btn').addEventListener('click', () => setDrawerOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && aside.classList.contains('open')) {
+        setDrawerOpen(false);
+      }
+    });
+
+    // 8. Inject unified Topbar inside .site-content
+    const routeInfo = ROUTE_META[currentPath]
+      || Object.entries(ROUTE_META).find(([k]) => k !== '/' && currentPath.startsWith(k + '/'))?.[1]
+      || {};
+    const resolvedTitle = routeInfo.title || currentTitle || 'Кабінет здобувача';
+    if (!document.title || !document.title.trim()) {
+      document.title = `${resolvedTitle} | Житомирська політехніка`;
+    }
+
+    const groupText = aside.querySelector('#educationSelectButton .group-name')?.textContent?.trim() || '';
+    const topbar = document.createElement('header');
+    topbar.className = 'ztu-topbar';
+    topbar.innerHTML = `
+      <div class="ztu-topbar__left">
+        <button type="button" class="ztu-mobile-menu-btn" aria-label="Відкрити меню навігації" aria-expanded="false">
+          ${icons.ui.menu}
+          <span>Меню</span>
+        </button>
+        <div class="ztu-topbar__crumb">
+          <span class="ztu-topbar__section">${GROUP_LABELS[routeInfo.group] || 'Кабінет'}</span>
+          <span class="ztu-topbar__sep" aria-hidden="true">/</span>
+          <span class="ztu-topbar__page">${resolvedTitle}</span>
+        </div>
+      </div>
+      <div class="ztu-topbar__actions">
+        ${groupText ? `<button type="button" class="ztu-group-chip" title="Змінити групу">${icons.ui.group}<span>${groupText}</span></button>` : ''}
+        <button type="button" class="ztu-topbar-search-btn" aria-label="Швидкий пошук розділів" title="Швидкий пошук (Ctrl+K)">
+          ${icons.ui.search}
+          <span class="ztu-topbar-search-btn__label">Пошук</span>
+          <kbd class="ztu-kbd">Ctrl K</kbd>
+        </button>
+        <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
+      </div>
+    `;
+
+    siteContent.prepend(topbar);
+
+    topbar.querySelector('.ztu-mobile-menu-btn').addEventListener('click', () => setDrawerOpen(true));
+    topbar.querySelector('.ztu-topbar-search-btn').addEventListener('click', openCommand);
+    topbar.querySelector('.ztu-theme-toggle').addEventListener('click', toggleTheme);
+    const groupChip = topbar.querySelector('.ztu-group-chip');
+    if (groupChip) {
+      groupChip.addEventListener('click', () => {
+        if (singleGroupOnly && eduModal) {
+          eduModal.style.display = 'flex';
+          const closeBtn = eduModal.querySelector('.close');
+          if (closeBtn && !closeBtn.dataset.ztuBound) {
+            closeBtn.dataset.ztuBound = 'true';
+            closeBtn.addEventListener('click', () => { eduModal.style.display = 'none'; });
+            eduModal.addEventListener('click', (ev) => {
+              if (ev.target === eduModal) eduModal.style.display = 'none';
+            });
+          }
+        } else if (eduBtn) {
+          eduBtn.click();
+        }
+      });
+    }
+
+    // 9. Inject missing page heading on pages without one (Session, Bypass, Qualification, Poll)
+    if (routeInfo.injectHeader) {
+      const visibleHeading = [...siteContent.querySelectorAll('h1, h2, h3')].find(
+        (h) => !h.closest('.ztu-topbar, .modal, .teacher-modal')
+      );
+      if (!visibleHeading) {
+        const header = document.createElement('div');
+        header.className = 'ztu-injected-head';
+        header.innerHTML = `
+          <div class="ztu-injected-head__text">
+            <h1 class="ztu-page-title">${routeInfo.title}</h1>
+            ${routeInfo.subtitle ? `<p class="ztu-page-subtitle">${routeInfo.subtitle}</p>` : ''}
+          </div>
+        `;
+        topbar.insertAdjacentElement('afterend', header);
+      }
+    }
+
+    // Scroll active link into view cleanly
+    const activeLink = aside.querySelector('.menu-link.active');
+    if (activeLink) {
+      requestAnimationFrame(() => activeLink.scrollIntoView({ block: 'nearest' }));
+    }
+
+    updateThemeButtons();
+  };
+
+  // Page-specific safe UX enhancements (zero host logic mutations)
+  const enhanceSchedulePage = () => {
+    const schedule = document.getElementById('schedule');
+    if (!schedule || schedule.dataset.ztuEnhanced === 'true') return;
+    schedule.dataset.ztuEnhanced = 'true';
+
+    // Track explicit Table / List preference and auto-use List on narrow screens
+    const tableBtn = schedule.querySelector('a.table-list-btn[href*="type=table"], a.table-list-btn:not([href*="type=list"])');
+    const listBtn = schedule.querySelector('a.table-list-btn[href*="type=list"]');
+    if (tableBtn) {
+      tableBtn.addEventListener('click', () => {
+        try { sessionStorage.setItem('ztu_schedule_prefer_table', '1'); } catch {}
+      });
+    }
+    if (listBtn) {
+      listBtn.addEventListener('click', () => {
+        try { sessionStorage.removeItem('ztu_schedule_prefer_table'); } catch {}
+      });
+    }
+
+    const isTableView = Boolean(schedule.querySelector('.schedule-grid')) && !schedule.querySelector('.schedule-list-week-days');
+    let preferTable = false;
+    try { preferTable = sessionStorage.getItem('ztu_schedule_prefer_table') === '1'; } catch {}
+    if (isTableView && window.innerWidth <= 768 && !preferTable && listBtn && listBtn.href) {
+      window.location.replace(listBtn.href);
+      return;
+    }
+
+    // Hide completely empty Sunday columns in each week pane so Mon-Sat / Mon-Fri fits cleanly
+    schedule.querySelectorAll('.schedule-week-pane').forEach((pane) => {
+      const headerRow = pane.querySelector('.grid-header-row');
+      if (!headerRow) return;
+      const dayHeaders = [...headerRow.children];
+      if (dayHeaders.length < 7) return;
+
+      const rows = [...pane.querySelectorAll('.grid-row')];
+      const sundayHasLessons = rows.some((row) => {
+        const sunCell = row.children[7];
+        return sunCell && sunCell.textContent.trim().length > 0;
+      });
+      if (!sundayHasLessons) {
+        pane.classList.add('ztu-hide-sunday');
+      }
+      const satHasLessons = rows.some((row) => {
+        const satCell = row.children[6];
+        return satCell && satCell.textContent.trim().length > 0;
+      });
+      if (!sundayHasLessons && !satHasLessons) {
+        pane.classList.add('ztu-hide-weekend');
+      }
+    });
+
+    // Fix host backtick typo in Ukrainian "П`ятниця" -> "П’ятниця" in table headers
+    schedule.querySelectorAll('.grid-header-row .grid-cell').forEach((cell) => {
+      cell.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE && node.nodeValue.includes('`')) {
+          node.nodeValue = node.nodeValue.replace(/`/g, '’');
+        }
+      });
+    });
+
+    // Compact responsive day pills in List view (full names on desktop, 2-letter codes on phones)
+    const DAY_SHORT = {
+      'all': 'Усі',
+      'понеділок': 'Пн',
+      'вівторок': 'Вт',
+      'середа': 'Ср',
+      'четвер': 'Чт',
+      'п’ятниця': 'Пт',
+      'п`ятниця': 'Пт',
+      "п'ятниця": 'Пт',
+      'субота': 'Сб',
+      'неділя': 'Нд'
+    };
+    schedule.querySelectorAll('.schedule-list-week-days button').forEach((btn) => {
+      const raw = btn.textContent.trim().replace(/`/g, '’');
+      const key = (btn.dataset.dayName || raw).trim().toLowerCase();
+      const shortText = DAY_SHORT[key] || DAY_SHORT[raw.toLowerCase()] || raw.slice(0, 2);
+      btn.setAttribute('aria-label', raw);
+      btn.setAttribute('title', raw);
+      btn.innerHTML = `<span class="ztu-day-full">${raw}</span><span class="ztu-day-short" aria-hidden="true">${shortText}</span>`;
+    });
+
+    // Label icon-only links/buttons inside schedule cards for accessibility
+    schedule.querySelectorAll('.schedule-grid a[href]').forEach((a) => {
+      if (!a.getAttribute('aria-label') && !a.textContent.trim()) {
+        a.setAttribute('aria-label', 'Відкрити посилання на заняття');
+        a.setAttribute('title', 'Відкрити посилання на заняття');
+      }
+    });
+    schedule.querySelectorAll('.schedule-grid button').forEach((btn) => {
+      if (!btn.getAttribute('aria-label') && !btn.textContent.trim()) {
+        btn.setAttribute('aria-label', 'Примітки до заняття');
+        btn.setAttribute('title', 'Примітки до заняття');
+      }
+    });
+
+    // Clean up raw duplicate URLs inside List view notes (.pair-description-note)
+    const normUrl = (u) => (u || '').trim().replace(/\/+$/, '');
+    schedule.querySelectorAll('.schedule-list-content-pair').forEach((pair) => {
+      const note = pair.querySelector('.pair-description-note');
+      if (!note) return;
+      const span = note.querySelector('span');
+      if (!span) return;
+
+      const existingLinks = new Set(
+        [...pair.querySelectorAll('.pair-description-links a[href]')].map((a) => normUrl(a.href))
+      );
+
+      const rawText = span.textContent || '';
+      const urlRe = /https?:\/\/[^\s<>()]+/gi;
+      const cleaned = rawText
+        .replace(urlRe, (match) => {
+          const cleanMatch = match.replace(/[.,;!?]+$/, '');
+          return existingLinks.has(normUrl(cleanMatch)) ? '' : match;
+        })
+        .replace(/:\s*:/g, ':')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleaned) {
+        note.classList.add('ztu-legacy-hidden');
+        return;
+      }
+
+      // Render remaining text safely, linkifying any extra non-duplicate URLs
+      span.textContent = '';
+      let lastIdx = 0;
+      let m;
+      urlRe.lastIndex = 0;
+      while ((m = urlRe.exec(cleaned)) !== null) {
+        if (m.index > lastIdx) {
+          span.appendChild(document.createTextNode(cleaned.slice(lastIdx, m.index)));
+        }
+        const a = document.createElement('a');
+        a.href = m[0];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = m[0];
+        span.appendChild(a);
+        lastIdx = m.index + m[0].length;
+      }
+      if (lastIdx < cleaned.length) {
+        span.appendChild(document.createTextNode(cleaned.slice(lastIdx)));
+      }
+    });
+  };
+
+  const enhanceElectivePage = () => {
+    const root = document.querySelector('.elective-results, .er-container');
+    if (!root || root.dataset.ztuEnhanced === 'true') return;
+    root.dataset.ztuEnhanced = 'true';
+
+    // Remove decorative leading emojis from headings/category titles cleanly
+    const emojiRe = /[\u{1F393}\u{1F4C2}\u{1F4C5}\u2728\u{1F525}\u{1F4CC}\u2705]\s*/gu;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (emojiRe.test(node.nodeValue)) {
+        node.nodeValue = node.nodeValue.replace(emojiRe, '');
+      }
+    }
+
+    // Restructure each .er-card into a clear horizontal row: title + status on left, compact priority pill on right
+    root.querySelectorAll('.er-card').forEach((card) => {
+      if (card.dataset.ztuCardDone === 'true') return;
+      card.dataset.ztuCardDone = 'true';
+
+      const nameEl = card.querySelector('.er-disc-name');
+      const prioLabel = card.querySelector('.er-prio-label');
+      const badgeEl = card.querySelector('.er-badge');
+      const statusEl = card.querySelector('.er-status');
+
+      if (!nameEl || !badgeEl) return;
+
+      const statusText = (statusEl?.textContent || '').trim().toLowerCase();
+      let state = 'assigned';
+      if (statusEl) {
+        if (statusEl.classList.contains('success') || statusText.includes('призначено')) {
+          state = 'assigned';
+        } else if (statusText.includes('вичерпано норму')) {
+          state = 'quota';
+        } else {
+          state = 'full';
+        }
+      } else {
+        state = 'summary';
+      }
+      card.dataset.ztuState = state;
+
+      const mainCol = document.createElement('div');
+      mainCol.className = 'ztu-er-main';
+      mainCol.appendChild(nameEl);
+      if (statusEl) mainCol.appendChild(statusEl);
+
+      const rightCol = document.createElement('div');
+      rightCol.className = 'ztu-er-prio';
+      if (prioLabel) {
+        prioLabel.textContent = 'Пріоритет';
+        rightCol.appendChild(prioLabel);
+      }
+      rightCol.appendChild(badgeEl);
+
+      card.replaceChildren(mainCol, rightCol);
+    });
+
+    // Turn the noisy middle explanation header + box into a clean collapsible <details> accordion
+    const headers = [...root.querySelectorAll('.er-header')];
+    const explanation = root.querySelector('.er-explanation');
+    if (explanation) {
+      const accordion = document.createElement('details');
+      accordion.className = 'ztu-er-accordion';
+      const summary = document.createElement('summary');
+      summary.className = 'ztu-er-accordion__summary';
+      const expTitle = explanation.querySelector('h2, h3')?.textContent?.trim() || 'Як працює алгоритм розподілу?';
+      summary.textContent = expTitle;
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'ztu-er-accordion__body';
+      explanation.parentNode.insertBefore(accordion, explanation);
+      bodyWrap.appendChild(explanation);
+      accordion.append(summary, bodyWrap);
+
+      // Remove redundant second .er-header banner ("Пояснення роботи алгоритму запису")
+      if (headers.length > 1) {
+        headers.slice(1).forEach((h) => h.classList.add('ztu-legacy-hidden'));
+      }
+    }
+
+    // Wrap the detailed breakdown items after the accordion into a clean section panel
+    const detailsStart = root.querySelector('.ztu-er-accordion');
+    if (detailsStart && detailsStart.parentElement) {
+      const parent = detailsStart.parentElement;
+      const siblings = [];
+      let cur = detailsStart.nextElementSibling;
+      while (cur && !cur.classList.contains('er-status-section')) {
+        siblings.push(cur);
+        cur = cur.nextElementSibling;
+      }
+      if (siblings.length) {
+        const panel = document.createElement('div');
+        panel.className = 'er-section ztu-er-details-panel';
+        detailsStart.insertAdjacentElement('afterend', panel);
+        siblings.forEach((el) => panel.appendChild(el));
+      }
+    }
+  };
+
+  const enhanceFeePage = () => {
+    const page = document.querySelector('.sfee-page');
+    if (!page || page.dataset.ztuEnhanced === 'true') return;
+    page.dataset.ztuEnhanced = 'true';
+
+    const head = page.querySelector('.sfee-head');
+    const tabs = page.querySelector('.sfee-tabs');
+    if (head && tabs) {
+      const textWrap = document.createElement('div');
+      textWrap.className = 'ztu-sfee-head-text';
+      [...head.children].forEach((ch) => textWrap.appendChild(ch));
+      head.append(textWrap, tabs);
+      head.classList.add('ztu-sfee-head-row');
+    }
+  };
+
+  const enhanceIndividualPlanPage = () => {
+    const plan = document.querySelector('.inp-student');
+    if (!plan || plan.dataset.ztuEnhanced === 'true') return;
+    plan.dataset.ztuEnhanced = 'true';
+
+    plan.querySelectorAll('table').forEach((table) => {
+      if (!table.parentElement?.classList.contains('ztu-table-scroll') && !table.parentElement?.classList.contains('table-responsive')) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ztu-table-scroll';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      }
+    });
+  };
+
+  const enhanceSessionPage = () => {
+    const container = document.getElementById('pointsContainer');
+    if (!container) return;
+
+    // Align semester picker cleanly on the right side of the injected page header
+    const semBtn = document.querySelector('.session-block .semester-button');
+    const head = document.querySelector('.ztu-injected-head');
+    if (semBtn && head && !head.contains(semBtn)) {
+      head.classList.add('ztu-injected-head--with-action');
+      head.appendChild(semBtn);
+    }
+
+    const classifyCards = () => {
+      container.querySelectorAll('.point-item, :scope > div').forEach((card) => {
+        if (card.classList.contains('teacher-modal') || card.classList.contains('teacher-modal-overlay')) return;
+
+        // Replace cryptic single-letter abbreviations ("Д", "П", "В") with clear full labels
+        card.querySelectorAll('.edu-component[data-tooltip]').forEach((badge) => {
+          const full = badge.getAttribute('data-tooltip')?.trim();
+          if (full && badge.textContent.trim().length <= 3) {
+            badge.textContent = full;
+            badge.removeAttribute('data-tooltip');
+          }
+        });
+        card.querySelectorAll('.is-selective').forEach((badge) => {
+          if (badge.textContent.trim().toUpperCase() === 'В') {
+            badge.textContent = 'Вибіркова';
+          }
+        });
+
+        const wordText = (card.querySelector('.word')?.textContent || card.textContent || '').trim().toLowerCase();
+        if (wordText.includes('незадовільно')) {
+          card.setAttribute('data-ztu-grade', 'fail');
+        } else if (wordText.includes('відмінно') || wordText.includes('зараховано')) {
+          card.setAttribute('data-ztu-grade', 'high');
+        } else if (wordText.includes('добре')) {
+          card.setAttribute('data-ztu-grade', 'good');
+        } else if (wordText.includes('задовільно')) {
+          card.setAttribute('data-ztu-grade', 'mid');
+        } else {
+          card.setAttribute('data-ztu-grade', 'none');
+        }
+      });
+    };
+
+    classifyCards();
+    const obs = new MutationObserver(() => requestAnimationFrame(classifyCards));
+    obs.observe(container, { childList: true, subtree: true });
+  };
+
+  const enhanceLoginPage = () => {
+    const loginBlock = document.querySelector('.site-login');
+    if (!loginBlock || loginBlock.dataset.ztuEnhanced === 'true') return;
+    loginBlock.dataset.ztuEnhanced = 'true';
+
+    const icons = window.__ZTU_ICONS__;
+    const formHead = loginBlock.querySelector('.login-form__head');
+    if (formHead) {
+      const brand = document.createElement('div');
+      brand.className = 'ztu-login-brand';
+      brand.innerHTML = `
+        <div class="ztu-login-brand__row">
+          ${icons.crest}
+          <div>
+            <div class="ztu-login-brand__uni">Житомирська політехніка</div>
+            <h1 class="ztu-login-brand__title">Кабінет здобувача</h1>
+          </div>
+        </div>
+        <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
+      `;
+      formHead.replaceChildren(brand);
+      brand.querySelector('.ztu-theme-toggle').addEventListener('click', toggleTheme);
+    }
+
+    // Add real visible labels for accessibility without breaking Yii form structure
+    const userInput = document.getElementById('studentloginform-username');
+    if (userInput && !document.querySelector('label[for="studentloginform-username"]')) {
+      const lbl = document.createElement('label');
+      lbl.htmlFor = 'studentloginform-username';
+      lbl.className = 'ztu-field-label';
+      lbl.textContent = 'Логін';
+      userInput.parentElement.prepend(lbl);
+    }
+    const passInput = document.getElementById('password-input');
+    const toggleBtn = document.getElementById('toggle-password');
+    if (passInput && !document.querySelector('label[for="password-input"]')) {
+      const lbl = document.createElement('label');
+      lbl.htmlFor = 'password-input';
+      lbl.className = 'ztu-field-label';
+      lbl.textContent = 'Пароль';
+      passInput.parentElement.prepend(lbl);
+    }
+    if (passInput && toggleBtn && !passInput.parentElement.classList.contains('ztu-pass-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'ztu-pass-wrap';
+      passInput.parentNode.insertBefore(wrap, passInput);
+      wrap.append(passInput, toggleBtn);
+      toggleBtn.setAttribute('aria-label', 'Показати або приховати пароль');
+    }
+
+    updateThemeButtons();
+  };
+
+  const enhanceChangePasswordPage = () => {
+    const box = document.querySelector('.centered-message');
+    if (!box || box.dataset.ztuEnhanced === 'true') return;
+    if (!location.pathname.includes('change-password')) return;
+    box.dataset.ztuEnhanced = 'true';
+
+    const icons = window.__ZTU_ICONS__;
+    const bar = document.createElement('header');
+    bar.className = 'ztu-standalone-bar';
+    bar.innerHTML = `
+      <a href="/student/session" class="ztu-back-link">
+        ${icons.ui.arrowLeft}
+        <span>Повернутися до кабінету</span>
+      </a>
+      <div class="ztu-standalone-bar__right">
+        ${icons.crest}
+        <span class="ztu-standalone-bar__uni">Житомирська політехніка</span>
+        <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
+      </div>
+    `;
+    document.body.prepend(bar);
+    bar.querySelector('.ztu-theme-toggle').addEventListener('click', toggleTheme);
+
+    // Label inputs cleanly for accessibility
+    box.querySelectorAll('input[type="password"]').forEach((inp) => {
+      if (inp.placeholder && !inp.getAttribute('aria-label')) {
+        inp.setAttribute('aria-label', inp.placeholder);
+      }
+    });
+
+    updateThemeButtons();
+  };
+
+  const init = () => {
+    loadBrandFont();
+    enhanceCabinetShell();
+    enhanceSchedulePage();
+    enhanceElectivePage();
+    enhanceFeePage();
+    enhanceIndividualPlanPage();
+    enhanceSessionPage();
+    enhanceLoginPage();
+    enhanceChangePasswordPage();
+
+    document.addEventListener('ztu:prefs-changed', updateThemeButtons);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

@@ -1,0 +1,1240 @@
+/* ==========================================================================
+   Unified Shell, Navigation, Topbar, Command Dialog, Modals, Login & Password
+   ========================================================================== */
+
+html[data-ztu-enabled="true"] main.flex-shrink-0 {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow: visible !important;
+  background-color: var(--ztu-canvas) !important;
+}
+
+html[data-ztu-enabled="true"] main.flex-shrink-0 > .container {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: auto !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Skip link for keyboard users */
+.ztu-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 2000;
+  padding: 10px 16px;
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-blue-deep);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: var(--ztu-text-sm);
+  text-decoration: none;
+  transition: top var(--ztu-dur-fast) var(--ztu-ease);
+}
+
+.ztu-skip-link:focus {
+  top: 12px;
+}
+
+.ztu-legacy-hidden {
+  display: none !important;
+}
+
+/* Main architectural shell layout */
+html[data-ztu-enabled="true"] .site-index {
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  width: 100% !important;
+  min-height: 100dvh !important;
+  background-color: var(--ztu-canvas) !important;
+}
+
+/* ==========================================================================
+   SIDEBAR (.menu-aside): Architectural Polytechnic Navy
+   ========================================================================== */
+html[data-ztu-enabled="true"] .menu-aside {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  z-index: 900 !important;
+  width: var(--ztu-sidebar-width) !important;
+  min-width: var(--ztu-sidebar-width) !important;
+  max-width: var(--ztu-sidebar-width) !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background-color: var(--ztu-sidebar-bg) !important;
+  border-right: 1px solid var(--ztu-sidebar-divider) !important;
+  color: var(--ztu-sidebar-ink) !important;
+  overflow: hidden !important;
+  transition: width var(--ztu-dur-med) var(--ztu-ease), transform var(--ztu-dur-med) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-aside__inner {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  height: 100% !important;
+  gap: 0 !important;
+  padding: 14px 12px 12px !important;
+  overflow: hidden !important;
+}
+
+/* Hide legacy oversized sidebar logo & mobile buttons */
+html[data-ztu-enabled="true"] .menu-aside .big-logo,
+html[data-ztu-enabled="true"] .menu-aside .menu-open,
+html[data-ztu-enabled="true"] .menu-aside .menu-close,
+html[data-ztu-enabled="true"] .menu-aside .logout-container.mobile {
+  display: none !important;
+}
+
+/* Brand Header inside Sidebar */
+.ztu-brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid var(--ztu-sidebar-divider);
+  margin-bottom: 10px;
+}
+
+.ztu-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ztu-sidebar-ink) !important;
+  text-decoration: none !important;
+  border-radius: var(--ztu-radius-control);
+  padding: 2px;
+}
+
+.ztu-crest-svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.ztu-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.ztu-brand-name {
+  font-size: 0.78125rem;
+  font-weight: 700;
+  color: var(--ztu-sidebar-ink);
+  line-height: 1.18;
+  white-space: normal;
+}
+
+.ztu-brand-sub {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--ztu-sidebar-muted);
+  margin-top: 2px;
+}
+
+.ztu-sidebar-collapse-btn,
+.ztu-drawer-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ztu-radius-control);
+  background: transparent;
+  color: var(--ztu-sidebar-muted);
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
+}
+
+.ztu-sidebar-collapse-btn:hover,
+.ztu-drawer-close-btn:hover {
+  background: var(--ztu-sidebar-hover);
+  color: var(--ztu-sidebar-ink);
+}
+
+.ztu-drawer-close-btn {
+  display: none;
+}
+
+/* Sidebar Search Button (shown inside mobile drawer; desktop uses topbar search) */
+.ztu-sidebar-search {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--ztu-sidebar-divider);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-sidebar-surface);
+  color: var(--ztu-sidebar-muted);
+  font-family: var(--ztu-font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
+}
+
+.ztu-sidebar-search:hover {
+  background: var(--ztu-sidebar-hover);
+  color: var(--ztu-sidebar-ink);
+}
+
+.ztu-sidebar-search__text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ztu-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ztu-sidebar-muted);
+  font-family: var(--ztu-font);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Grouped Navigation List */
+html[data-ztu-enabled="true"] .menu-aside .menu {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  margin-top: 0 !important;
+  align-items: stretch !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding-right: 0 !important;
+  scrollbar-width: none !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.ztu-nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.ztu-nav-group__title {
+  padding: 0 10px 4px;
+  font-size: 0.71875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #D2E0F7;
+}
+
+.ztu-nav-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-block__item {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-link {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 34px !important;
+  padding: 5px 10px !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: transparent !important;
+  color: var(--ztu-sidebar-muted) !important;
+  font-size: 0.84375rem !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-link:hover {
+  background: var(--ztu-sidebar-hover) !important;
+  color: var(--ztu-sidebar-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-link.active {
+  background: var(--ztu-sidebar-active-bg) !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* Official ZTU orange accent bar on the active route */
+html[data-ztu-enabled="true"] .menu-aside .menu-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--ztu-orange);
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-icon.ztu-icon-upgraded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  background-image: none !important;
+  color: inherit !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-label {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: block !important;
+  font-size: inherit !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .menu-badge {
+  background: var(--ztu-orange) !important;
+  color: #141D2E !important;
+  font-weight: 700 !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+  font-size: 0.75rem !important;
+}
+
+/* Compact Sidebar Footer (Group Switcher + Student Profile) */
+.ztu-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--ztu-sidebar-divider);
+}
+
+html[data-ztu-enabled="true"] .menu-aside #educationSelectButton {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 6px 10px !important;
+  margin: 0 !important;
+  border: 1px solid var(--ztu-sidebar-divider) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: var(--ztu-sidebar-surface) !important;
+  color: var(--ztu-sidebar-ink) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside #educationSelectButton:hover {
+  background: var(--ztu-sidebar-hover) !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside #educationSelectButton [data-icon="group"].ztu-icon-upgraded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 18px !important;
+  height: 18px !important;
+  background-image: none !important;
+  color: var(--ztu-orange) !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside #educationSelectButton .group-name {
+  display: inline !important;
+  margin-left: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card {
+  position: static !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: var(--ztu-sidebar-surface) !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .student-image {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+  margin: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .username {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 0.78125rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+  color: var(--ztu-sidebar-ink) !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .logout-container.desktop {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--ztu-sidebar-muted) !important;
+  cursor: pointer !important;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .logout-container.desktop:hover {
+  background: rgba(229, 62, 35, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+/* Desktop Collapsed Rail Mode */
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside {
+  width: var(--ztu-sidebar-rail) !important;
+  min-width: var(--ztu-sidebar-rail) !important;
+  max-width: var(--ztu-sidebar-rail) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-aside__inner {
+  padding: 14px 8px 12px !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-bar {
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-text,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-search__text,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-search .ztu-kbd,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__title,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-label,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton .group-name,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .username,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .student-image {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-groups {
+  gap: 6px;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__items {
+  gap: 2px;
+  align-items: center;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-block__item {
+  display: flex !important;
+  justify-content: center !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link.active::before {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-collapse-btn,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card,
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .logout-container.desktop {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-footer {
+  align-items: center;
+}
+
+/* Non-interactive single-group indicator in sidebar */
+html[data-ztu-enabled="true"] .menu-aside #educationSelectButton[data-ztu-single-group="true"] {
+  cursor: default !important;
+  opacity: 0.92;
+}
+
+html[data-ztu-enabled="true"] .menu-aside #educationSelectButton[data-ztu-single-group="true"]:hover {
+  background: var(--ztu-sidebar-surface) !important;
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA (.site-content) & UNIFIED TOPBAR
+   ========================================================================== */
+html[data-ztu-enabled="true"] .site-index .site-content {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  margin: 0 0 0 var(--ztu-sidebar-width) !important;
+  padding: 0 var(--ztu-content-pad) 40px !important;
+  border-radius: 0 !important;
+  background-color: var(--ztu-canvas) !important;
+  color: var(--ztu-ink) !important;
+  overflow: visible !important;
+  transition: margin-left var(--ztu-dur-med) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .site-index .site-content {
+  margin-left: var(--ztu-sidebar-rail) !important;
+}
+
+/* Cap comfortable content line width on ultrawide monitors (1920px+) */
+html[data-ztu-enabled="true"] .site-index .site-content > :not(.ztu-topbar) {
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Unified Topbar */
+.ztu-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--ztu-topbar-height);
+  margin: 0 calc(var(--ztu-content-pad) * -1) 24px;
+  padding: 8px var(--ztu-content-pad);
+  background-color: var(--ztu-surface);
+  border-bottom: 1px solid var(--ztu-border);
+}
+
+.ztu-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ztu-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ztu-mobile-menu-btn {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ztu-border-control);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-surface);
+  color: var(--ztu-ink);
+  font-family: var(--ztu-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ztu-topbar__crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.ztu-topbar__section {
+  color: var(--ztu-ink-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ztu-topbar__sep {
+  color: var(--ztu-border-control);
+}
+
+.ztu-topbar__page {
+  color: var(--ztu-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hide duplicate group chip in desktop expanded mode (it already lives in sidebar footer) */
+html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chip {
+  display: none;
+}
+
+.ztu-group-chip,
+.ztu-topbar-search-btn,
+.ztu-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink);
+  font-family: var(--ztu-font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease;
+}
+
+.ztu-theme-toggle {
+  width: 38px;
+  padding: 0;
+}
+
+.ztu-group-chip:hover,
+.ztu-topbar-search-btn:hover,
+.ztu-theme-toggle:hover {
+  background: var(--ztu-surface-hover);
+  border-color: var(--ztu-border-control);
+}
+
+.ztu-topbar-search-btn .ztu-kbd {
+  border-color: var(--ztu-border);
+  background: var(--ztu-surface);
+  color: var(--ztu-ink-secondary);
+}
+
+/* ==========================================================================
+   COMMAND DIALOG (Native <dialog> Ctrl+K Quick Navigation)
+   ========================================================================== */
+.ztu-cmd-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(72dvh, 520px);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-panel);
+  background: var(--ztu-surface);
+  color: var(--ztu-ink);
+  box-shadow: var(--ztu-shadow-float);
+  font-family: var(--ztu-font);
+  overflow: hidden;
+}
+
+.ztu-cmd-dialog::backdrop {
+  background: rgba(14, 20, 32, 0.56);
+}
+
+.ztu-cmd-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: ztu-dialog-in var(--ztu-dur-fast) var(--ztu-ease);
+}
+
+@keyframes ztu-dialog-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ztu-cmd-dialog[open],
+  .ztu-drawer-backdrop,
+  html[data-ztu-enabled="true"] .menu-aside,
+  html[data-ztu-enabled="true"] .site-index .site-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.ztu-cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ztu-border);
+  color: var(--ztu-ink-secondary);
+}
+
+.ztu-cmd-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--ztu-ink);
+  font-family: var(--ztu-font);
+  font-size: 1rem;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.ztu-cmd-input:focus-visible {
+  outline: none !important;
+}
+
+.ztu-cmd-close {
+  padding: 4px 8px;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-tag);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ztu-cmd-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ztu-cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ztu-radius-control);
+  background: transparent;
+  color: var(--ztu-ink);
+  font-family: var(--ztu-font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ztu-cmd-item:hover,
+.ztu-cmd-item.is-selected {
+  background: var(--ztu-blue-soft);
+  color: var(--ztu-blue);
+  border-color: var(--ztu-blue-ring);
+}
+
+.ztu-cmd-icon {
+  display: inline-flex;
+  color: currentColor;
+}
+
+.ztu-cmd-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.ztu-cmd-group {
+  font-size: 0.75rem;
+  color: var(--ztu-ink-secondary);
+}
+
+.ztu-cmd-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--ztu-ink-secondary);
+  font-size: 0.875rem;
+}
+
+.ztu-cmd-foot {
+  padding: 8px 14px;
+  border-top: 1px solid var(--ztu-border);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink-secondary);
+  font-size: 0.75rem;
+}
+
+/* ==========================================================================
+   HOST MODALS & LOADING INDICATOR
+   ========================================================================== */
+html[data-ztu-enabled="true"] .site-index .modal {
+  background-color: rgba(14, 20, 32, 0.6) !important;
+  z-index: 1200 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+
+html[data-ztu-enabled="true"] #educationModal .modal-content {
+  position: relative !important;
+  margin: auto !important;
+  width: 100% !important;
+  max-width: 380px !important;
+  padding: 24px 28px !important;
+}
+
+html[data-ztu-enabled="true"] .site-index .modal-content,
+html[data-ztu-enabled="true"] .modal-content {
+  background-color: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: var(--ztu-shadow-float) !important;
+}
+
+html[data-ztu-enabled="true"] .modal-header,
+html[data-ztu-enabled="true"] .modal-footer {
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .site-index .close,
+html[data-ztu-enabled="true"] .modal .close {
+  color: var(--ztu-ink-secondary) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .site-index .modal-semester {
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink) !important;
+  font-weight: 600 !important;
+  padding: 10px 14px !important;
+  margin: 6px 0 !important;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .site-index .modal-semester:hover,
+html[data-ztu-enabled="true"] .site-index .modal-semester.active {
+  background: var(--ztu-blue-deep) !important;
+  border-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+}
+
+.ztu-edu-notice {
+  padding: 14px 12px;
+  text-align: center;
+  color: var(--ztu-ink-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   LOGIN PAGE (/login): Polytechnic Identity
+   ========================================================================== */
+html[data-ztu-enabled="true"] .site-login {
+  min-height: 100dvh !important;
+  padding: 24px !important;
+  background-color: var(--ztu-canvas) !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-block {
+  width: 100% !important;
+  max-width: 960px !important;
+  gap: 48px !important;
+  max-height: none !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-block .login-form {
+  width: 100% !important;
+  max-width: 430px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 32px !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  background-color: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  box-shadow: var(--ztu-shadow-popover) !important;
+}
+
+.ztu-login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.ztu-login-brand__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ztu-login-brand__uni {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ztu-blue);
+}
+
+.ztu-login-brand__title {
+  margin: 2px 0 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--ztu-ink);
+  line-height: 1.2;
+}
+
+.ztu-field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ztu-ink);
+}
+
+.ztu-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-form input.form-control {
+  height: 48px !important;
+  font-size: 1rem !important;
+  border-radius: var(--ztu-radius-control) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-form #password-input {
+  padding-right: 48px !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-form .password-toggle {
+  position: absolute !important;
+  top: 50% !important;
+  right: 7px !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  line-height: 1 !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-form .password-toggle:hover {
+  background: var(--ztu-surface-hover) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-form .submit-button button {
+  height: 48px !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background-color: var(--ztu-blue-deep) !important;
+  border-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 0.9375rem !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .login-form .submit-button button:hover {
+  background-color: #122E68 !important;
+}
+
+html[data-ztu-enabled="true"] .site-login .bg-login {
+  max-width: 360px !important;
+  height: auto !important;
+  opacity: 0.92;
+}
+
+/* ==========================================================================
+   STANDALONE CHANGE PASSWORD PAGE (/site/change-password)
+   ========================================================================== */
+.ztu-standalone-bar {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 24px;
+  background: var(--ztu-surface);
+  border-bottom: 1px solid var(--ztu-border);
+}
+
+.ztu-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--ztu-radius-control);
+  color: var(--ztu-blue) !important;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none !important;
+}
+
+.ztu-back-link:hover {
+  background: var(--ztu-blue-soft);
+}
+
+.ztu-standalone-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ztu-standalone-bar__uni {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ztu-ink);
+}
+
+html[data-ztu-enabled="true"] main.flex-shrink-0:has(.centered-message) {
+  min-height: calc(100dvh - 60px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px 16px !important;
+}
+
+html[data-ztu-enabled="true"] main.flex-shrink-0:has(.centered-message) > .container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+html[data-ztu-enabled="true"] .centered-message {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  margin: 0 auto !important;
+  max-width: 440px !important;
+  width: 100% !important;
+  padding: 28px !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  background-color: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  box-shadow: var(--ztu-shadow-popover) !important;
+  text-align: left !important;
+}
+
+html[data-ztu-enabled="true"] .centered-message h2 {
+  text-transform: none !important;
+  font-size: var(--ztu-h2) !important;
+  color: var(--ztu-ink) !important;
+  margin-bottom: 16px !important;
+}
+
+/* ==========================================================================
+   MOBILE DRAWER BACKDROP & RESPONSIVE BREAKPOINTS (R-03)
+   ========================================================================== */
+.ztu-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 850;
+  background: rgba(14, 20, 32, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ztu-dur-med) ease;
+}
+
+.ztu-drawer-backdrop.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 1024px) {
+  html[data-ztu-enabled="true"] .menu-aside,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside {
+    width: min(300px, 86vw) !important;
+    min-width: min(300px, 86vw) !important;
+    max-width: min(300px, 86vw) !important;
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  html[data-ztu-enabled="true"] .menu-aside.open {
+    transform: translateX(0);
+    box-shadow: var(--ztu-shadow-float);
+  }
+
+  /* Restore all labels inside mobile drawer even if desktop was collapsed */
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-text,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-search__text,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__title,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-label,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton .group-name,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .username,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .student-image {
+    display: block !important;
+  }
+
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-bar {
+    flex-direction: row;
+  }
+
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 8px 10px !important;
+  }
+
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link.active::before {
+    display: block !important;
+  }
+
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__items {
+    align-items: stretch;
+  }
+
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-footer {
+    align-items: stretch;
+  }
+
+  .ztu-sidebar-collapse-btn {
+    display: none;
+  }
+
+  .ztu-drawer-close-btn {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .ztu-sidebar-search,
+  .ztu-topbar-search-btn {
+    display: none !important;
+  }
+
+  .ztu-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  html[data-ztu-enabled="true"] .menu-aside .menu-link {
+    min-height: 44px !important;
+  }
+
+  html[data-ztu-enabled="true"] .site-index .site-content,
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .site-index .site-content {
+    margin-left: 0 !important;
+    padding: 0 16px 32px !important;
+  }
+
+  .ztu-topbar {
+    margin: 0 -16px 18px;
+    padding: 8px 16px;
+  }
+
+  .ztu-topbar__section,
+  .ztu-topbar__sep {
+    display: none;
+  }
+
+  .ztu-theme-toggle,
+  .ztu-group-chip {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  html[data-ztu-enabled="true"] .site-login .bg-login {
+    display: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .ztu-group-chip {
+    display: none;
+  }
+
+  .ztu-standalone-bar__uni {
+    display: none;
+  }
+}

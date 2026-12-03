@@ -1,5 +1,73 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="./extension/icons/icon128.png" width="128" alt="Кабінет Політехніки">
+</p>
 
-# unslop-digital-university
+<h1 align="center">Кабінет Політехніки</h1>
 
-Created in [T3 Code](https://t3.codes).
+> Неофіційне браузерне розширення для студентського кабінету Житомирської політехніки (`cabinet.ztu.edu.ua`). Створене **Шевчуком Едуардом Леонідовичем** (`@mallar2d`).
+
+Це розширення приводить усі сторінки кабінету здобувача до одного охайного вигляду на базі офіційного брендбуку Житомирської політехніки (`media.ztu.edu.ua`). Воно змінює тільки візуал і зручність інтерфейсу, не ламаючи логіку сайту, форми, КЕП чи Дія.Підпис.
+
+> **Приватність:** плагін не краде, не збирає і не відправляє жодних даних. Увесь код відкритий у цьому репозиторії і працює локально у вашому браузері. Зберігаються лише налаштування теми та щільності інтерфейсу.
+
+Деякі речі на боці сайту неможливо прибрати з браузера, тому вони залишаються такими, які вони є.
+
+## Що змінює
+
+- **Єдиний стиль Житомирської політехніки:** офіційна палітра, шрифт Montserrat, нормальна типографіка та читабельні таблиці.
+- **Світла та темна теми:** перемикач у верхній панелі та в попапі розширення, без білих спалахів і нечитабельного тексту.
+- **Охайна навігація:** згруповане бокове меню, згортання у вузьку панель, швидкий пошук `Ctrl+K` на десктопі та нормальне висувне меню на телефоні.
+- **Розклад:** без обрізання тижня, без перекриття бейджів, автоперехід у список на вузьких екранах, компактний вибір днів тижня на телефоні та чисті нотатки без дублювання сирих URL.
+- **Сесія та вибіркові:** виправлена сітка карток, компактні кільця оцінок, зрозумілі підписи замість однолітерних скорочень, згортаний опис алгоритму вибіркових і читабельна темна тема.
+- **Решта сторінок:** вирівняні форми, файлові поля, оплата, ознайомлення, індивідуальний план, вхід та зміна паролю.
+
+## Як встановити
+
+Усі готові файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
+
+### Chrome / Helium / Brave / Edge / Opera / Vivaldi / Arc
+
+1. Завантажте `ztu-cabinet-chromium-v*.zip` з останнього релізу та розпакуйте в будь-яку папку.
+2. Відкрийте `chrome://extensions/` (у Edge: `edge://extensions/`, в Opera: `opera://extensions/`).
+3. Увімкніть **Режим розробника** (Developer mode).
+4. Натисніть **Завантажити розпаковане** (Load unpacked) та оберіть розпаковану папку.
+5. Відкрийте `https://cabinet.ztu.edu.ua/`.
+
+### Firefox / Zen / Floorp / LibreWolf / Waterfox
+
+- **Тимчасове встановлення (звичайний Firefox):** відкрийте `about:debugging#/runtime/this-firefox` -> **Load Temporary Add-on...** -> оберіть `ztu-cabinet-firefox-v*.xpi`.
+- **Постійне встановлення (Firefox Developer Edition / Nightly / Zen / Waterfox / LibreWolf):** у `about:config` встановіть `xpinstall.signatures.required = false` і перетягніть `ztu-cabinet-firefox-v*.xpi` у вікно браузера.
+
+### Safari (macOS / iOS) або Tampermonkey / Violentmonkey
+
+1. Встановіть **Userscripts** / **Stay** (для Safari на Mac та iPhone) або **Violentmonkey** / **Tampermonkey** (для будь-якого браузера).
+2. Додайте файл `ztu-cabinet-v*.user.js` з останнього релізу.
+3. Оновіть вкладку `https://cabinet.ztu.edu.ua/`.
+
+## Про підпис і перевірку файлів
+
+У кожному релізі є файл `SHA256SUMS.txt`, щоб можна було звірити хеш архівів, а весь вихідний код лежить відкрито в папці [`extension/`](extension/).
+
+Чому розширення поки ставиться через режим розробника або Userscript:
+- **Chrome / Chromium** приймає підписані `.crx` лише з Chrome Web Store або Microsoft Edge Add-ons. Локально самопідписані `.crx` сучасний Chrome блокує.
+- **Firefox** у звичайній версії приймає `.xpi` лише після підпису через `addons.mozilla.org` (AMO). У репозиторії вже є workflow [`.github/workflows/release.yml`](.github/workflows/release.yml), який автоматично підпише Firefox `.xpi`, щойно підключити безкоштовні ключі `AMO_JWT_ISSUER` та `AMO_JWT_SECRET`.
+
+## Збірка з вихідного коду
+
+Потрібен лише Node.js 18+ без зовнішніх залежностей:
+
+```bash
+git clone https://github.com/mallardask-ops/The-Amazing-Digital-University.git
+cd The-Amazing-Digital-University
+node scripts/build-packages.mjs
+```
+
+Усі пакети та `SHA256SUMS.txt` зберуться в папку `dist/`.
+
+## Зворотний зв’язок
+
+Якщо щось працює не так або зламалось після оновлення сайту, відкрийте [Issue](https://github.com/mallardask-ops/The-Amazing-Digital-University/issues) або напишіть у Telegram: [@mallar2d](https://t.me/mallar2d).
+
+## Ліцензія
+
+Код поширюється за ліцензією [MIT](LICENSE).

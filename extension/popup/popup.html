@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабінет Політехніки</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="pop-header">
+    <img src="../icons/icon48.png" width="28" height="28" alt="Логотип розширення Житомирська політехніка">
+    <div class="pop-header__titles">
+      <h1>Житомирська політехніка</h1>
+      <p>Кабінет здобувача</p>
+    </div>
+  </header>
+
+  <main class="pop-main">
+    <div class="pop-row pop-row--toggle">
+      <div>
+        <div class="pop-label">Новий інтерфейс</div>
+        <div class="pop-hint">Застосувати стиль на cabinet.ztu.edu.ua</div>
+      </div>
+      <label class="pop-switch">
+        <input type="checkbox" id="toggle-enabled" checked aria-label="Увімкнути новий інтерфейс">
+        <span class="pop-switch__track"></span>
+      </label>
+    </div>
+
+    <fieldset class="pop-group">
+      <legend class="pop-label">Тема оформлення</legend>
+      <div class="pop-segment" role="radiogroup" aria-label="Тема оформлення">
+        <button type="button" class="pop-seg-btn" data-theme="light" aria-pressed="true">Світла</button>
+        <button type="button" class="pop-seg-btn" data-theme="dark" aria-pressed="false">Темна</button>
+        <button type="button" class="pop-seg-btn" data-theme="system" aria-pressed="false">Система</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="pop-group">
+      <legend class="pop-label">Щільність інтерфейсу</legend>
+      <div class="pop-segment" role="radiogroup" aria-label="Щільність інтерфейсу">
+        <button type="button" class="pop-seg-btn" data-density="comfortable" aria-pressed="true">Стандарт</button>
+        <button type="button" class="pop-seg-btn" data-density="compact" aria-pressed="false">Компакт</button>
+      </div>
+    </fieldset>
+
+    <nav class="pop-links" aria-label="Швидкі переходи">
+      <a href="https://cabinet.ztu.edu.ua/student/schedule" target="_blank" rel="noopener" class="pop-link">Розклад</a>
+      <a href="https://cabinet.ztu.edu.ua/student/session" target="_blank" rel="noopener" class="pop-link">Сесія</a>
+      <a href="https://cabinet.ztu.edu.ua/student/fee" target="_blank" rel="noopener" class="pop-link">Оплата</a>
+    </nav>
+
+    <div class="pop-footer">
+      <a href="../welcome/welcome.html" target="_blank" rel="noopener" class="pop-about">Про розширення та підтримка</a>
+    </div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

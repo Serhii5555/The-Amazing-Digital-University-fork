@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Zhytomyr Polytechnic Student Cabinet Redesign: Design Tokens
+   Source: Official brandbook https://media.ztu.edu.ua/
+   Palette: #224A98 (Blue), #4CAD3B (Green), #EE781C (Orange), #E53E23 (Red)
+   Typeface: Montserrat
+   ========================================================================== */
+
+html[data-ztu-enabled="true"] {
+  color-scheme: light;
+
+  /* Official Brand Colors */
+  --ztu-blue: #224A98;
+  --ztu-blue-deep: #173A80;
+  --ztu-blue-soft: #EBF1FC;
+  --ztu-blue-ring: rgba(34, 74, 152, 0.22);
+
+  --ztu-orange: #EE781C;
+  --ztu-orange-border: #C85A08;
+  --ztu-orange-ink: #B54D05;
+  --ztu-orange-soft: #FEF3E9;
+
+  --ztu-green: #4CAD3B;
+  --ztu-green-ink: #1E6B15;
+  --ztu-green-soft: #EDF8EB;
+
+  --ztu-red: #E53E23;
+  --ztu-red-ink: #B3240E;
+  --ztu-red-soft: #FEF0EE;
+
+  /* Semantic Light Surfaces */
+  --ztu-canvas: #F4F6FA;
+  --ztu-surface: #FFFFFF;
+  --ztu-surface-subtle: #EDF1F7;
+  --ztu-surface-hover: #E6ECF5;
+
+  /* Sidebar Architectural Navy */
+  --ztu-sidebar-bg: #162E63;
+  --ztu-sidebar-surface: rgba(255, 255, 255, 0.08);
+  --ztu-sidebar-hover: rgba(255, 255, 255, 0.13);
+  --ztu-sidebar-active-bg: rgba(255, 255, 255, 0.16);
+  --ztu-sidebar-ink: #FFFFFF;
+  --ztu-sidebar-muted: #B8CBEB;
+  --ztu-sidebar-divider: rgba(255, 255, 255, 0.14);
+
+  /* Ink & Borders (WCAG AA verified) */
+  --ztu-ink: #141D2E;
+  --ztu-ink-secondary: #4B5870;
+  --ztu-border: #D8E0EC;
+  --ztu-border-control: #78849B;
+
+  /* Typography */
+  --ztu-font: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ztu-text-xs: 0.75rem;
+  --ztu-text-sm: 0.875rem;
+  --ztu-text-base: 0.9375rem;
+  --ztu-text-lg: 1.125rem;
+  --ztu-h1: clamp(1.375rem, 1.15rem + 0.85vw, 1.75rem);
+  --ztu-h2: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+
+  /* Spacing & Layout */
+  --ztu-sidebar-width: 260px;
+  --ztu-sidebar-rail: 72px;
+  --ztu-topbar-height: 60px;
+  --ztu-content-pad: 28px;
+  --ztu-card-pad: 20px;
+
+  /* Radius Nesting */
+  --ztu-radius-panel: 12px;
+  --ztu-radius-control: 8px;
+  --ztu-radius-tag: 6px;
+
+  /* Elevation (strictly for floating layers: modals, dropdowns, command palette) */
+  --ztu-shadow-float: 0 16px 40px -12px rgba(20, 29, 46, 0.22), 0 4px 12px -4px rgba(20, 29, 46, 0.1);
+  --ztu-shadow-popover: 0 8px 24px -6px rgba(20, 29, 46, 0.16);
+
+  /* Motion */
+  --ztu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ztu-dur-fast: 150ms;
+  --ztu-dur-med: 220ms;
+
+  /* Remap host CSS variables so any legacy host component inherits ZTU brand */
+  --strong-blue: #224A98;
+  --dark-blue: #224A98;
+  --primary: #224A98;
+  --mandarine: #EE781C;
+  --magnolia: #EDF1F7;
+  --dark-white: #F4F6FA;
+  --lighter-gray: #EDF1F7;
+  --success: #4CAD3B;
+  --danger-cabinet: #E53E23;
+}
+
+/* Real Dark Palette (Navy-Slate, not inverted gray) */
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] {
+  color-scheme: dark;
+
+  --ztu-blue: #7FA7FF;
+  --ztu-blue-deep: #224A98;
+  --ztu-blue-soft: rgba(127, 167, 255, 0.14);
+  --ztu-blue-ring: rgba(127, 167, 255, 0.32);
+
+  --ztu-orange: #F59445;
+  --ztu-orange-border: #F59445;
+  --ztu-orange-ink: #F59445;
+  --ztu-orange-soft: rgba(245, 148, 69, 0.15);
+
+  --ztu-green: #6FD060;
+  --ztu-green-ink: #6FD060;
+  --ztu-green-soft: rgba(111, 208, 96, 0.14);
+
+  --ztu-red: #FF7966;
+  --ztu-red-ink: #FF7966;
+  --ztu-red-soft: rgba(255, 121, 102, 0.15);
+
+  --ztu-canvas: #0E1420;
+  --ztu-surface: #151E30;
+  --ztu-surface-subtle: #1C2740;
+  --ztu-surface-hover: #22304E;
+
+  --ztu-sidebar-bg: #0B1220;
+  --ztu-sidebar-surface: rgba(255, 255, 255, 0.06);
+  --ztu-sidebar-hover: rgba(255, 255, 255, 0.1);
+  --ztu-sidebar-active-bg: rgba(127, 167, 255, 0.18);
+  --ztu-sidebar-ink: #EEF2F9;
+  --ztu-sidebar-muted: #9EB1CE;
+  --ztu-sidebar-divider: rgba(255, 255, 255, 0.1);
+
+  --ztu-ink: #EEF2F9;
+  --ztu-ink-secondary: #BAC6DA;
+  --ztu-border: #25334F;
+  --ztu-border-control: #5F7496;
+
+  --ztu-shadow-float: 0 20px 48px -12px rgba(0, 0, 0, 0.65);
+  --ztu-shadow-popover: 0 10px 28px -6px rgba(0, 0, 0, 0.52);
+
+  --strong-blue: #7FA7FF;
+  --dark-blue: #7FA7FF;
+  --primary: #224A98;
+  --mandarine: #F59445;
+  --magnolia: #1C2740;
+  --dark-white: #0E1420;
+  --lighter-gray: #1C2740;
+  --success: #6FD060;
+  --danger-cabinet: #FF7966;
+}
+
+/* Compact Density Option */
+html[data-ztu-enabled="true"][data-ztu-density="compact"] {
+  --ztu-content-pad: 20px;
+  --ztu-card-pad: 14px;
+  --ztu-topbar-height: 52px;
+}
+
+/* Base browser surfaces themed from ZTU palette */
+html[data-ztu-enabled="true"] {
+  accent-color: var(--ztu-blue-deep);
+  caret-color: var(--ztu-blue);
+}
+
+html[data-ztu-enabled="true"] ::selection {
+  background-color: var(--ztu-blue-deep);
+  color: #FFFFFF;
+}
+
+html[data-ztu-enabled="true"] {
+  height: auto !important;
+  min-height: 100%;
+}
+
+html[data-ztu-enabled="true"] body {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--ztu-font) !important;
+  font-size: var(--ztu-text-base);
+  line-height: 1.55;
+  color: var(--ztu-ink) !important;
+  background-color: var(--ztu-canvas) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Consistent accessible focus indicator across all controls */
+html[data-ztu-enabled="true"] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ztu-blue) !important;
+  outline-offset: 2px !important;
+}
+
+html[data-ztu-enabled="true"] .menu-aside :is(a, button):focus-visible {
+  outline: 2px solid var(--ztu-orange) !important;
+  outline-offset: 2px !important;
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"] *,
+  html[data-ztu-enabled="true"] *::before,
+  html[data-ztu-enabled="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

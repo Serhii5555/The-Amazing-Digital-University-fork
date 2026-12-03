@@ -1,0 +1,2176 @@
+/* ==========================================================================
+   Unified Page Styling Across All 16 Cabinet Views (Light & Dark + Mobile)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Shared Page Titles (ZTU Brand Signature Underline) & Typography
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .ztu-injected-head {
+  margin-bottom: 20px;
+}
+
+html[data-ztu-enabled="true"] .ztu-injected-head--with-action {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px 20px !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-injected-head--with-action .ztu-page-subtitle {
+  margin-bottom: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-page-title,
+html[data-ztu-enabled="true"] .personal-info > h3,
+html[data-ztu-enabled="true"] .schedule-header h3,
+html[data-ztu-enabled="true"] .student-session-schedule > h2,
+html[data-ztu-enabled="true"] .ntr-page__title,
+html[data-ztu-enabled="true"] .inp-view__title,
+html[data-ztu-enabled="true"] .sfee-head__title,
+html[data-ztu-enabled="true"] .ce-student > h3,
+html[data-ztu-enabled="true"] .financial-documents > h3,
+html[data-ztu-enabled="true"] .ack > h3,
+html[data-ztu-enabled="true"] .settings-photo .title h1,
+html[data-ztu-enabled="true"] .er-header h1 {
+  position: relative !important;
+  display: inline-block !important;
+  margin: 0 0 12px !important;
+  padding-bottom: 8px !important;
+  font-family: var(--ztu-font) !important;
+  font-size: var(--ztu-h1) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--ztu-ink) !important;
+}
+
+/* Official media.ztu.edu.ua brand underline motif */
+html[data-ztu-enabled="true"] .ztu-page-title::after,
+html[data-ztu-enabled="true"] .personal-info > h3::after,
+html[data-ztu-enabled="true"] .schedule-header h3::after,
+html[data-ztu-enabled="true"] .student-session-schedule > h2::after,
+html[data-ztu-enabled="true"] .ntr-page__title::after,
+html[data-ztu-enabled="true"] .inp-view__title::after,
+html[data-ztu-enabled="true"] .sfee-head__title::after,
+html[data-ztu-enabled="true"] .ce-student > h3::after,
+html[data-ztu-enabled="true"] .financial-documents > h3::after,
+html[data-ztu-enabled="true"] .ack > h3::after,
+html[data-ztu-enabled="true"] .settings-photo .title h1::after,
+html[data-ztu-enabled="true"] .er-header h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--ztu-orange);
+}
+
+html[data-ztu-enabled="true"] .ztu-page-subtitle,
+html[data-ztu-enabled="true"] .sfee-head__sub,
+html[data-ztu-enabled="true"] .ntr-lead,
+html[data-ztu-enabled="true"] .inp-view__subtitle,
+html[data-ztu-enabled="true"] .ack > p.text-secondary {
+  margin: 0 0 18px !important;
+  font-size: var(--ztu-text-sm) !important;
+  color: var(--ztu-ink-secondary) !important;
+  max-width: 72ch;
+}
+
+/* --------------------------------------------------------------------------
+   2. Bootstrap Utility & Form Normalization (Light + Dark Safe)
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .site-content .card,
+html[data-ztu-enabled="true"] .site-content .form-card {
+  background-color: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .card-header {
+  background-color: var(--ztu-surface-subtle) !important;
+  border-bottom: 1px solid var(--ztu-border) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .bg-white {
+  background-color: var(--ztu-surface) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .bg-light {
+  background-color: var(--ztu-surface-subtle) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .text-dark {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .text-muted,
+html[data-ztu-enabled="true"] .site-content .text-secondary {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .border,
+html[data-ztu-enabled="true"] .site-content .border-top,
+html[data-ztu-enabled="true"] .site-content .border-bottom {
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .alert-secondary {
+  background-color: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  color: var(--ztu-ink-secondary) !important;
+  border-radius: var(--ztu-radius-control) !important;
+}
+
+/* Unified Buttons */
+html[data-ztu-enabled="true"] .site-content .btn-primary,
+html[data-ztu-enabled="true"] .site-content .btn-strong-blue,
+html[data-ztu-enabled="true"] .site-content .btn-mandarine,
+html[data-ztu-enabled="true"] .centered-message .btn-primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  background-color: var(--ztu-blue-deep) !important;
+  border: 1px solid var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--ztu-radius-control) !important;
+  font-weight: 600 !important;
+  min-height: 40px;
+  padding: 8px 16px !important;
+  box-shadow: none !important;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .btn-primary:hover,
+html[data-ztu-enabled="true"] .site-content .btn-strong-blue:hover,
+html[data-ztu-enabled="true"] .site-content .btn-mandarine:hover,
+html[data-ztu-enabled="true"] .centered-message .btn-primary:hover {
+  background-color: #122E68 !important;
+  border-color: #122E68 !important;
+}
+
+/* Krajee fileinput joined corners (Financial Documents) */
+html[data-ztu-enabled="true"] .file-caption .input-group,
+html[data-ztu-enabled="true"] .file-caption-main .input-group {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+}
+
+html[data-ztu-enabled="true"] .file-caption .file-caption-name,
+html[data-ztu-enabled="true"] .file-caption-main .file-caption-name,
+html[data-ztu-enabled="true"] .input-group > .form-control:not(:last-child) {
+  height: 44px !important;
+  min-height: 44px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-right: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .file-caption .input-group-append,
+html[data-ztu-enabled="true"] .file-caption-main .input-group-append {
+  display: flex !important;
+  margin-left: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .file-caption .btn-file,
+html[data-ztu-enabled="true"] .file-caption-main .btn-file {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  white-space: nowrap !important;
+}
+
+html[data-ztu-enabled="true"] .financial-documents .form-card .btn[type="submit"] {
+  margin-top: 16px !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .btn-outline-strong-blue,
+html[data-ztu-enabled="true"] .site-content .btn-outline-secondary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  background-color: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  color: var(--ztu-ink) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  font-weight: 600 !important;
+  min-height: 40px;
+  padding: 8px 16px !important;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .btn-outline-strong-blue:hover,
+html[data-ztu-enabled="true"] .site-content .btn-outline-secondary:hover {
+  background-color: var(--ztu-surface-hover) !important;
+  border-color: var(--ztu-blue) !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .site-content .btn-success {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  background-color: #2E7D20 !important;
+  border-color: #2E7D20 !important;
+  color: #FFFFFF !important;
+  border-radius: var(--ztu-radius-control) !important;
+  font-weight: 600 !important;
+  min-height: 40px;
+}
+
+/* Unified Form Controls & Select2 */
+html[data-ztu-enabled="true"] .form-control,
+html[data-ztu-enabled="true"] .custom-select,
+html[data-ztu-enabled="true"] .select2-container--krajee-bs4 .select2-selection {
+  background-color: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  min-height: 42px;
+  font-family: var(--ztu-font) !important;
+  font-size: 0.9375rem;
+  transition: border-color var(--ztu-dur-fast) ease, box-shadow var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .form-control::placeholder {
+  color: var(--ztu-ink-secondary) !important;
+  opacity: 0.75;
+}
+
+html[data-ztu-enabled="true"] .form-control:focus,
+html[data-ztu-enabled="true"] .select2-container--krajee-bs4.select2-container--focus .select2-selection {
+  border-color: var(--ztu-blue) !important;
+  box-shadow: 0 0 0 3px var(--ztu-blue-ring) !important;
+}
+
+html[data-ztu-enabled="true"] .select2-container--krajee-bs4 .select2-selection--single .select2-selection__rendered {
+  color: var(--ztu-ink) !important;
+  line-height: 30px !important;
+}
+
+html[data-ztu-enabled="true"] .select2-dropdown {
+  background-color: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  box-shadow: var(--ztu-shadow-popover) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .select2-results__option {
+  color: var(--ztu-ink) !important;
+  padding: 8px 12px !important;
+}
+
+html[data-ztu-enabled="true"] .select2-results__option--highlighted {
+  background-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-ztu-enabled="true"] label,
+html[data-ztu-enabled="true"] .control-label {
+  color: var(--ztu-ink) !important;
+  font-weight: 600 !important;
+  font-size: 0.84375rem !important;
+}
+
+/* Tabs (Personal Info Krajee tabs-x) */
+html[data-ztu-enabled="true"] .personal-info .nav-tabs {
+  border-bottom: 1px solid var(--ztu-border) !important;
+  margin-bottom: 20px !important;
+  gap: 6px;
+}
+
+html[data-ztu-enabled="true"] .personal-info .nav-tabs .nav-link {
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: var(--ztu-radius-control) var(--ztu-radius-control) 0 0 !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-weight: 600 !important;
+  padding: 10px 16px !important;
+  background: transparent !important;
+}
+
+html[data-ztu-enabled="true"] .personal-info .nav-tabs .nav-link.active {
+  color: var(--ztu-blue) !important;
+  border-bottom-color: var(--ztu-orange) !important;
+  background: var(--ztu-surface) !important;
+}
+
+html[data-ztu-enabled="true"] .personal-info .tab-content {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  padding: var(--ztu-card-pad) !important;
+}
+
+html[data-ztu-enabled="true"] .personal-info button[type="submit"],
+html[data-ztu-enabled="true"] .personal-info input[type="submit"] {
+  margin-top: 18px !important;
+  margin-bottom: 8px !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. SCHEDULE (/student/schedule): Full-Width Scannable Weekly Grid
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] #schedule .nav-container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+  margin-bottom: 18px !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .sequence-label-container {
+  background-color: var(--ztu-blue-soft) !important;
+  color: var(--ztu-blue) !important;
+  border: 1px solid var(--ztu-blue-ring) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  font-size: 0.8125rem !important;
+  padding: 7px 12px !important;
+  letter-spacing: 0.02em;
+}
+
+html[data-ztu-enabled="true"] #schedule .nav-semester-week {
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  padding: 2px 4px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .semester-week-current-week {
+  color: var(--ztu-ink) !important;
+  font-size: 0.9375rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] #schedule .semester-week-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: var(--ztu-radius-tag) !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .semester-week-btn:hover {
+  background: var(--ztu-surface-hover) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .semester-week-btn i {
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .table-list {
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  padding: 3px !important;
+  gap: 4px;
+}
+
+html[data-ztu-enabled="true"] #schedule .table-list-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  padding: 6px 12px !important;
+  min-height: 36px;
+}
+
+/* Schedule List View: compact horizontal day strip + crisp cards */
+html[data-ztu-enabled="true"] #schedule .schedule-list-week-days {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px !important;
+  margin-bottom: 16px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 38px;
+  padding: 6px 12px !important;
+  border-radius: var(--ztu-radius-control) !important;
+  border: 1px solid var(--ztu-border) !important;
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-week-days .ztu-day-short {
+  display: none;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button.active,
+html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button.bg-strong-blue,
+html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button.btn-strong-blue {
+  background: var(--ztu-blue-deep) !important;
+  border-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-pair {
+  padding: 14px 16px !important;
+  border-left: 1px solid var(--ztu-border) !important;
+  overflow: hidden !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-pair.d-lg-flex {
+  padding: 0 !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-left {
+  background: var(--ztu-surface-subtle) !important;
+  border-right: 1px solid var(--ztu-border) !important;
+  min-width: 124px;
+}
+
+@media (max-width: 991.98px) {
+  html[data-ztu-enabled="true"] #schedule .schedule-list-content-left {
+    border-right: none !important;
+    border-bottom: 1px solid var(--ztu-border) !important;
+  }
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-right {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 16px 20px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-title {
+  color: var(--ztu-ink) !important;
+  font-size: 1.0625rem !important;
+  margin-bottom: 8px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-note {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  padding: 10px 14px !important;
+  margin: 12px 0 !important;
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: var(--ztu-ink) !important;
+  font-size: 0.84375rem !important;
+  line-height: 1.45 !important;
+  overflow-wrap: anywhere !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-note i {
+  color: var(--ztu-blue) !important;
+  margin-top: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-note a {
+  color: var(--ztu-blue) !important;
+  text-decoration: underline !important;
+  word-break: break-all !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-description-links {
+  gap: 8px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-pair .border,
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-pair .border-bottom {
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .table-list-btn.active {
+  background: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+}
+
+/* Reclaim schedule grid width: override host 300px*7 subgrid tracks cleanly */
+html[data-ztu-enabled="true"] #schedule .schedule-wrapper {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  overflow-x: auto !important;
+  scrollbar-width: thin;
+}
+
+html[data-ztu-enabled="true"] #schedule .schedule-grid {
+  display: grid !important;
+  width: 100% !important;
+  min-width: 980px !important;
+  grid-template-columns: 52px repeat(7, minmax(132px, 1fr)) !important;
+  row-gap: 0 !important;
+  column-gap: 0 !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-header-row {
+  display: grid !important;
+  grid-column: 2 / -1 !important;
+  grid-row: 1 / 2 !important;
+  grid-template-columns: subgrid !important;
+  margin-left: 0 !important;
+  background: var(--ztu-surface-subtle) !important;
+  border-bottom: 1px solid var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-row {
+  display: grid !important;
+  grid-column: 1 / -1 !important;
+  grid-template-columns: subgrid !important;
+  border-radius: 0 !important;
+  background: var(--ztu-surface) !important;
+  border-bottom: 1px solid var(--ztu-border) !important;
+}
+
+/* Auto-hide empty Sunday / Weekend so Mon-Sat or Mon-Fri fits cleanly without horizontal clipping */
+html[data-ztu-enabled="true"] #schedule .ztu-hide-sunday .schedule-grid {
+  min-width: 880px !important;
+  grid-template-columns: 52px repeat(6, minmax(138px, 1fr)) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-hide-sunday .grid-header-row > :nth-child(7),
+html[data-ztu-enabled="true"] #schedule .ztu-hide-sunday .grid-row > :nth-child(8) {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-hide-weekend .schedule-grid {
+  min-width: 760px !important;
+  grid-template-columns: 52px repeat(5, minmax(140px, 1fr)) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .ztu-hide-weekend .grid-header-row > :nth-child(6),
+html[data-ztu-enabled="true"] #schedule .ztu-hide-weekend .grid-row > :nth-child(7) {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-active-day {
+  background: var(--ztu-blue-soft) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-row > div:nth-child(n+2) {
+  border-right: 1px solid var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 10px 6px !important;
+  color: var(--ztu-ink) !important;
+  border-left: 1px solid var(--ztu-border) !important;
+  border-radius: 0 !important;
+  font-size: 0.75rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.bg-strong-blue,
+html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.active,
+html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.current-day {
+  background-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 -3px 0 var(--ztu-orange) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.bg-strong-blue span,
+html[data-ztu-enabled="true"] #schedule .grid-header-row .grid-cell.current-day span {
+  color: #D9E5FA !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-row > .grid-cell {
+  width: auto !important;
+  min-width: 0 !important;
+  border-left: 1px solid var(--ztu-border) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  padding: 5px !important;
+  background: transparent !important;
+}
+
+/* Sticky time column */
+html[data-ztu-enabled="true"] #schedule .grid-row > .grid-cell:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  border-left: none !important;
+  box-shadow: none !important;
+  background: var(--ztu-surface-subtle) !important;
+  padding: 4px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-row > .grid-cell:first-child > div {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .vr {
+  border-left: 1px dashed var(--ztu-border-control) !important;
+}
+
+/* Lesson Card inside Schedule (.pair-card) */
+html[data-ztu-enabled="true"] #schedule .pair-card,
+html[data-ztu-enabled="true"] #schedule .schedule-list-content-pair {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: none !important;
+  padding: 9px 10px !important;
+  font-size: 0.78125rem !important;
+  line-height: 1.38 !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+  transition: border-color var(--ztu-dur-fast) ease !important;
+}
+
+/* Stack subject title and type badge cleanly when column is narrow so Ukrainian words never split */
+html[data-ztu-enabled="true"] #schedule .pair-card > div:first-of-type,
+html[data-ztu-enabled="true"] #schedule .pair-card .flex-a_start-j_between,
+html[data-ztu-enabled="true"] #schedule .pair-card .flex-a_center-j_between {
+  flex-wrap: wrap !important;
+  gap: 4px 6px !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-card .card-top-badge {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  max-width: 100% !important;
+  background: transparent !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-card .card-top-badge > * {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 6px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .pair-card:hover {
+  border-color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .badge-blue {
+  background: var(--ztu-blue-soft) !important;
+  border-color: var(--ztu-blue) !important;
+  color: var(--ztu-blue) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .badge-green {
+  background: var(--ztu-green-soft) !important;
+  border-color: var(--ztu-green) !important;
+  color: var(--ztu-green-ink) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .badge-purple {
+  background: var(--ztu-orange-soft) !important;
+  border-color: var(--ztu-orange-border) !important;
+  color: var(--ztu-orange-ink) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .grid-cell hr {
+  border-color: var(--ztu-border) !important;
+  margin: 7px 0 !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .materials-item,
+html[data-ztu-enabled="true"] #schedule .pair-card a,
+html[data-ztu-enabled="true"] #schedule .pair-card button {
+  color: var(--ztu-blue) !important;
+  border-color: var(--ztu-border-control) !important;
+  background: var(--ztu-surface-subtle) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] #schedule .materials-item:hover,
+html[data-ztu-enabled="true"] #schedule .pair-card a:hover,
+html[data-ztu-enabled="true"] #schedule .pair-card button:hover {
+  background: var(--ztu-blue-deep) !important;
+  border-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. SESSION (/student/session): Clean Grades Grid & Semester Picker
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .session-block .semester-button,
+html[data-ztu-enabled="true"] .ztu-injected-head .semester-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 224px !important;
+  min-height: 42px !important;
+  padding: 9px 16px !important;
+  margin: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background-color: var(--ztu-blue-deep) !important;
+  border: 1px solid var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  transition: background-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .session-block .semester-button:hover,
+html[data-ztu-enabled="true"] .ztu-injected-head .semester-button:hover {
+  background-color: #122E68 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block.h-100,
+html[data-ztu-enabled="true"] .session-block {
+  height: auto !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block > .semester-wrapper:empty,
+html[data-ztu-enabled="true"] .session-block > .d-flex:empty {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)) !important;
+  align-items: start !important;
+  gap: 14px !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  background-color: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-bottom: 1px solid var(--ztu-border) !important;
+  box-shadow: none !important;
+  color: var(--ztu-ink) !important;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .agreed-block {
+  border-bottom: 1px solid var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .info {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .chart-point {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 82px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .chart-point canvas {
+  width: 74px !important;
+  height: 74px !important;
+  max-width: 74px !important;
+  max-height: 74px !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .chart-point .inner-points {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 74px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1.15 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .chart-point .inner-points .point {
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .chart-point .word {
+  position: static !important;
+  top: auto !important;
+  margin-top: 4px !important;
+  max-width: 86px !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="high"] .word {
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="good"] .word {
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="mid"] .word {
+  color: var(--ztu-orange-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="fail"] .word {
+  color: var(--ztu-red-ink) !important;
+}
+
+/* Fix session card badges: high-contrast tags, no sticking-out selective tab */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .badges {
+  position: static !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+  height: auto !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .left-badges {
+  position: static !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .form-control-span,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .bg-mandarine {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+  min-height: 22px !important;
+  padding: 2px 7px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background-color: var(--ztu-orange-soft) !important;
+  color: var(--ztu-orange-ink) !important;
+  border: 1px solid var(--ztu-orange-border) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .is-selective {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+  min-height: 22px !important;
+  padding: 2px 7px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background-color: var(--ztu-blue-soft) !important;
+  color: var(--ztu-blue) !important;
+  border: 1px solid var(--ztu-blue-ring) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .info__name {
+  color: var(--ztu-ink) !important;
+  font-weight: 700 !important;
+  font-size: 0.875rem !important;
+  line-height: 1.32 !important;
+  margin: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .info__teacher {
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .two-part__max,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .word {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .show-more {
+  color: var(--ztu-blue) !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .inner-points .point,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .two-part__name,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .two-part__value b {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .two-part {
+  border-top: 1px solid var(--ztu-border) !important;
+  padding-top: 10px !important;
+  margin: 0 !important;
+  gap: 8px !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .two-part__bar {
+  background: var(--ztu-surface-subtle) !important;
+  border-radius: 4px !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .two-part__fill {
+  background: var(--ztu-blue) !important;
+  border-radius: 4px !important;
+}
+
+/* Fix "Погоджено оцінку" contrast */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .agreed {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  padding: 6px 12px !important;
+  margin: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background-color: var(--ztu-green-soft) !important;
+  color: var(--ztu-green-ink) !important;
+  border: 1px solid var(--ztu-green) !important;
+  font-weight: 700 !important;
+  font-size: 0.8125rem !important;
+}
+
+/* Clean date badge inside card */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .date-control,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .date-block {
+  position: static !important;
+  transform: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .teacher-modal {
+  background-color: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: var(--ztu-shadow-float) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .teacher-modal h3,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .teacher-modal ul {
+  color: var(--ztu-ink) !important;
+  border-color: var(--ztu-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. ELECTIVE CHOICE (/student/elective-choice): Clear Scannable Layout
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .elective-results {
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-container {
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-header {
+  background: transparent !important;
+  color: var(--ztu-ink) !important;
+  text-align: left !important;
+  padding: 0 0 16px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-subtitle {
+  color: var(--ztu-ink-secondary) !important;
+  font-size: var(--ztu-text-sm) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+  margin-top: 2px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-content {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-submitted,
+html[data-ztu-enabled="true"] .elective-results .er-status-section {
+  background: var(--ztu-green-soft) !important;
+  border: 1px solid var(--ztu-green) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+  padding: 16px 20px !important;
+  margin: 0 0 18px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-status-section {
+  margin-top: 18px !important;
+  margin-bottom: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-submitted-title,
+html[data-ztu-enabled="true"] .elective-results .er-status-title {
+  color: var(--ztu-green-ink) !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  margin-bottom: 6px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-status-icon {
+  width: 22px !important;
+  height: 22px !important;
+  margin-right: 0 !important;
+  flex-shrink: 0 !important;
+  background: var(--ztu-green) !important;
+  color: #FFFFFF !important;
+  font-size: 0.75rem !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-submitted-text,
+html[data-ztu-enabled="true"] .elective-results .er-status-text {
+  color: var(--ztu-ink) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-datetime {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-top: 8px !important;
+  padding: 4px 10px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  color: var(--ztu-green-ink) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-section {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  padding: var(--ztu-card-pad) !important;
+  margin-bottom: 18px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-section-title,
+html[data-ztu-enabled="true"] .elective-results .er-mt {
+  border-left: none !important;
+  padding-left: 0 !important;
+  color: var(--ztu-ink) !important;
+  font-size: var(--ztu-h2) !important;
+  font-weight: 700 !important;
+  margin: 0 0 14px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-section-title::before {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-cat-head {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px 10px !important;
+  margin: 16px 0 10px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-section > .er-cat-head:first-of-type {
+  margin-top: 4px !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-cat-name {
+  color: var(--ztu-ink) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-cat-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 10px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-cat-count.ok {
+  background: var(--ztu-green-soft) !important;
+  color: var(--ztu-green-ink) !important;
+  border: 1px solid var(--ztu-green) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-cat-count.warn {
+  background: var(--ztu-orange-soft) !important;
+  color: var(--ztu-orange-ink) !important;
+  border: 1px solid var(--ztu-orange-border) !important;
+}
+
+/* Clean horizontal elective course cards */
+html[data-ztu-enabled="true"] .elective-results .er-card {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  padding: 13px 16px !important;
+  margin: 0 0 8px !important;
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-card:last-child {
+  margin-bottom: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-card[data-ztu-state="assigned"] {
+  background: var(--ztu-green-soft) !important;
+  border-color: rgba(76, 173, 59, 0.4) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .ztu-er-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-disc-name {
+  color: var(--ztu-ink) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  padding-right: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-prog {
+  background: var(--ztu-blue-soft) !important;
+  color: var(--ztu-blue) !important;
+  border: 1px solid var(--ztu-blue-ring) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  font-size: 0.75rem !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .ztu-er-prio {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-prio-label {
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-badge {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-badge.green,
+html[data-ztu-enabled="true"] .elective-results .er-card[data-ztu-state="assigned"] .er-badge {
+  background: #2E7D20 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-card[data-ztu-state="full"] .er-badge {
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+  border: 1px solid rgba(229, 62, 35, 0.35) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-card[data-ztu-state="quota"] .er-badge {
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink-secondary) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 2px 8px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-status.success {
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-green-ink) !important;
+  border: 1px solid var(--ztu-green) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-card[data-ztu-state="full"] .er-status.error {
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+  border: 1px solid rgba(229, 62, 35, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-card[data-ztu-state="quota"] .er-status.error {
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink-secondary) !important;
+  border: 1px solid var(--ztu-border) !important;
+}
+
+/* Collapsible algorithm explanation */
+html[data-ztu-enabled="true"] .ztu-er-accordion {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  margin-bottom: 18px !important;
+  overflow: hidden;
+}
+
+html[data-ztu-enabled="true"] .ztu-er-accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ztu-ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+html[data-ztu-enabled="true"] .ztu-er-accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-ztu-enabled="true"] .ztu-er-accordion__summary::after {
+  content: "+";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--ztu-radius-tag);
+  border: 1px solid var(--ztu-border);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+html[data-ztu-enabled="true"] .ztu-er-accordion[open] .ztu-er-accordion__summary::after {
+  content: "−";
+}
+
+html[data-ztu-enabled="true"] .ztu-er-accordion__summary:hover {
+  background: var(--ztu-surface-hover);
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-explanation {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink-secondary) !important;
+  border-top: 1px solid var(--ztu-border) !important;
+  border-radius: 0 !important;
+  padding: 16px 18px !important;
+  font-size: 0.875rem !important;
+  line-height: 1.55 !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-explanation h2,
+html[data-ztu-enabled="true"] .elective-results .er-explanation h3,
+html[data-ztu-enabled="true"] .elective-results .er-explanation strong {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-explanation h2 {
+  display: none !important;
+}
+
+/* Need-more-choices blocks (if active in stage 2) */
+html[data-ztu-enabled="true"] .elective-results .er-need-section {
+  background: var(--ztu-orange-soft) !important;
+  border: 1px solid var(--ztu-orange-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-need-title,
+html[data-ztu-enabled="true"] .elective-results .er-need-name {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-need-sub,
+html[data-ztu-enabled="true"] .elective-results .er-need-meta {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .elective-results .er-need-card,
+html[data-ztu-enabled="true"] .elective-results .er-need-wait {
+  background: var(--ztu-surface) !important;
+  border-color: var(--ztu-border) !important;
+  color: var(--ztu-ink) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. FEE / PAYMENTS (/student/fee): Unified ZTU Theme + Full Dark Mode
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .sfee-page {
+  color: var(--ztu-ink) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .sfee-head.ztu-sfee-head-row {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px 20px !important;
+  margin-bottom: 20px !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-head.ztu-sfee-head-row .sfee-head__sub {
+  margin-bottom: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tabs {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  margin: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  flex-shrink: 0;
+}
+
+html[data-ztu-enabled="true"] .sfee-tab {
+  border-radius: var(--ztu-radius-tag) !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  min-height: 38px !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tab.is-active {
+  background: var(--ztu-blue-deep) !important;
+  border-color: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-card,
+html[data-ztu-enabled="true"] .sfee-pay {
+  background: var(--ztu-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: none !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-summary--debt {
+  background: var(--ztu-red-soft) !important;
+  border: 1px solid rgba(229, 62, 35, 0.28) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-summary--ok,
+html[data-ztu-enabled="true"] .sfee-summary--zero,
+html[data-ztu-enabled="true"] .sfee-summary--paid {
+  background: var(--ztu-green-soft) !important;
+  border: 1px solid rgba(76, 173, 59, 0.32) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-summary__badge {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-red) !important;
+  box-shadow: none !important;
+  color: var(--ztu-red-ink) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-summary__amount {
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-facts {
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-facts,
+html[data-ztu-enabled="true"] .sfee-facts dd,
+html[data-ztu-enabled="true"] .sfee-facts strong,
+html[data-ztu-enabled="true"] .sfee-facts span {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-facts dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Crisp square inline copy button (never tall 25x44 skinny box!) */
+html[data-ztu-enabled="true"] .sfee-facts .sfee-copy {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  margin-left: 2px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-blue) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-pay__icon {
+  background: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--ztu-radius-control) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile__copy {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+  border-radius: var(--ztu-radius-control) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-facts dt,
+html[data-ztu-enabled="true"] .sfee-muted,
+html[data-ztu-enabled="true"] .sfee-summary__label,
+html[data-ztu-enabled="true"] .sfee-pay__sub,
+html[data-ztu-enabled="true"] .sfee-tile__label,
+html[data-ztu-enabled="true"] .sfee-tile__note,
+html[data-ztu-enabled="true"] .sfee-history__date {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-pay__icon {
+  background: var(--ztu-blue-deep) !important;
+  color: #FFFFFF !important;
+  border-radius: var(--ztu-radius-control) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-pay__title,
+html[data-ztu-enabled="true"] .sfee-card__title,
+html[data-ztu-enabled="true"] .sfee-tile__value,
+html[data-ztu-enabled="true"] .sfee-history__title,
+html[data-ztu-enabled="true"] .sfee-page h2 {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile {
+  background: var(--ztu-surface-subtle) !important;
+  background-image: none !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile--amount {
+  background: var(--ztu-red-soft) !important;
+  border: 1px solid rgba(229, 62, 35, 0.28) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile--amount .sfee-tile__value {
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile--purpose {
+  background: var(--ztu-orange-soft) !important;
+  border: 1px solid var(--ztu-orange-border) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile__copy,
+html[data-ztu-enabled="true"] .sfee-pay__copy-all,
+html[data-ztu-enabled="true"] .sfee-copy {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  color: var(--ztu-ink) !important;
+  border-radius: var(--ztu-radius-control) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-tile__copy:hover,
+html[data-ztu-enabled="true"] .sfee-pay__copy-all:hover,
+html[data-ztu-enabled="true"] .sfee-copy:hover {
+  background: var(--ztu-blue-soft) !important;
+  border-color: var(--ztu-blue) !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-history__item {
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-history__icon {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-blue) !important;
+  border-radius: var(--ztu-radius-control) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-history__amount {
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .sfee-toast {
+  background: var(--ztu-sidebar-bg) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. INDIVIDUAL PLAN (/student/individual-plan): Scrollable Clean Tables
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .inp-student {
+  height: auto !important;
+  color: var(--ztu-ink) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .inp-student .alert,
+html[data-ztu-enabled="true"] .inp-student .inp-ack-banner,
+html[data-ztu-enabled="true"] .inp-student .inp-header-grid,
+html[data-ztu-enabled="true"] .inp-student .inp-schedule,
+html[data-ztu-enabled="true"] .inp-student .inp-table-wrap {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-ack-banner {
+  background: var(--ztu-blue-soft) !important;
+  border-color: var(--ztu-blue-ring) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-schedule__chip {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-schedule__chip--source {
+  background: var(--ztu-green-soft) !important;
+  color: var(--ztu-green-ink) !important;
+  border-color: var(--ztu-green) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-year__title,
+html[data-ztu-enabled="true"] .inp-student .inp-semester__title,
+html[data-ztu-enabled="true"] .inp-student .inp-schedule__title {
+  color: var(--ztu-ink) !important;
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student .inp-schedule__empty,
+html[data-ztu-enabled="true"] .inp-student .inp-schedule__flow,
+html[data-ztu-enabled="true"] .inp-student .inp-year__hint {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student tr.inp-block-row td,
+html[data-ztu-enabled="true"] .inp-student tr.inp-total-row td {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink) !important;
+  font-weight: 700 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student tr.inp-row--fail td {
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student dl dt {
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.78125rem !important;
+  font-weight: 600 !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student dl dd {
+  color: var(--ztu-ink) !important;
+  font-weight: 600 !important;
+}
+
+.ztu-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-panel);
+  background: var(--ztu-surface);
+  margin-bottom: 18px;
+}
+
+html[data-ztu-enabled="true"] .inp-student table {
+  width: 100% !important;
+  min-width: 780px;
+  margin: 0 !important;
+  border-collapse: collapse !important;
+  color: var(--ztu-ink) !important;
+  background: var(--ztu-surface) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table thead th {
+  background: var(--ztu-sidebar-bg) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  font-weight: 600 !important;
+  font-size: 0.78125rem !important;
+  padding: 9px 8px !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody td {
+  border-color: var(--ztu-border) !important;
+  padding: 9px 8px !important;
+  font-size: 0.84375rem !important;
+  background: var(--ztu-surface) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .inp-student table tbody tr:nth-child(even) td {
+  background: var(--ztu-surface-subtle) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. ACKNOWLEDGEMENT, TRANSLITERATION, SETTINGS & EMPTY STATES
+   -------------------------------------------------------------------------- */
+html[data-ztu-enabled="true"] .ack.h-100 {
+  height: auto !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 20px !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  padding: 14px 16px !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  font-variant-numeric: tabular-nums;
+  transition: border-color var(--ztu-dur-fast) ease, background-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat:hover {
+  border-color: var(--ztu-blue) !important;
+  background: var(--ztu-surface-hover) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat[aria-pressed="true"] {
+  border-color: var(--ztu-blue) !important;
+  background: var(--ztu-blue-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--ztu-blue-ring) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat__label {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat__label i {
+  font-size: 0.8125rem !important;
+  opacity: 0.85;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat__n {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat__hint {
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.75rem !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat--warn .ack-stat__n {
+  color: var(--ztu-orange-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat--ok .ack-stat__n {
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-stat--sec .ack-stat__n {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-section-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 4px 0 12px !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-section-title i {
+  font-size: 0.9375rem !important;
+  margin: 0 !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-section-title--warn i {
+  color: var(--ztu-orange-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-section-title--ok i {
+  color: var(--ztu-green-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-section-title--sec i {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-section-title__count {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 24px !important;
+  height: 22px !important;
+  padding: 0 7px !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: var(--ztu-surface-subtle) !important;
+  border: 1px solid var(--ztu-border) !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-empty {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 28px 20px !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-size: 0.875rem !important;
+  text-align: center !important;
+}
+
+html[data-ztu-enabled="true"] .ack .ack-card {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: none !important;
+  color: var(--ztu-ink) !important;
+}
+
+/* Name Transliteration */
+html[data-ztu-enabled="true"] .ntr-page .ntr-panel {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page .ntr-row {
+  border-color: var(--ztu-border) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page .ntr-row__label,
+html[data-ztu-enabled="true"] .ntr-page .ntr-row__hint,
+html[data-ztu-enabled="true"] .ntr-page .ntr-actions__note {
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page .ntr-row__value {
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page .ntr-chip--ok {
+  background: var(--ztu-green-soft) !important;
+  color: var(--ztu-green-ink) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page .ntr-chip--muted {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-ink-secondary) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page input {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border-control) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] .ntr-page button[type="submit"] {
+  background: var(--ztu-blue-deep) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  color: #FFFFFF !important;
+}
+
+/* Settings Photo Upload */
+html[data-ztu-enabled="true"] .settings-photo .status {
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-control) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .settings-photo .status .label {
+  color: var(--ztu-ink) !important;
+  font-size: 0.9375rem !important;
+}
+
+html[data-ztu-enabled="true"] .settings-photo .image-area {
+  background: var(--ztu-surface) !important;
+  border: 2px dashed var(--ztu-border-control) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  box-shadow: none !important;
+}
+
+html[data-ztu-enabled="true"] .settings-photo .image-area:hover {
+  border-color: var(--ztu-blue) !important;
+  background: var(--ztu-blue-soft) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .settings-photo .select-image,
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .no-semesters-message img,
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .unavailable-message img {
+  filter: invert(0.92) hue-rotate(180deg);
+  opacity: 0.85;
+}
+
+/* Clean Empty States (Bypass Sheet, Qualification Work, Poll) */
+html[data-ztu-enabled="true"] .clearance-block,
+html[data-ztu-enabled="true"] .poll {
+  height: auto !important;
+}
+
+html[data-ztu-enabled="true"] .no-semesters-message,
+html[data-ztu-enabled="true"] .unavailable-message {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  height: auto !important;
+  min-height: 220px !important;
+  max-width: 520px !important;
+  margin: 24px auto !important;
+  padding: 36px 28px !important;
+  background: var(--ztu-surface) !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-panel) !important;
+  text-align: center !important;
+  color: var(--ztu-ink-secondary) !important;
+}
+
+html[data-ztu-enabled="true"] .no-semesters-message img,
+html[data-ztu-enabled="true"] .unavailable-message img {
+  width: 48px !important;
+  height: 48px !important;
+  opacity: 0.72;
+}
+
+html[data-ztu-enabled="true"] .no-semesters-message p,
+html[data-ztu-enabled="true"] .unavailable-message p {
+  margin: 0 !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  color: var(--ztu-ink) !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. MOBILE RESPONSIVE REFLOW (R-03 + antislop-layoutmobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  html[data-ztu-enabled="true"] .form-control,
+  html[data-ztu-enabled="true"] .custom-select,
+  html[data-ztu-enabled="true"] input,
+  html[data-ztu-enabled="true"] textarea,
+  html[data-ztu-enabled="true"] select {
+    font-size: 1rem !important;
+  }
+
+  /* Touch-friendly height ONLY on action/tab buttons, never squishing inline square icon buttons */
+  html[data-ztu-enabled="true"] .site-content .btn,
+  html[data-ztu-enabled="true"] .sfee-tab,
+  html[data-ztu-enabled="true"] .sfee-pay__copy-all,
+  html[data-ztu-enabled="true"] .ntr-btn,
+  html[data-ztu-enabled="true"] .semester-button {
+    min-height: 44px;
+  }
+
+  html[data-ztu-enabled="true"] .sfee-tile__copy {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  html[data-ztu-enabled="true"] .sfee-facts .sfee-copy {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .nav-container {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .sequence-label-container {
+    text-align: center !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .nav-semester-week {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .table-list {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .table-list-btn {
+    text-align: center;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .schedule-list-week-days {
+    display: grid !important;
+    grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .schedule-list-week-days button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 0 2px !important;
+    font-size: 0.78125rem !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .schedule-list-week-days .ztu-day-full {
+    display: none !important;
+  }
+
+  html[data-ztu-enabled="true"] #schedule .schedule-list-week-days .ztu-day-short {
+    display: inline !important;
+  }
+
+  html[data-ztu-enabled="true"] .session-block .semester-button,
+  html[data-ztu-enabled="true"] .ztu-injected-head .semester-button {
+    width: 100% !important;
+  }
+
+  html[data-ztu-enabled="true"] .sfee-head.ztu-sfee-head-row .sfee-tabs {
+    width: 100% !important;
+  }
+
+  html[data-ztu-enabled="true"] .sfee-head.ztu-sfee-head-row .sfee-tab {
+    flex: 1 1 0 !important;
+  }
+
+  html[data-ztu-enabled="true"] .elective-results .er-card {
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+
+  html[data-ztu-enabled="true"] .elective-results .er-prio-label {
+    display: none !important;
+  }
+
+  html[data-ztu-enabled="true"] .inp-view__header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  html[data-ztu-enabled="true"] .ntr-page .ntr-row {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  html[data-ztu-enabled="true"] .ntr-page .ntr-row__arrow {
+    display: none !important;
+  }
+
+  html[data-ztu-enabled="true"] .ack .ack-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html[data-ztu-enabled="true"] .ack .ack-stat {
+    padding: 10px 8px !important;
+    justify-content: space-between !important;
+  }
+
+  html[data-ztu-enabled="true"] .ack .ack-stat__label {
+    font-size: 0.72rem !important;
+    line-height: 1.25 !important;
+    word-break: break-word !important;
+  }
+}
