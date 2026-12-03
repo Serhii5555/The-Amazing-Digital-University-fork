@@ -35,8 +35,11 @@
 
 ### Firefox / Zen / Floorp / LibreWolf / Waterfox
 
-- **Тимчасове встановлення (звичайний Firefox):** відкрийте `about:debugging#/runtime/this-firefox` -> **Load Temporary Add-on...** -> оберіть `ztu-cabinet-firefox-v*.xpi`.
-- **Постійне встановлення (Firefox Developer Edition / Nightly / Zen / Waterfox / LibreWolf):** у `about:config` встановіть `xpinstall.signatures.required = false` і перетягніть `ztu-cabinet-firefox-v*.xpi` у вікно браузера.
+Файл `ztu-cabinet-firefox-v*.xpi` **офіційно підписаний Mozilla (AMO)** і ставиться у звичайний Firefox без жодних налаштувань:
+
+1. Завантажте `ztu-cabinet-firefox-v*.xpi` з останнього релізу.
+2. Перетягніть файл у вікно Firefox (або відкрийте `about:addons` -> іконка шестерні -> **Встановити додаток із файлу...**).
+3. Підтвердьте встановлення та відкрийте `https://cabinet.ztu.edu.ua/`.
 
 ### Safari (macOS / iOS) або Tampermonkey / Violentmonkey
 
@@ -46,11 +49,9 @@
 
 ## Про підпис і перевірку файлів
 
-У кожному релізі є файл `SHA256SUMS.txt`, щоб можна було звірити хеш архівів, а весь вихідний код лежить відкрито в папці [`extension/`](extension/).
-
-Чому розширення поки ставиться через режим розробника або Userscript:
-- **Chrome / Chromium** приймає підписані `.crx` лише з Chrome Web Store або Microsoft Edge Add-ons. Локально самопідписані `.crx` сучасний Chrome блокує.
-- **Firefox** у звичайній версії приймає `.xpi` лише після підпису через `addons.mozilla.org` (AMO). У репозиторії вже є workflow [`.github/workflows/release.yml`](.github/workflows/release.yml), який автоматично підпише Firefox `.xpi`, щойно підключити безкоштовні ключі `AMO_JWT_ISSUER` та `AMO_JWT_SECRET`.
+- **Firefox (`.xpi`):** офіційно підписаний через Mozilla Add-ons (AMO), ставиться напряму у звичайний Firefox. Нові релізи підписуються автоматично через [`.github/workflows/release.yml`](.github/workflows/release.yml).
+- **Chrome / Chromium (`.zip`):** Chrome приймає підписані `.crx` лише з Chrome Web Store (або Microsoft Edge Add-ons для Edge), тому локальне встановлення йде через режим розробника або Userscript.
+- **Перевірка цілісності:** у кожному релізі є `SHA256SUMS.txt` для звірки хешів, а весь вихідний код лежить відкрито в папці [`extension/`](extension/).
 
 ## Збірка з вихідного коду
 

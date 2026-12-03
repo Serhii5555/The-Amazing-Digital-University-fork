@@ -24,21 +24,21 @@ jobs:
 
       - name: Sign Firefox XPI via Mozilla AMO (when secrets are set)
         env:
-          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
-          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
-          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
             echo "AMO secrets not configured, skipping Firefox AMO signing."
             exit 0
           fi
           npx --yes web-ext sign \
             --source-dir dist/firefox \
             --artifacts-dir dist/signed-firefox \
-            --channel unlisted \
-            --api-key "$AMO_JWT_ISSUER" \
-            --api-secret "$AMO_JWT_SECRET"
-          cp dist/signed-firefox/*.xpi dist/
-          (cd dist && sha256sum ztu-cabinet-* *.xpi 2>/dev/null | sort -u > SHA256SUMS.txt)
+            --channel unlisted
+          SIGNED_FILE=$(ls dist/signed-firefox/*.xpi | head -n 1)
+          VERSION=$(node -p "require('./extension/manifest.json').version")
+          cp "$SIGNED_FILE" "dist/ztu-cabinet-firefox-v${VERSION}.xpi"
+          (cd dist && sha256sum ztu-cabinet-chromium-*.zip ztu-cabinet-firefox-*.xpi ztu-cabinet-safari-*.zip ztu-cabinet-*.user.js > SHA256SUMS.txt)
 
       - name: Upload release assets
         if: startsWith(github.ref, 'refs/tags/v')
@@ -47,8 +47,5 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           FILES=(dist/ztu-cabinet-chromium-*.zip dist/ztu-cabinet-firefox-*.xpi dist/ztu-cabinet-safari-*.zip dist/ztu-cabinet-*.user.js dist/SHA256SUMS.txt)
-          if ls dist/signed-firefox/*.xpi >/dev/null 2>&1; then
-            FILES+=(dist/signed-firefox/*.xpi)
-          fi
           gh release create "$TAG" "${FILES[@]}" --title "$TAG" --generate-notes || \
           gh release upload "$TAG" "${FILES[@]}" --clobber
