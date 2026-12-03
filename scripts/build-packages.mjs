@@ -173,8 +173,16 @@ const cssBundle = ['tokens.css', 'shell.css', 'pages.css']
   .map((f) => fs.readFileSync(path.join(SRC, 'styles', f), 'utf8'))
   .join('\n\n');
 const themeBootJs = fs.readFileSync(path.join(SRC, 'scripts', 'theme-boot.js'), 'utf8');
+const fontsJs = fs.readFileSync(path.join(SRC, 'scripts', 'fonts.js'), 'utf8');
+// Userscripts cannot ship files: embed the Montserrat subsets Ukrainian UI text needs
+// (latin-ext is left out for size; those rare glyphs use the metric-matched fallback)
+const fontUrls = Object.fromEntries(['cyrillic', 'cyrillic-ext', 'latin'].map((subset) => [
+  subset,
+  'data:font/woff2;base64,' + fs.readFileSync(path.join(SRC, 'fonts', `montserrat-${subset}.woff2`)).toString('base64')
+]));
 const iconsJs = fs.readFileSync(path.join(SRC, 'scripts', 'icons.js'), 'utf8');
 const enhanceJs = fs.readFileSync(path.join(SRC, 'scripts', 'enhance.js'), 'utf8');
+const navJs = fs.readFileSync(path.join(SRC, 'scripts', 'nav.js'), 'utf8');
 
 const userscript = `// ==UserScript==
 // @name         Кабінет Політехніки
@@ -206,12 +214,17 @@ const userscript = `// ==UserScript==
 
   injectStyles();
 
+  window.__ZTU_FONT_URLS__ = ${JSON.stringify(fontUrls)};
+${fontsJs}
+
 ${themeBootJs}
+
+${iconsJs}
+${enhanceJs}
 
   const runEnd = () => {
     injectStyles();
-${iconsJs}
-${enhanceJs}
+${navJs}
   };
 
   if (document.readyState === 'loading') {

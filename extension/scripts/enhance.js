@@ -1,4 +1,13 @@
 (() => {
+  // Built inside a Speculation Rules prerender (nav.js): the page is complete before
+  // it is shown, so CSS skips every entrance effect on it.
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (document.prerendering || (nav && nav.activationStart > 0)) {
+      document.documentElement.setAttribute('data-ztu-prerendered', '');
+    }
+  } catch {}
+
   const ROUTE_META = {
     '/student/schedule': { title: 'Розклад занять', group: 'study', order: 1 },
     '/student/session': { title: 'Сесія та оцінки', group: 'study', order: 2, injectHeader: true, subtitle: 'Результати екзаменів, заліків та практик за семестрами' },
@@ -32,7 +41,39 @@
     }
   };
 
+  const resolveRoute = (path) =>
+    ROUTE_META[path]
+    || Object.entries(ROUTE_META).find(([k]) => k !== '/' && path.startsWith(k + '/'))?.[1]
+    || {};
+
+  // Accurate active highlight (fixes host bug where "Сесія" stayed active on other pages).
+  // Returns the label of the current item, if any.
+  const syncActiveLinks = (aside, currentPath) => {
+    let currentLabel = '';
+    aside.querySelectorAll('.menu-block__item').forEach((item) => {
+      const link = item.querySelector('a.menu-link, button.menu-link');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      const path = normalizePath(href);
+      const isCurrent = Boolean(href) && (currentPath === path || (path !== '/' && currentPath.startsWith(path + '/')));
+      link.classList.toggle('active', isCurrent);
+      if (isCurrent) {
+        link.setAttribute('aria-current', 'page');
+        const labelEl = link.querySelector('.menu-label');
+        currentLabel = (labelEl ? labelEl.textContent : link.textContent).trim();
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+    return currentLabel;
+  };
+
+  // Set once the shell is built; used to refresh it after a soft navigation (nav.js)
+  let shellRefs = null;
+
+  // Fallback only: fonts.js normally serves Montserrat from the extension itself
   const loadBrandFont = () => {
+    if (window.__ZTU_LOCAL_FONTS__) return;
     if (document.getElementById('ztu-montserrat-font')) return;
     const pre1 = document.createElement('link');
     pre1.rel = 'preconnect';
@@ -202,7 +243,8 @@
     // 2. Fix active link detection and upgrade sidebar icons
     const menuItems = [...aside.querySelectorAll('.menu-block__item')];
     const cmdItems = [];
-    let currentTitle = document.title?.trim() || '';
+    const activeLabel = syncActiveLinks(aside, currentPath);
+    const currentTitle = document.title?.trim() || activeLabel;
 
     menuItems.forEach((item) => {
       const link = item.querySelector('a.menu-link, button.menu-link');
@@ -211,16 +253,6 @@
       const path = normalizePath(href);
       const labelEl = link.querySelector('.menu-label');
       const label = labelEl ? labelEl.textContent.trim() : link.textContent.trim();
-
-      // Accurate active highlight (fixes host bug where "Сесія" stayed active on other pages)
-      const isCurrent = href && (currentPath === path || (path !== '/' && currentPath.startsWith(path + '/')));
-      link.classList.toggle('active', Boolean(isCurrent));
-      if (isCurrent) {
-        link.setAttribute('aria-current', 'page');
-        if (!currentTitle) currentTitle = label;
-      } else {
-        link.removeAttribute('aria-current');
-      }
 
       // Replace duplicate CSS background icons with crisp unique inline SVG
       const iconEl = link.querySelector('.menu-icon');
@@ -415,9 +447,7 @@
     });
 
     // 8. Inject unified Topbar inside .site-content
-    const routeInfo = ROUTE_META[currentPath]
-      || Object.entries(ROUTE_META).find(([k]) => k !== '/' && currentPath.startsWith(k + '/'))?.[1]
-      || {};
+    const routeInfo = resolveRoute(currentPath);
     const resolvedTitle = routeInfo.title || currentTitle || 'Кабінет здобувача';
     if (!document.title || !document.title.trim()) {
       document.title = `${resolvedTitle} | Житомирська політехніка`;
@@ -473,30 +503,76 @@
       });
     }
 
+    shellRefs = { aside, siteContent, topbar };
+
     // 9. Inject missing page heading on pages without one (Session, Bypass, Qualification, Poll)
-    if (routeInfo.injectHeader) {
-      const visibleHeading = [...siteContent.querySelectorAll('h1, h2, h3')].find(
-        (h) => !h.closest('.ztu-topbar, .modal, .teacher-modal')
-      );
-      if (!visibleHeading) {
-        const header = document.createElement('div');
-        header.className = 'ztu-injected-head';
-        header.innerHTML = `
-          <div class="ztu-injected-head__text">
-            <h1 class="ztu-page-title">${routeInfo.title}</h1>
-            ${routeInfo.subtitle ? `<p class="ztu-page-subtitle">${routeInfo.subtitle}</p>` : ''}
-          </div>
-        `;
-        topbar.insertAdjacentElement('afterend', header);
-      }
-    }
+    injectPageHeader(routeInfo);
 
     // Scroll active link into view cleanly
+    scrollActiveLinkIntoView(aside);
+
+    updateThemeButtons();
+  };
+
+  const injectPageHeader = (routeInfo) => {
+    if (!shellRefs || !routeInfo.injectHeader) return;
+    const { siteContent, topbar } = shellRefs;
+    if (siteContent.querySelector(':scope > .ztu-injected-head')) return;
+    const visibleHeading = [...siteContent.querySelectorAll('h1, h2, h3')].find(
+      (h) => !h.closest('.ztu-topbar, .modal, .teacher-modal')
+    );
+    if (visibleHeading) return;
+    const header = document.createElement('div');
+    header.className = 'ztu-injected-head';
+    header.innerHTML = `
+      <div class="ztu-injected-head__text">
+        <h1 class="ztu-page-title">${routeInfo.title}</h1>
+        ${routeInfo.subtitle ? `<p class="ztu-page-subtitle">${routeInfo.subtitle}</p>` : ''}
+      </div>
+    `;
+    topbar.insertAdjacentElement('afterend', header);
+  };
+
+  // The shell is built before the page content is parsed, so the injected heading is
+  // added up front (no layout jump) and dropped again if the page has its own heading.
+  const dropRedundantInjectedHeader = () => {
+    if (!shellRefs) return;
+    const injected = shellRefs.siteContent.querySelector(':scope > .ztu-injected-head');
+    if (!injected) return;
+    const ownHeading = [...shellRefs.siteContent.querySelectorAll('h1, h2, h3')].find(
+      (h) => !h.closest('.ztu-topbar, .ztu-injected-head, .modal, .teacher-modal')
+    );
+    if (ownHeading) injected.remove();
+  };
+
+  const scrollActiveLinkIntoView = (aside) => {
     const activeLink = aside.querySelector('.menu-link.active');
     if (activeLink) {
       requestAnimationFrame(() => activeLink.scrollIntoView({ block: 'nearest' }));
     }
+  };
 
+  // Called by nav.js after it swapped the page content in place (soft navigation):
+  // the shell stays, so only route-dependent parts are refreshed.
+  const refreshAfterSoftNavigation = () => {
+    if (!shellRefs) return;
+    const { aside, topbar } = shellRefs;
+    const currentPath = normalizePath(location.pathname);
+    const activeLabel = syncActiveLinks(aside, currentPath);
+    const routeInfo = resolveRoute(currentPath);
+    const title = routeInfo.title || activeLabel || document.title?.trim() || 'Кабінет здобувача';
+
+    const section = topbar.querySelector('.ztu-topbar__section');
+    const page = topbar.querySelector('.ztu-topbar__page');
+    if (section) section.textContent = GROUP_LABELS[routeInfo.group] || 'Кабінет';
+    if (page) page.textContent = title;
+    if (!document.title || !document.title.trim()) {
+      document.title = `${title} | Житомирська політехніка`;
+    }
+
+    injectPageHeader(routeInfo);
+    enhancePages();
+    scrollActiveLinkIntoView(aside);
     updateThemeButtons();
   };
 
@@ -524,7 +600,12 @@
     let preferTable = false;
     try { preferTable = sessionStorage.getItem('ztu_schedule_prefer_table') === '1'; } catch {}
     if (isTableView && window.innerWidth <= 768 && !preferTable && listBtn && listBtn.href) {
-      window.location.replace(listBtn.href);
+      // A prerendered page (nav.js) may not navigate itself: wait until it is shown
+      if (document.prerendering) {
+        document.addEventListener('prerenderingchange', () => window.location.replace(listBtn.href), { once: true });
+      } else {
+        window.location.replace(listBtn.href);
+      }
       return;
     }
 
@@ -775,7 +856,8 @@
         raw.appendChild(t.type === 'text' ? document.createTextNode(t.value) : makeNoteLink(t.href, t.label));
       });
 
-      // Keep the site's own span in the DOM (hidden) in case its scripts look for it
+      // Keep the site's own span in the DOM: its scripts may look for it, and it is what
+      // shows when the clean-notes switch is off (pages.css)
       const body = document.createElement('div');
       body.className = 'ztu-note-body';
       span.replaceWith(body);
@@ -1179,9 +1261,26 @@
       .catch(() => {});
   };
 
-  const init = () => {
-    loadBrandFont();
-    enhanceCabinetShell();
+  // The site shows a full-screen 90% black "Завантаження..." overlay (#loading-indicator)
+  // on every page until its student-profile request finishes. CSS hides it; it is
+  // allowed back (data-ztu-allow) only when the site raises it again after that first
+  // load, which means a real action is in progress rather than a page transition.
+  const tameLoadingOverlay = () => {
+    const overlay = document.getElementById('loading-indicator');
+    if (!overlay || overlay.dataset.ztuTamed === 'true') return;
+    overlay.dataset.ztuTamed = 'true';
+    let pageLoadDone = false;
+    const sync = () => {
+      const shown = overlay.style.display === 'flex';
+      if (!shown && overlay.style.display === 'none') pageLoadDone = true;
+      overlay.toggleAttribute('data-ztu-allow', shown && pageLoadDone);
+    };
+    sync();
+    new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['style'] });
+  };
+
+  // Every page enhancer is idempotent (guarded by a data flag on its root element)
+  const enhancePages = () => {
     enhanceSchedulePage();
     enhanceElectivePage();
     enhanceFeePage();
@@ -1189,13 +1288,98 @@
     enhanceSessionPage();
     enhanceLoginPage();
     enhanceChangePasswordPage();
-    checkUpdateNotice();
+  };
 
+  // Session grades: the site fills #pointsContainer after an AJAX request. CSS draws
+  // a skeleton while it has no children; this only tells assistive tech it is busy.
+  const markSessionLoading = () => {
+    const container = document.getElementById('pointsContainer');
+    if (!container || container.dataset.ztuBusyTracked === 'true') return;
+    container.dataset.ztuBusyTracked = 'true';
+    const sync = () => container.setAttribute('aria-busy', String(container.children.length === 0));
+    sync();
+    new MutationObserver(sync).observe(container, { childList: true });
+  };
+
+  const PHOTO_PLACEHOLDER_DELAY_MS = 120;
+
+  // Profile photo arrives after the page paints. It gets a round frame that shimmers
+  // while the image downloads; the photo then fades in over it (shell.css).
+  const markProfilePhotoLoading = () => {
+    document.querySelectorAll('.menu-aside .user-card .student-image').forEach((img) => {
+      let frame = img.parentElement;
+      if (!frame || !frame.classList.contains('ztu-avatar')) {
+        frame = document.createElement('span');
+        frame.className = 'ztu-avatar';
+        img.replaceWith(frame);
+        frame.appendChild(img);
+      }
+      if (img.complete || img.dataset.ztuWatched) return;
+      img.dataset.ztuWatched = 'true';
+      // A cached photo arrives within a frame or two: hiding it behind the placeholder
+      // would make it blink on every page. Only a genuinely slow photo gets one.
+      let settled = false;
+      const done = () => {
+        settled = true;
+        img.removeAttribute('data-ztu-loading');
+        frame.removeAttribute('data-ztu-loading');
+      };
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(() => {
+        if (settled || img.complete) return;
+        img.dataset.ztuLoading = 'true';
+        frame.dataset.ztuLoading = 'true';
+      }, PHOTO_PLACEHOLDER_DELAY_MS);
+    });
+  };
+
+  // Shell first, as early as possible: content scripts run at document_start and
+  // the sidebar is rebuilt the moment .site-content appears in the parsed DOM. The
+  // sidebar and the empty content area are then complete, and nothing of the raw
+  // layout has been shown (shell.css keeps them hidden until data-ztu-shell-ready).
+  let shellBuilt = false;
+  const buildShell = () => {
+    if (shellBuilt) return;
+    shellBuilt = true;
+    try {
+      loadBrandFont();
+      enhanceCabinetShell();
+      markProfilePhotoLoading();
+    } catch (err) {
+      console.error('[ZTU] shell enhancement failed', err);
+    } finally {
+      document.documentElement.setAttribute('data-ztu-shell-ready', '1');
+    }
+  };
+
+  const shellParsed = () => Boolean(document.querySelector('aside.menu-aside') && document.querySelector('.site-content'));
+
+  const init = () => {
+    buildShell();
+    dropRedundantInjectedHeader();
+    tameLoadingOverlay();
+    markSessionLoading();
+    enhancePages();
+    checkUpdateNotice(); // once per full page load, not on soft swaps
+
+    window.__ZTU_ENHANCE__ = { refresh: refreshAfterSoftNavigation };
     document.addEventListener('ztu:prefs-changed', updateThemeButtons);
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    if (shellParsed()) {
+      buildShell();
+    } else {
+      const shellWatcher = new MutationObserver(() => {
+        if (!shellParsed()) return;
+        shellWatcher.disconnect();
+        buildShell();
+      });
+      shellWatcher.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', () => shellWatcher.disconnect(), { once: true });
+    }
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
     init();
   }

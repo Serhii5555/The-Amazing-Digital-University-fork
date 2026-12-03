@@ -33,7 +33,7 @@ body {
   margin: 0;
   background: var(--p-bg);
   color: var(--p-ink);
-  font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Montserrat", "Montserrat Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -281,7 +281,24 @@ body {
   gap: 8px;
 }
 
+.pop-about--github {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+}
+
+.pop-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .pop-about {
+  white-space: nowrap;
   font-size: 12px;
   font-weight: 600;
   color: var(--p-muted);

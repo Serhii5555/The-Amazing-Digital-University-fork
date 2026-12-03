@@ -28,6 +28,17 @@
     "https://cabinet.ztu.edu.ua/*",
     "https://newcabinet.ztu.edu.ua/*"
   ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "https://cabinet.ztu.edu.ua/*",
+        "https://newcabinet.ztu.edu.ua/*"
+      ]
+    }
+  ],
   "content_scripts": [
     {
       "matches": [
@@ -35,7 +46,10 @@
         "https://newcabinet.ztu.edu.ua/*"
       ],
       "js": [
-        "scripts/theme-boot.js"
+        "scripts/fonts.js",
+        "scripts/theme-boot.js",
+        "scripts/icons.js",
+        "scripts/enhance.js"
       ],
       "css": [
         "styles/tokens.css",
@@ -50,8 +64,7 @@
         "https://newcabinet.ztu.edu.ua/*"
       ],
       "js": [
-        "scripts/icons.js",
-        "scripts/enhance.js"
+        "scripts/nav.js"
       ],
       "run_at": "document_end"
     }

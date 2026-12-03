@@ -2382,3 +2382,75 @@ html[data-ztu-enabled="true"] .unavailable-message p {
     word-break: break-word !important;
   }
 }
+
+/* ==========================================================================
+   Session grades skeleton: the site fills #pointsContainer after an AJAX call.
+   While it has no children, two placeholder cards (title, subtitle, score ring)
+   shimmer in its grid; the first real card or the "no grades" message replaces
+   them, and the cards fade in.
+   ========================================================================== */
+@keyframes ztu-skeleton-card-sweep {
+  from {
+    background-position: 150% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
+  }
+  to {
+    background-position: -50% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
+  }
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::before,
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::after {
+  content: '';
+  display: block;
+  height: 132px;
+  border-radius: var(--ztu-radius-panel);
+  border: 1px solid var(--ztu-border);
+  background-color: var(--ztu-surface);
+  background-image:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--ztu-surface) 70%, transparent) 50%, transparent 100%),
+    linear-gradient(var(--ztu-surface-subtle), var(--ztu-surface-subtle)),
+    linear-gradient(var(--ztu-surface-subtle), var(--ztu-surface-subtle)),
+    linear-gradient(var(--ztu-surface-subtle), var(--ztu-surface-subtle)),
+    radial-gradient(circle closest-side, var(--ztu-surface-subtle) 92%, transparent 100%);
+  background-size: 200% 100%, 58% 14px, 38% 10px, 24% 10px, 64px 64px;
+  background-position: 150% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
+  background-repeat: no-repeat;
+  animation: ztu-skeleton-card-sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes ztu-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer > .point-item,
+html[data-ztu-enabled="true"] .session-block #pointsContainer > .no-semesters-message {
+  animation: ztu-reveal 160ms ease-out backwards;
+}
+
+html[data-ztu-enabled="true"][data-ztu-prerendered] .session-block #pointsContainer > * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::before,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::after,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer > .point-item,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer > .no-semesters-message {
+    animation: none !important;
+  }
+}
+
+/* Small in-content loaders the site creates (createLoader): ZTU blue, not black */
+html[data-ztu-enabled="true"] .site-content .loader .spinner-border {
+  color: var(--ztu-blue);
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
