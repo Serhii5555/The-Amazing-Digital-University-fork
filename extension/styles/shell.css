@@ -233,12 +233,9 @@ html[data-ztu-enabled="true"] .site-content {
   transform: rotate(180deg);
 }
 
-/* Top-1 destination keeps a brighter label; the marker itself is the active
-   category's plate and orange icon, so no category carries a permanent underline */
-.ztu-rail-link--priority {
-  color: var(--ztu-rail-ink);
-}
-
+/* The marker is the active category's plate and orange icon only: no category
+   is highlighted while another page is open (schedule merely keeps its label
+   longer on narrow screens, see the responsive rules) */
 .ztu-rail-link--priority.is-active .ztu-rail-link__icon {
   color: var(--ztu-accent);
 }
@@ -1214,8 +1211,25 @@ html[data-ztu-enabled="true"] .centered-message h2 {
   }
 }
 
+/* The group switcher folds to its icon instead of disappearing: a student with
+   several groups or programmes must be able to switch on any screen. The group
+   name stays in its title and aria-label (enhance.js). With one group there is
+   nothing to switch, so the badge is dropped where space is short. */
 @media (max-width: 1240px) {
   html[data-ztu-enabled="true"] .ztu-header #educationSelectButton {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-header #educationSelectButton .group-name {
+    display: none !important;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-header #educationSelectButton[data-ztu-single-group="true"] {
     display: none !important;
   }
 }
@@ -1293,10 +1307,6 @@ html[data-ztu-enabled="true"] .centered-message h2 {
   .ztu-rail-search__text,
   .ztu-rail-search .ztu-kbd {
     display: none;
-  }
-
-  html[data-ztu-enabled="true"] .ztu-header #educationSelectButton {
-    display: none !important;
   }
 
   html[data-ztu-enabled="true"] .ztu-header .user-card {

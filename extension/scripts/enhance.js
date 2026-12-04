@@ -335,8 +335,10 @@
     const input = dialog.querySelector('.ztu-cmd-input');
     const list = dialog.querySelector('.ztu-cmd-list');
     const closeBtn = dialog.querySelector('.ztu-cmd-close');
+    // An item with `available()` is listed only while it returns true
+    const isAvailable = (item) => !item.available || item.available();
     let activeIdx = 0;
-    let filtered = items.slice();
+    let filtered = items.filter(isAvailable);
 
     const render = () => {
       list.innerHTML = '';
@@ -369,7 +371,7 @@
     const openDialog = () => {
       if (dialog.open) return;
       input.value = '';
-      filtered = items.slice();
+      filtered = items.filter(isAvailable);
       activeIdx = 0;
       render();
       dialog.showModal();
@@ -379,7 +381,7 @@
     input.addEventListener('input', () => {
       const q = input.value.trim().toLowerCase();
       filtered = items.filter((it) =>
-        it.label.toLowerCase().includes(q) || it.groupLabel.toLowerCase().includes(q)
+        isAvailable(it) && (it.label.toLowerCase().includes(q) || it.groupLabel.toLowerCase().includes(q))
       );
       activeIdx = 0;
       render();
@@ -433,6 +435,8 @@
   // site's own switcher stays untouched. The guard runs again on DOMContentLoaded.
   let eduState = { singleGroupOnly: false, eduModal: null, eduBtn: null };
 
+  const groupName = (eduBtn) => eduBtn.querySelector('.group-name')?.textContent?.trim() || 'поточна';
+
   const applyEducationGuard = () => {
     const eduBtn = document.getElementById('educationSelectButton');
     const eduModal = document.getElementById('educationModal');
@@ -446,8 +450,8 @@
     if (singleGroupOnly) {
       eduList.innerHTML = '<div class="ztu-edu-notice">Вибір груп не працює</div>';
       eduBtn.dataset.ztuSingleGroup = 'true';
-      const gLabel = eduBtn.querySelector('.group-name')?.textContent?.trim() || 'Поточна група';
-      eduBtn.setAttribute('title', `Група ${gLabel}`);
+      eduBtn.setAttribute('title', `Група ${groupName(eduBtn)}`);
+      eduBtn.setAttribute('aria-label', `Група ${groupName(eduBtn)}`);
       if (eduBtn.dataset.ztuSingleBound !== 'true') {
         eduBtn.dataset.ztuSingleBound = 'true';
         // Bound once; the state is read at click time so a later re-evaluation wins
@@ -459,7 +463,9 @@
       }
     } else {
       delete eduBtn.dataset.ztuSingleGroup;
-      eduBtn.setAttribute('title', 'Змінити групу або освітню програму');
+      // On narrow screens the button shows only its icon, so the name lives in the labels
+      eduBtn.setAttribute('title', `Група ${groupName(eduBtn)}: змінити групу або освітню програму`);
+      eduBtn.setAttribute('aria-label', `Група ${groupName(eduBtn)}: змінити групу або освітню програму`);
     }
   };
 
@@ -488,6 +494,14 @@
       groupLabel: CATEGORIES[meta.cat].label,
       action: () => clickPath(path)
     }));
+    cmdItems.push({
+      label: 'Змінити групу або освітню програму',
+      icon: icons.ui.group,
+      groupLabel: 'Профіль',
+      // Listed only when the site's switcher exists and offers more than one group
+      available: () => Boolean(document.getElementById('educationSelectButton')) && !eduState.singleGroupOnly,
+      action: () => document.getElementById('educationSelectButton')?.click()
+    });
     cmdItems.push({
       label: 'Перемкнути світлу / темну тему',
       icon: icons.ui.moon,
@@ -563,7 +577,11 @@
     // Compact account card: avatar + name, click opens the profile
     const userCard = aside.querySelector('.user-card');
     if (userCard) {
-      const userName = userCard.querySelector('.username')?.textContent?.trim() || 'Профіль';
+      const nameEl = userCard.querySelector('.username');
+      const userName = nameEl?.textContent?.replace(/\s+/g, ' ').trim() || 'Профіль';
+      // The rail shows surname and first name; the full name stays in the title and label
+      const shortName = userName.split(' ').slice(0, 2).join(' ');
+      if (nameEl && shortName !== userName) nameEl.textContent = shortName;
       userCard.classList.add('ztu-rail-user');
       userCard.setAttribute('title', `Профіль: ${userName}`);
       userCard.setAttribute('aria-label', `Профіль: ${userName}`);

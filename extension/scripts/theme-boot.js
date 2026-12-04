@@ -2,8 +2,7 @@
   const STORAGE_KEYS = {
     enabled: 'ztu_ext_enabled',
     theme: 'ztu_ext_theme',
-    density: 'ztu_ext_density',
-    collapsed: 'ztu_ext_sidebar_collapsed'
+    density: 'ztu_ext_density'
   };
 
   const resolveTheme = (pref) => {
@@ -28,11 +27,10 @@
       return {
         enabled: enabledRaw === null ? true : enabledRaw !== 'false',
         theme: localStorage.getItem(STORAGE_KEYS.theme) || 'light',
-        density: localStorage.getItem(STORAGE_KEYS.density) || 'comfortable',
-        collapsed: localStorage.getItem(STORAGE_KEYS.collapsed) === 'true'
+        density: localStorage.getItem(STORAGE_KEYS.density) || 'comfortable'
       };
     } catch {
-      return { enabled: true, theme: 'light', density: 'comfortable', collapsed: false };
+      return { enabled: true, theme: 'light', density: 'comfortable' };
     }
   };
 
@@ -41,7 +39,6 @@
       if (typeof prefs.enabled === 'boolean') localStorage.setItem(STORAGE_KEYS.enabled, String(prefs.enabled));
       if (prefs.theme) localStorage.setItem(STORAGE_KEYS.theme, prefs.theme);
       if (prefs.density) localStorage.setItem(STORAGE_KEYS.density, prefs.density);
-      if (typeof prefs.collapsed === 'boolean') localStorage.setItem(STORAGE_KEYS.collapsed, String(prefs.collapsed));
     } catch {
       // Storage may be restricted in private frames.
     }
@@ -69,13 +66,12 @@
   };
 
   if (api && api.storage && api.storage.local) {
-    storageGet(['enabled', 'theme', 'density', 'collapsed'], (stored) => {
+    storageGet(['enabled', 'theme', 'density'], (stored) => {
       if (!stored) return;
       const merged = {
         enabled: typeof stored.enabled === 'boolean' ? stored.enabled : readLocal().enabled,
         theme: stored.theme || readLocal().theme,
-        density: stored.density || readLocal().density,
-        collapsed: typeof stored.collapsed === 'boolean' ? stored.collapsed : readLocal().collapsed
+        density: stored.density || readLocal().density
       };
       writeLocal(merged);
       applyPrefs(merged);
@@ -88,7 +84,6 @@
         if (changes.enabled) current.enabled = changes.enabled.newValue;
         if (changes.theme) current.theme = changes.theme.newValue;
         if (changes.density) current.density = changes.density.newValue;
-        if (changes.collapsed) current.collapsed = changes.collapsed.newValue;
         writeLocal(current);
         applyPrefs(current);
         document.dispatchEvent(new CustomEvent('ztu:prefs-changed', { detail: current }));
