@@ -9,6 +9,12 @@ html[data-ztu-enabled="true"] .ztu-injected-head {
   margin-bottom: 20px;
 }
 
+/* Injected before the page content is parsed: revealed by enhance.js once it knows
+   the page has no heading of its own, so it never flashes in and out. */
+html[data-ztu-enabled="true"] .ztu-injected-head[data-ztu-head-pending] {
+  visibility: hidden;
+}
+
 html[data-ztu-enabled="true"] .ztu-injected-head--with-action {
   display: flex !important;
   align-items: flex-start !important;
@@ -2381,4 +2387,97 @@ html[data-ztu-enabled="true"] .unavailable-message p {
     line-height: 1.25 !important;
     word-break: break-word !important;
   }
+}
+
+/* ==========================================================================
+   Session grades skeleton: the site fills #pointsContainer after an AJAX call.
+   While it has no children, two placeholder cards (title, subtitle, score ring)
+   shimmer in its grid; the first real card or the "no grades" message replaces
+   them, and the cards fade in.
+   ========================================================================== */
+@keyframes ztu-skeleton-card-sweep {
+  from {
+    background-position: 150% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
+  }
+  to {
+    background-position: -50% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
+  }
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::before,
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::after {
+  content: '';
+  display: block;
+  height: 132px;
+  border-radius: var(--ztu-radius-panel);
+  border: 1px solid var(--ztu-border);
+  background-color: var(--ztu-surface);
+  background-image:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--ztu-surface) 70%, transparent) 50%, transparent 100%),
+    linear-gradient(var(--ztu-surface-subtle), var(--ztu-surface-subtle)),
+    linear-gradient(var(--ztu-surface-subtle), var(--ztu-surface-subtle)),
+    linear-gradient(var(--ztu-surface-subtle), var(--ztu-surface-subtle)),
+    radial-gradient(circle closest-side, var(--ztu-surface-subtle) 92%, transparent 100%);
+  background-size: 200% 100%, 58% 14px, 38% 10px, 24% 10px, 64px 64px;
+  background-position: 150% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
+  background-repeat: no-repeat;
+  animation: ztu-skeleton-card-sweep 1.4s ease-in-out infinite;
+}
+
+/* The site's own spinner is hidden exactly while the skeleton is showing, so a
+   "load more" spinner next to real grades stays visible. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader))) > .loader {
+  display: none !important;
+}
+
+@keyframes ztu-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer > .point-item,
+html[data-ztu-enabled="true"] .session-block #pointsContainer > .no-semesters-message {
+  animation: ztu-reveal 160ms ease-out backwards;
+}
+
+html[data-ztu-enabled="true"][data-ztu-prerendered] .session-block #pointsContainer > * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::before,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::after,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer > .point-item,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer > .no-semesters-message {
+    animation: none !important;
+  }
+}
+
+/* Small in-content loaders the site creates (createLoader): ZTU blue, not black */
+html[data-ztu-enabled="true"] .site-content .loader .spinner-border {
+  color: var(--ztu-blue);
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+
+/* Schedule list view: the server sends every day of the week and the site's
+   script hides all but the selected day only on jQuery ready, so the page used
+   to collapse by thousands of pixels after it was shown. Apply the same day
+   filter from the start. Hide-only, and the script's inline styles still win,
+   so an unknown day name just falls back to the old behaviour. */
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Понеділок"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Понеділок"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Вівторок"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Вівторок"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Середа"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Середа"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Четвер"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Четвер"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="П`ятниця"])) .schedule-week-pane.active .schedule-day-content[data-day-name="П`ятниця"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Субота"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Субота"],
+html[data-ztu-enabled="true"] #schedule[data-schedule-view-type="list"]:has(.day-filter-btn.active:not([data-day-name="all"]):not([data-day-name="Неділя"])) .schedule-week-pane.active .schedule-day-content[data-day-name="Неділя"] {
+  display: none;
 }

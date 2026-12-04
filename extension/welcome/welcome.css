@@ -45,7 +45,7 @@ body {
   padding: 24px 16px;
   background: var(--w-bg);
   color: var(--w-ink);
-  font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Montserrat", "Montserrat Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.55;
 }

@@ -292,6 +292,13 @@ html[data-ztu-enabled="true"] .menu-aside .menu-link.active {
   font-weight: 600 !important;
 }
 
+/* Press feedback on the frame the button goes down (navigation starts on
+   pointerdown too, see nav.js); scale only, so layout never moves */
+html[data-ztu-enabled="true"] .menu-aside .menu-link:active,
+html[data-ztu-enabled="true"] .site-content .btn:not(:disabled):active {
+  transform: scale(0.985);
+}
+
 /* Official ZTU orange accent bar on the active route */
 html[data-ztu-enabled="true"] .menu-aside .menu-link.active::before {
   content: "";
@@ -1280,5 +1287,197 @@ html[data-ztu-enabled="true"] .centered-message h2 {
 
   .ztu-standalone-bar__uni {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   Navigation progress bar and announcer (nav.js)
+   ========================================================================== */
+
+.ztu-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.ztu-progress {
+  display: none;
+}
+
+html[data-ztu-enabled="true"] .ztu-progress {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2100;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+html[data-ztu-enabled="true"] .ztu-progress__bar {
+  height: 100%;
+  background: var(--ztu-blue); /* solid: follows the accent preset and theme */
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+html[data-ztu-enabled="true"] .ztu-progress[data-state="loading"] {
+  opacity: 1;
+}
+
+/* Fast start, then a slow creep that never reaches the end on its own */
+html[data-ztu-enabled="true"] .ztu-progress[data-state="loading"] .ztu-progress__bar {
+  transform: scaleX(0.85);
+  transition: transform 8s cubic-bezier(0.08, 0.75, 0.2, 1);
+}
+
+html[data-ztu-enabled="true"] .ztu-progress[data-state="done"] {
+  opacity: 0;
+  transition: opacity 250ms var(--ztu-ease) 150ms;
+}
+
+html[data-ztu-enabled="true"] .ztu-progress[data-state="done"] .ztu-progress__bar {
+  transform: scaleX(1);
+  transition: transform 150ms var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .site-content[tabindex="-1"]:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"] .ztu-progress[data-state="loading"] .ztu-progress__bar {
+    transform: scaleX(1);
+  }
+}
+
+/* Site's full-screen page-load overlay (#loading-indicator, 90% black + spinner).
+   Hidden from the first paint; enhance.js re-allows it only for later, real actions.
+   Local spinners (.spinner-border, .loader, button loading states) are untouched. */
+html[data-ztu-enabled="true"] #loading-indicator:not([data-ztu-allow]) {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-ztu-enabled="true"] #loading-indicator[data-ztu-allow] {
+  background: color-mix(in srgb, var(--ztu-canvas) 70%, transparent) !important;
+  color: var(--ztu-ink) !important;
+}
+
+html[data-ztu-enabled="true"] #loading-indicator[data-ztu-allow] .spinner {
+  border-color: var(--ztu-blue-soft) !important;
+  border-top-color: var(--ztu-blue) !important;
+}
+
+/* ==========================================================================
+   No layout jump on load: enhance.js rebuilds the sidebar and adds the topbar
+   as soon as .site-content is parsed, then sets data-ztu-shell-ready. Until then
+   the raw sidebar contents and content area are kept invisible (space and the navy
+   rail stay in place). If the script ever fails, the failsafe animation reveals
+   them after 1.5s, so nothing can stay hidden.
+   ========================================================================== */
+@keyframes ztu-shell-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+
+html[data-ztu-enabled="true"]:not([data-ztu-shell-ready]) .menu-aside > .menu-aside__inner,
+html[data-ztu-enabled="true"]:not([data-ztu-shell-ready]) .site-index > .site-content {
+  visibility: hidden;
+  animation: ztu-shell-failsafe 0s linear 1.5s forwards;
+}
+
+/* No entrance animation for the shell or for page content on page loads. Every
+   page shares the same sidebar and topbar, so fading them (or the content under
+   them) on each navigation reads as a blink. The only content fade is for content
+   that nav.js swaps in place (no page load happens there): a shallow 120ms one. */
+@keyframes ztu-content-swap-in {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-ztu-enabled="true"][data-ztu-soft-nav] .site-index > .site-content > :not(.ztu-topbar) {
+  animation: ztu-content-swap-in 120ms ease-out backwards;
+}
+
+/* Profile photo: a round frame (.ztu-avatar, added by enhance.js). When the photo
+   is slow (not cached), the frame shimmers and the photo fades in over it; a cached
+   photo is never hidden, so it does not blink between pages. No alt-text flash. */
+html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar {
+  display: block;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--ztu-sidebar-hover);
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar .student-image {
+  display: block;
+  color: transparent;
+  font-size: 0;
+  transition: opacity 160ms ease-out;
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .student-image[data-ztu-loading] {
+  opacity: 0;
+}
+
+@keyframes ztu-skeleton-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar[data-ztu-loading] {
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: ztu-skeleton-sweep 1.4s ease-in-out infinite;
+}
+
+/* Collapsed rail hides the photo; the mobile drawer shows it again */
+html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .ztu-avatar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .ztu-avatar {
+    display: block;
+  }
+}
+
+/* Prerendered pages (nav.js) are fully built before they are shown: no entrance
+   effects, so activation is an instant swap. */
+html[data-ztu-enabled="true"][data-ztu-prerendered] .menu-aside .user-card .ztu-avatar .student-image {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"][data-ztu-soft-nav] .site-index > .site-content > *,
+  html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar[data-ztu-loading] {
+    animation: none !important;
+  }
+
+  html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar .student-image {
+    transition: none !important;
   }
 }
