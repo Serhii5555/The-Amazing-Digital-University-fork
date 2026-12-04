@@ -62,6 +62,11 @@
 
   const renderUpdate = (info, manual) => {
     if (!info) return;
+    // Store install: the store updates the extension, so the manual check is hidden
+    if (info.store) {
+      if (checkBtn) checkBtn.hidden = true;
+      return;
+    }
     if (info.available && updateBox && updateVer && updateLink) {
       updateBox.hidden = false;
       updateVer.textContent = `v${info.currentVersion} -> v${info.latestVersion}`;

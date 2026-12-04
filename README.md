@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./extension/icons/icon128.png" width="128" alt="Кабінет Політехніки">
+  <img src="./extension/icons/icon.svg" width="112" alt="The Amazing Digital University">
 </p>
 
-<h1 align="center">Кабінет Політехніки</h1>
+<h1 align="center">The Amazing Digital University</h1>
 
 <p align="center">
   Неофіційне браузерне розширення для <code>cabinet.ztu.edu.ua</code> від Шевчука Едуарда Леонідовича (<a href="https://t.me/mallar2d">@mallar2d</a>).

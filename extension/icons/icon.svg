@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="26" fill="#162E63"/>
-  <path d="M26 98L82 26V98H26Z" fill="#224A98"/>
-  <path d="M56 98L102 44V98H56Z" fill="#EE781C"/>
-  <path d="M24 98L48 64L62 98H24Z" fill="#4CAD3B"/>
-  <rect x="24" y="102" width="80" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A58B0"/>
+      <stop offset="1" stop-color="#132A5C"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <path d="M34 60L64 74L94 60V84C94 84 82 95 64 95C46 95 34 84 34 84Z" fill="#9DB8EA"/>
+  <path d="M16 50L64 72L112 50V55L64 77L16 55Z" fill="#C9D7F0"/>
+  <path d="M64 28L112 50L64 72L16 50Z" fill="#FFFFFF"/>
+  <path d="M64 50L101 59V82" stroke="#EE781C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="64" cy="50" r="5" fill="#EE781C"/>
+  <rect x="94" y="82" width="14" height="14" rx="2.5" fill="#EE781C"/>
 </svg>
