@@ -2,12 +2,23 @@
   const wrap = (paths, size = 18) =>
     `<svg class="ztu-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${paths}</svg>`;
 
-  const ZTU_CREST = `<svg class="ztu-crest-svg" width="30" height="30" viewBox="0 0 128 128" fill="none" aria-hidden="true">
-    <rect width="128" height="128" rx="22" fill="#224A98"/>
-    <path d="M22 98L82 22V98H22Z" fill="#3B6CD1"/>
-    <path d="M56 98L104 42V98H56Z" fill="#EE781C"/>
-    <path d="M20 98L46 62L61 98H20Z" fill="#4CAD3B"/>
-    <rect x="22" y="103" width="84" height="6" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
+  // Brand mark of the extension (icons/icon.svg): graduation cap over a shield,
+  // on the same gradient plate the store icon uses. The gradient id is prefixed
+  // so it cannot collide with one the cabinet page defines.
+  const ZTU_CREST = `<svg class="ztu-crest-svg" width="36" height="36" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ztu-crest-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#2A58B0"/>
+        <stop offset="1" stop-color="#132A5C"/>
+      </linearGradient>
+    </defs>
+    <rect width="128" height="128" rx="28" fill="url(#ztu-crest-bg)"/>
+    <path d="M34 60L64 74L94 60V84C94 84 82 95 64 95C46 95 34 84 34 84Z" fill="#9DB8EA"/>
+    <path d="M16 50L64 72L112 50V55L64 77L16 55Z" fill="#C9D7F0"/>
+    <path d="M64 28L112 50L64 72L16 50Z" fill="#FFFFFF"/>
+    <path d="M64 50L101 59V82" stroke="#EE781C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="64" cy="50" r="5" fill="#EE781C"/>
+    <rect x="94" y="82" width="14" height="14" rx="2.5" fill="#EE781C"/>
   </svg>`;
 
   const ROUTE_ICONS = {
@@ -31,6 +42,12 @@
 
   const UI_ICONS = {
     search: wrap('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 16),
+    calendar: wrap('<rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18"/>', 20),
+    grades: wrap('<path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>', 20),
+    card: wrap('<rect x="2" y="5" width="20" height="14"/><path d="M2 10h20M15 14h3"/>', 20),
+    user: wrap('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1-3.8 4-5.8 7.5-5.8s6.5 2 7.5 5.8"/>', 20),
+    grid: wrap('<rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/>', 20),
+    chevron: wrap('<path d="M6 9l6 6 6-6"/>', 14),
     sun: wrap('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 17),
     moon: wrap('<path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/>', 17),
     menu: wrap('<path d="M3 6h18M3 12h18M3 18h18"/>', 18),

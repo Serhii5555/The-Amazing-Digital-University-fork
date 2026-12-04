@@ -26,10 +26,13 @@ Source: Official brandbook `https://media.ztu.edu.ua/` (`#224A98`, `#4CAD3B`, `#
 - Canvas: `#F4F6FA`
 - Surface: `#FFFFFF`
 - Surface Subtle: `#EDF1F7`
-- Sidebar Navy: `#162E63` (deepened Polytechnic blue for authoritative chrome; white text 13.6:1, muted `#B8CBEB` 8.3:1)
+- Header Rail Navy: `#152952` (primary navigation bar; white text 14.28:1, muted `#B8CBEB` 8.69:1)
+- Rail Accent Orange: `#F58220` (active category icon on navy, 5.5:1)
+- Sub-Rail: `#FFFFFF` with `#4B5870` tabs (7.17:1); active tab `#141D2E` (16.87:1)
+- Sub-Rail Hairline: `#D8E0EC` (1px)
 - Primary Brand Blue: `#224A98` (8.40:1 on white)
 - Primary Hover Navy: `#173A80` (10.75:1 on white)
-- Accent Orange (fill / decorative underline / active rail bar): `#EE781C` (5.89:1 with `#141D2E` ink; 4.6:1 on `#162E63`)
+- Accent Orange (fill / decorative underline / active rail bar): `#EE781C` (5.89:1 with `#141D2E` ink)
 - Accent Orange Text/Border on White: `#C85A08` (borders >= 3.6:1) / `#B54D05` (text 5.21:1)
 - Success Green: `#4CAD3B` brand / `#1E6B15` text on `#EDF8EB` (6.07:1)
 - Danger Red: `#E53E23` brand / `#C52911` text on `#FFFFFF` (5.68:1) / `#B3240E` on `#FEF0EE` (5.96:1)
@@ -42,7 +45,7 @@ Source: Official brandbook `https://media.ztu.edu.ua/` (`#224A98`, `#4CAD3B`, `#
 - Canvas: `#0E1420`
 - Surface: `#151E30`
 - Surface Subtle: `#1C2740`
-- Sidebar Deep: `#0B1220`
+- Sub-Rail Deep: `#1E293B` (`#BAC6DA` tabs 8.48:1, active `#EEF2F9` 13.03:1)
 - Primary Blue Light (links/active): `#7FA7FF` (7.04:1 on `#151E30`)
 - Primary Button Fill: `#224A98` with `#FFFFFF` ink (8.40:1)
 - Accent Orange: `#F59445` (7.30:1 on `#151E30`)
@@ -70,7 +73,7 @@ Source: Official brandbook `https://media.ztu.edu.ua/` (`#224A98`, `#4CAD3B`, `#
 
 1. **Color:** Derived directly from Zhytomyr Polytechnic brandbook (`#224A98`, `#EE781C`, `#4CAD3B`, `#E53E23`), replacing the site's inconsistent muddy purple `#221d46` and Tailwind blue-purple slop.
 2. **Typography:** `Montserrat` matches the official university brandbook; `tabular-nums` keeps grades, hours, and payment columns aligned vertically.
-3. **Layout:** Full-viewport architectural shell with collapsible 252px grouped sidebar reclaims ~140px of horizontal space so the weekly schedule and academic tables breathe.
-4. **Mobile navigation:** Replaces the broken 50px unlabeled icon strip with a 56px sticky top bar and labeled drawer (44px+ tap targets, zero horizontal overflow).
+3. **Layout:** Full-viewport architectural shell with a sticky two-level header rail (60px primary bar, 44px contextual sub-rail) replaces the sidebar, so the weekly schedule and academic tables use the full screen width.
+4. **Mobile navigation:** Below 1024px the rail folds to labelled icons (schedule keeps its name), the sub-rail scrolls horizontally, and the «Інше» popover becomes a sheet under the header (44px tap targets, zero horizontal overflow).
 5. **Icons:** Uniform crisp 1.75px stroke inline SVG icons in the sidebar (unique per destination) fix the host site's bug where 3 routes shared an identical circle icon.
-6. **Motion:** Limited to purposeful state transitions (`drawer`, `modal`, `theme`, `command-dialog`, `tabs`) using `transform`/`opacity`/`color` with `prefers-reduced-motion` fallback.
+6. **Motion:** Limited to purposeful state transitions (`popover`, `modal`, `theme`, `command-dialog`, `tabs`) using `transform`/`opacity`/`color` with `prefers-reduced-motion` fallback.
