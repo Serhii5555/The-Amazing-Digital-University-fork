@@ -766,8 +766,19 @@ html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chi
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes ztu-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Dimming fades with the dialog so the page does not go dark in one frame */
+.ztu-cmd-dialog[open]::backdrop {
+  animation: ztu-backdrop-in var(--ztu-dur-fast) ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ztu-cmd-dialog[open],
+  .ztu-cmd-dialog[open]::backdrop,
   .ztu-drawer-backdrop,
   html[data-ztu-enabled="true"] .menu-aside,
   html[data-ztu-enabled="true"] .site-index .site-content {
@@ -901,6 +912,24 @@ html[data-ztu-enabled="true"] .modal-content {
   border: 1px solid var(--ztu-border) !important;
   border-radius: var(--ztu-radius-panel) !important;
   box-shadow: var(--ztu-shadow-float) !important;
+}
+
+/* Host modals rise in the same way as the Ctrl+K dialog; the animation restarts
+   each time the modal goes from display:none to shown. Bootstrap's own 50px slide
+   is dropped so there is one motion, not two stacked. */
+html[data-ztu-enabled="true"] .modal.fade .modal-dialog {
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-ztu-enabled="true"] .modal .modal-content {
+  animation: ztu-dialog-in var(--ztu-dur-med) var(--ztu-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ztu-enabled="true"] .modal .modal-content {
+    animation: none !important;
+  }
 }
 
 html[data-ztu-enabled="true"] .modal-header,
@@ -1480,4 +1509,20 @@ html[data-ztu-enabled="true"][data-ztu-prerendered] .menu-aside .user-card .ztu-
   html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar .student-image {
     transition: none !important;
   }
+}
+
+/* ==========================================================================
+   Theme switch reveal (theme-boot.js): the new theme opens as a circle from the
+   toggle. Only during the switch; the default cross-fade is replaced by the clip.
+   ========================================================================== */
+html[data-ztu-theme-switching] *,
+html[data-ztu-theme-switching] *::before,
+html[data-ztu-theme-switching] *::after {
+  transition: none !important;
+}
+
+html[data-ztu-theme-switching]::view-transition-old(root),
+html[data-ztu-theme-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

@@ -107,16 +107,71 @@
     if (mq.addEventListener) mq.addEventListener('change', onMqChange);
   }
 
+  // Theme switch reveal: the new theme opens as a circle from the point the user
+  // pressed (or the focused toggle for keyboard), so the switch has a visible cause.
+  let lastPress = null;
+  document.addEventListener('pointerdown', (e) => {
+    lastPress = { x: e.clientX, y: e.clientY, time: Date.now() };
+  }, { capture: true, passive: true });
+
+  const revealOrigin = () => {
+    if (lastPress && Date.now() - lastPress.time < 1500) return lastPress;
+    const el = document.activeElement;
+    if (el && el !== document.body && el.getBoundingClientRect) {
+      const r = el.getBoundingClientRect();
+      if (r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return { x: window.innerWidth - 40, y: 30 };
+  };
+
+  let revealToken = 0;
+  const withThemeReveal = (update) => {
+    const root = document.documentElement;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof document.startViewTransition !== 'function' || document.visibilityState !== 'visible') {
+      update();
+      return;
+    }
+    const { x, y } = revealOrigin();
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    // Color transitions would otherwise replay inside the new snapshot
+    root.setAttribute('data-ztu-theme-switching', '');
+    // A second click skips the first transition; only the latest one clears the flag
+    const token = ++revealToken;
+    const cleanup = () => {
+      if (token === revealToken) root.removeAttribute('data-ztu-theme-switching');
+    };
+    try {
+      const vt = document.startViewTransition(update);
+      vt.ready.then(() => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(() => {});
+      vt.finished.then(cleanup, cleanup);
+    } catch {
+      cleanup();
+      update();
+    }
+  };
+
   window.__ZTU_PREFS__ = {
     read: readLocal,
     save(patch) {
-      const next = { ...readLocal(), ...patch };
-      writeLocal(next);
-      applyPrefs(next);
-      if (api && api.storage && api.storage.local) {
-        api.storage.local.set(next);
-      }
-      document.dispatchEvent(new CustomEvent('ztu:prefs-changed', { detail: next }));
+      const prev = readLocal();
+      const next = { ...prev, ...patch };
+      const commit = () => {
+        writeLocal(next);
+        applyPrefs(next);
+        if (api && api.storage && api.storage.local) {
+          api.storage.local.set(next);
+        }
+        document.dispatchEvent(new CustomEvent('ztu:prefs-changed', { detail: next }));
+      };
+      const themeChanges = next.enabled !== false && resolveTheme(prev.theme) !== resolveTheme(next.theme);
+      if (themeChanges) withThemeReveal(commit);
+      else commit();
       return next;
     }
   };
