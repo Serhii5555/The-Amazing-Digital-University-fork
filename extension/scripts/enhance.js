@@ -1073,6 +1073,117 @@
     });
   };
 
+  // Session grade card, rebuilt as plain text: type line instead of colored tags,
+  // a number instead of the site's canvas ring, one footer for status and date.
+  // The site's own nodes are only hidden (never moved or removed), so its scripts
+  // ("show all teachers", modals) keep working on them.
+  const GRADE_TYPE_NOISE = /^навчальна дисципліна$/i;
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+  const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+
+  const rebuildGradeCard = (card) => {
+    const upper = card.querySelector('.upper');
+    const info = upper && upper.querySelector('.info');
+    const chart = upper && upper.querySelector('.chart-point');
+    if (!upper || !info) return;
+
+    // Type line: "Залік · Вибіркова" (the generic "Навчальна дисципліна" says nothing)
+    const badges = info.querySelector('.badges');
+    if (badges && !info.querySelector(':scope > .ztu-grade-type')) {
+      const parts = [...badges.querySelectorAll('.form-control-span, .edu-component, .bg-mandarine, .is-selective')]
+        .filter((el) => !el.parentElement.closest('.form-control-span, .edu-component, .bg-mandarine, .is-selective'))
+        .map((el) => ({ text: textOf(el), selective: el.classList.contains('is-selective') }))
+        .filter((p) => p.text && !GRADE_TYPE_NOISE.test(p.text));
+      const seen = new Set();
+      const line = document.createElement('div');
+      line.className = 'ztu-grade-type';
+      parts.forEach((p) => {
+        if (seen.has(p.text)) return;
+        seen.add(p.text);
+        if (line.childNodes.length) line.append(' · ');
+        const span = document.createElement('span');
+        if (p.selective) span.className = 'ztu-grade-type__sel';
+        span.textContent = p.text;
+        line.append(span);
+      });
+      if (line.childNodes.length) {
+        badges.before(line);
+        badges.setAttribute('data-ztu-replaced', '');
+      }
+    }
+
+    // Score: the number and ECTS letter come from the ring's label, the word below it
+    if (chart) {
+      const inner = textOf(chart.querySelector('.inner-points'));
+      const numMatch = inner.match(/\d+(?:[.,]\d+)?/);
+      const num = numMatch ? numMatch[0] : '';
+      const letter = num ? inner.replace(num, '').trim() : '';
+      const word = textOf(chart.querySelector('.word'));
+      const graded = Boolean(num) && card.getAttribute('data-ztu-grade') !== 'none';
+      const key = `${num}|${letter}|${word}|${graded}`;
+      let score = chart.parentElement.querySelector(':scope > .ztu-grade-score');
+      if (!score || score.dataset.key !== key) {
+        if (!score) {
+          score = document.createElement('div');
+          score.className = 'ztu-grade-score';
+          chart.after(score);
+        }
+        score.dataset.key = key;
+        score.replaceChildren();
+        const numEl = document.createElement('div');
+        numEl.className = 'ztu-grade-score__num';
+        numEl.textContent = graded ? num : '–';
+        const wordEl = document.createElement('div');
+        wordEl.className = 'ztu-grade-score__word';
+        wordEl.textContent = graded
+          ? [letter.length <= 2 ? letter : '', word].filter(Boolean).join(' · ')
+          : 'Ще немає';
+        score.append(numEl, wordEl);
+        score.setAttribute('aria-label', graded ? `Оцінка ${num}${letter ? ` (${letter})` : ''}${word ? `, ${word}` : ''}` : 'Оцінки ще немає');
+        chart.setAttribute('data-ztu-replaced', '');
+      }
+    }
+
+    // Footer: agreed status and date in one line, pinned to the bottom of the card
+    const agreed = card.querySelector('.agreed');
+    const date = card.querySelector('.date-control, .date-block');
+    const agreedText = textOf(agreed);
+    const dateText = textOf(date).replace(/\s*\/\s*/, ', ');
+    const footKey = `${agreedText}|${dateText}`;
+    let foot = card.querySelector(':scope > .ztu-grade-foot');
+    if ((agreedText || dateText) && (!foot || foot.dataset.key !== footKey)) {
+      if (!foot) {
+        foot = document.createElement('div');
+        foot.className = 'ztu-grade-foot';
+        card.append(foot);
+      }
+      foot.dataset.key = footKey;
+      foot.innerHTML = '';
+      if (agreedText) {
+        const ok = document.createElement('span');
+        ok.className = 'ztu-grade-foot__ok';
+        ok.innerHTML = ICON_CHECK;
+        ok.append(/погоджено/i.test(agreedText) ? 'Оцінку погоджено' : agreedText);
+        foot.append(ok);
+      }
+      if (dateText) {
+        const when = document.createElement('span');
+        when.className = 'ztu-grade-foot__date';
+        when.innerHTML = ICON_CALENDAR;
+        when.append(dateText);
+        foot.append(when);
+      }
+      if (agreed) agreed.setAttribute('data-ztu-replaced', '');
+      if (date) date.setAttribute('data-ztu-replaced', '');
+      const agreedBlock = card.querySelector('.agreed-block');
+      if (agreedBlock && ![...agreedBlock.children].some((c) => !c.hasAttribute('data-ztu-replaced'))) {
+        agreedBlock.setAttribute('data-ztu-replaced', '');
+      }
+    }
+  };
+
   const enhanceSessionPage = () => {
     const container = document.getElementById('pointsContainer');
     if (!container) return;
@@ -1115,6 +1226,8 @@
         } else {
           card.setAttribute('data-ztu-grade', 'none');
         }
+
+        if (card.classList.contains('point-item')) rebuildGradeCard(card);
       });
     };
 

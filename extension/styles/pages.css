@@ -935,7 +935,7 @@ html[data-ztu-enabled="true"] .session-block > .d-flex:empty {
 html[data-ztu-enabled="true"] .session-block #pointsContainer {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)) !important;
-  align-items: start !important;
+  align-items: stretch !important; /* one height per row, footers line up */
   gap: 14px !important;
   margin-top: 0 !important;
   padding-top: 0 !important;
@@ -1202,6 +1202,109 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .teacher-modal h3,
 html[data-ztu-enabled="true"] .session-block #pointsContainer .teacher-modal ul {
   color: var(--ztu-ink) !important;
   border-color: var(--ztu-border) !important;
+}
+
+/* Rebuilt grade card (enhance.js rebuildGradeCard): plain type line, number
+   instead of the canvas ring, one footer. Replaced site nodes stay in the DOM. */
+/* Selectors match the specificity of the old rules that style these nodes
+   (".point-item .upper .chart-point" sets display:flex !important) */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item [data-ztu-replaced],
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item .upper .chart-point[data-ztu-replaced] {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item:has(.ztu-grade-foot) {
+  gap: 12px !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-type {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ztu-ink-secondary);
+}
+
+/* Elective is the one tag worth a color: it is the student's own choice */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-type__sel {
+  color: var(--ztu-blue);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-score {
+  flex: 0 0 auto;
+  min-width: 76px;
+  text-align: right;
+}
+
+/* The score is the content of the page: largest type on the card */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-score__num {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ztu-ink);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-score__word {
+  margin-top: 5px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ztu-ink-secondary);
+}
+
+/* No grade yet: the dash steps back so graded cards are found at a glance */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="none"] .ztu-grade-score__num {
+  color: var(--ztu-border-control);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="high"] .ztu-grade-score__word {
+  color: var(--ztu-green-ink);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="good"] .ztu-grade-score__word {
+  color: var(--ztu-blue);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="mid"] .ztu-grade-score__word {
+  color: var(--ztu-orange-ink);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="fail"] .ztu-grade-score__word,
+html[data-ztu-enabled="true"] .session-block #pointsContainer .point-item[data-ztu-grade="fail"] .ztu-grade-score__num {
+  color: var(--ztu-red-ink);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--ztu-border);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ztu-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot svg {
+  flex-shrink: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__ok {
+  color: var(--ztu-green-ink);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__date {
+  margin-left: auto;
 }
 
 /* --------------------------------------------------------------------------
