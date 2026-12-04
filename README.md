@@ -34,9 +34,15 @@
 
 ## Як встановити
 
-Усі готові файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
+<p>
+  <a href="https://chromewebstore.google.com/detail/ihbnhmoalemjfgajlgccfanngakempip"><b>Chrome Web Store</b></a> (Chrome, Edge, Brave, Opera, Vivaldi, Arc, Helium)
+  ·
+  <a href="https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/"><b>Firefox Add-ons</b></a> (Firefox, Zen, Floorp, LibreWolf, Waterfox)
+</p>
 
-### Chrome / Helium / Brave / Edge / Opera / Vivaldi / Arc
+Зі стору розширення ставиться в один клік і оновлюється автоматично. Нижче способи без стору: усі файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
+
+### Chrome / Helium / Brave / Edge / Opera / Vivaldi / Arc без стору
 
 1. Завантажте `ztu-cabinet-chromium-v*.zip` з останнього релізу та розпакуйте в будь-яку папку.
 2. Відкрийте `chrome://extensions/` (у Edge: `edge://extensions/`, в Opera: `opera://extensions/`).
@@ -46,11 +52,7 @@
 
 ### Firefox / Zen / Floorp / LibreWolf / Waterfox
 
-Файл `ztu-cabinet-firefox-v*.xpi` **офіційно підписаний Mozilla (AMO)** і ставиться у звичайний Firefox без жодних налаштувань:
-
-1. Завантажте `ztu-cabinet-firefox-v*.xpi` з останнього релізу.
-2. Перетягніть файл у вікно Firefox (або відкрийте `about:addons` -> іконка шестерні -> **Встановити додаток із файлу...**).
-3. Підтвердьте встановлення та відкрийте `https://cabinet.ztu.edu.ua/`.
+Встановлюйте з **[Firefox Add-ons](https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/)**: версія там перевірена й підписана Mozilla і оновлюється автоматично. Якщо у вас стоїть старий `.xpi` з GitHub, він сам перейде на версію з AMO під час наступної перевірки оновлень.
 
 ### Safari (macOS / iOS) або Tampermonkey / Violentmonkey
 
@@ -60,10 +62,11 @@
 
 ## Про підпис, оновлення і перевірку файлів
 
-- **Автоперевірка оновлень:** раз на 6 годин розширення перевіряє номер останнього релізу на GitHub (без передачі жодних даних) і показує сповіщення у верхній панелі та в попапі, якщо вийшла нова версія.
-- **Firefox (`.xpi`):** офіційно підписаний через Mozilla Add-ons (AMO), ставиться напряму у звичайний Firefox та підтримує автоматичне оновлення через [`updates.json`](updates.json).
+- **Версії зі сторів** (Chrome Web Store, Firefox Add-ons) оновлює сам стор і нікуди більше не звертаються.
+- **Автоперевірка оновлень у версіях з GitHub:** раз на 6 годин розширення перевіряє номер останнього релізу на GitHub (без передачі жодних даних) і показує сповіщення у верхній панелі та в попапі, якщо вийшла нова версія.
+- **Firefox:** розповсюджується через Mozilla Add-ons (AMO). Старі `.xpi` з GitHub через [`updates.json`](updates.json) отримують оновлення до версії з AMO.
 - **Userscript (`.user.js`):** підтримує автоматичне оновлення в Tampermonkey / Violentmonkey через `@updateURL` з останнього релізу.
-- **Chrome / Chromium (`.zip`):** Chrome приймає підписані `.crx` лише з Chrome Web Store (або Microsoft Edge Add-ons для Edge), тому локальне встановлення йде через режим розробника або Userscript.
+- **Chrome / Chromium (`.zip` з релізу):** без стору Chrome приймає розширення лише в режимі розробника, тому зручніше ставити з Chrome Web Store.
 - **Перевірка цілісності:** у кожному релізі є `SHA256SUMS.txt` для звірки хешів, а весь вихідний код лежить відкрито в папці [`extension/`](extension/).
 
 ## Збірка з вихідного коду

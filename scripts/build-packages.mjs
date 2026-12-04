@@ -152,7 +152,9 @@ const updatesManifest = {
       updates: [
         {
           version: VERSION,
-          update_link: `https://github.com/${REPO_SLUG}/releases/download/v${VERSION}/ztu-cabinet-firefox-v${VERSION}.xpi`
+          // Firefox ships through AMO now: the self-hosted channel hands users the
+          // listed AMO build, which has no update_url, so AMO updates them from then on.
+          update_link: 'https://addons.mozilla.org/firefox/downloads/latest/the-amazing-digital-university/latest.xpi'
         }
       ]
     }
@@ -279,7 +281,8 @@ const userscriptLatestPath = path.join(DIST, 'ztu-cabinet.user.js');
 fs.writeFileSync(userscriptPath, userscript, 'utf8');
 fs.writeFileSync(userscriptLatestPath, userscript, 'utf8');
 
-const artifacts = [chromiumZip, firefoxXpi, safariZip, userscriptPath, userscriptLatestPath];
+// Firefox is distributed through AMO; the unsigned XPI stays in dist/ for local testing only
+const artifacts = [chromiumZip, safariZip, userscriptPath, userscriptLatestPath];
 const checksumLines = artifacts.map((p) => {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   return `${hash}  ${path.basename(p)}`;
