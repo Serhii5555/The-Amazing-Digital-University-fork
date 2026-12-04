@@ -8,6 +8,17 @@
   Неофіційне браузерне розширення для <code>cabinet.ztu.edu.ua</code> від Шевчука Едуарда Леонідовича (<a href="https://t.me/mallar2d">@mallar2d</a>).
 </p>
 
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/ihbnhmoalemjfgajlgccfanngakempip"><img src="./assets/buttons/chrome.png" width="300" alt="Встановити з Chrome Web Store"></a>
+  &nbsp;
+  <a href="https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/"><img src="./assets/buttons/firefox.png" width="300" alt="Встановити з Firefox Add-ons"></a>
+</p>
+
+<p align="center">
+  <sub>Chrome, Edge, Brave, Opera, Vivaldi, Arc, Helium · Firefox, Zen, Floorp, LibreWolf, Waterfox</sub><br>
+  <sub>Сторінка стору не відкривається? Значить, нова версія ще на перевірці. Поки що встановіть файл з <a href="https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest">Releases</a> за інструкцією нижче.</sub>
+</p>
+
 > **Поки качаєте плагін, гляньте гру мого друга в Steam: [Red Booth](https://store.steampowered.com/app/4463580/Red_Booth/?l=ukrainian)**
 > Ховаючись від дощу, ви опиняєтеся у старій телефонній будці. Раптом двері зачинилися. Задзвонив телефон.
 >
@@ -34,13 +45,7 @@
 
 ## Як встановити
 
-<p>
-  <a href="https://chromewebstore.google.com/detail/ihbnhmoalemjfgajlgccfanngakempip"><b>Chrome Web Store</b></a> (Chrome, Edge, Brave, Opera, Vivaldi, Arc, Helium)
-  ·
-  <a href="https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/"><b>Firefox Add-ons</b></a> (Firefox, Zen, Floorp, LibreWolf, Waterfox)
-</p>
-
-Зі стору розширення ставиться в один клік і оновлюється автоматично. Нижче способи без стору: усі файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
+Найпростіше встановити з [Chrome Web Store](https://chromewebstore.google.com/detail/ihbnhmoalemjfgajlgccfanngakempip) або [Firefox Add-ons](https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/) (кнопки на початку сторінки): в один клік і з автоматичними оновленнями. Нижче способи без стору: усі файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
 
 ### Chrome / Helium / Brave / Edge / Opera / Vivaldi / Arc без стору
 
