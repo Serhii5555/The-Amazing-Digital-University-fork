@@ -20,7 +20,6 @@
     root.setAttribute('data-ztu-theme-pref', prefs.theme || 'light');
     root.setAttribute('data-ztu-theme', resolveTheme(prefs.theme || 'light'));
     root.setAttribute('data-ztu-density', prefs.density === 'compact' ? 'compact' : 'comfortable');
-    root.setAttribute('data-ztu-sidebar', prefs.collapsed ? 'collapsed' : 'expanded');
   };
 
   const readLocal = () => {

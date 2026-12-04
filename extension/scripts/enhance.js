@@ -8,30 +8,55 @@
     }
   } catch {}
 
-  const ROUTE_META = {
-    '/student/schedule': { title: 'Розклад занять', group: 'study', order: 1 },
-    '/student/session': { title: 'Сесія та оцінки', group: 'study', order: 2, injectHeader: true, subtitle: 'Результати екзаменів, заліків та практик за семестрами' },
-    '/student/session-schedule': { title: 'Розклад сесії', group: 'study', order: 3 },
-    '/student/individual-plan': { title: 'Індивідуальний план', group: 'study', order: 4 },
-    '/student/elective-choice': { title: 'Вибіркові дисципліни', group: 'study', order: 5 },
-    '/student/qualification-work': { title: 'Кваліфікаційна робота', group: 'study', order: 6, injectHeader: true },
-    '/student/poll': { title: 'Опитування', group: 'study', order: 7, injectHeader: true },
-    '/student/fee': { title: 'Оплата', group: 'finance', order: 1 },
-    '/student/financial-documents': { title: 'Фінансові документи', group: 'finance', order: 2 },
-    '/student/contract': { title: 'Мій договір', group: 'finance', order: 3 },
-    '/student/acknowledgement': { title: 'Ознайомлення', group: 'finance', order: 4 },
-    '/student/bypass-sheet': { title: 'Обхідний лист', group: 'finance', order: 5, injectHeader: true },
-    '/student/student/personal-info': { title: 'Особиста інформація', group: 'profile', order: 1 },
-    '/student/name-transliteration': { title: 'Транслітерація імені', group: 'profile', order: 2 },
-    '/student/settings': { title: 'Фотографія здобувача', group: 'profile', order: 3 },
-    '/site/change-password': { title: 'Зміна паролю', group: 'profile', order: 4 }
+  // Navigation model. Five top-level categories hold the 16 cabinet routes in
+  // their contextual sub-rail. Every route keeps the href the site rendered, so
+  // prefetching, soft navigation and the site's own click handlers still work.
+  const CATEGORIES = {
+    schedule: { label: 'Розклад', icon: 'calendar', href: '/student/schedule', priority: true },
+    session: { label: 'Сесія', icon: 'grades', href: '/student/session' },
+    finance: { label: 'Оплата', icon: 'card', href: '/student/fee' },
+    // Profile keeps its sub-rail but has no rail entry: the account card opens it
+    profile: { label: 'Профіль', icon: 'user', href: '/student/student/personal-info' },
+    // "Інше" rather than "Сервіси": first-year students do not read the last one
+    services: { label: 'Інше', icon: 'grid', href: null }
   };
 
-  const GROUP_LABELS = {
-    study: 'Навчання',
-    finance: 'Документи і фінанси',
-    profile: 'Профіль і безпека'
+  const CATEGORY_ORDER = ['schedule', 'session', 'finance', 'profile', 'services'];
+
+  const CATEGORY_TABS = {
+    schedule: ['/student/schedule', '/student/session-schedule'],
+    session: ['/student/session', '/student/individual-plan'],
+    finance: ['/student/fee', '/student/financial-documents', '/student/contract'],
+    profile: ['/student/student/personal-info', '/student/name-transliteration', '/student/settings', '/site/change-password'],
+    services: [
+      '/student/elective-choice',
+      '/student/qualification-work',
+      '/student/poll',
+      '/student/acknowledgement',
+      '/student/bypass-sheet'
+    ]
   };
+
+  const ROUTE_META = {
+    '/student/schedule': { title: 'Розклад занять', cat: 'schedule' },
+    '/student/session-schedule': { title: 'Розклад сесії', cat: 'schedule' },
+    '/student/session': { title: 'Сесія та оцінки', cat: 'session', injectHeader: true, subtitle: 'Результати екзаменів, заліків та практик за семестрами' },
+    '/student/individual-plan': { title: 'Індивідуальний план', cat: 'session' },
+    '/student/fee': { title: 'Оплата', cat: 'finance' },
+    '/student/financial-documents': { title: 'Фінансові документи', cat: 'finance' },
+    '/student/contract': { title: 'Мій договір', cat: 'finance' },
+    '/student/student/personal-info': { title: 'Особиста інформація', cat: 'profile' },
+    '/student/name-transliteration': { title: 'Транслітерація імені', cat: 'profile' },
+    '/student/settings': { title: 'Фотографія здобувача', cat: 'profile' },
+    '/site/change-password': { title: 'Зміна паролю', cat: 'profile' },
+    '/student/elective-choice': { title: 'Вибіркові дисципліни', cat: 'services', hint: 'Вибір дисциплін на наступний семестр' },
+    '/student/qualification-work': { title: 'Кваліфікаційна робота', cat: 'services', hint: 'Тема, керівник і етапи роботи', injectHeader: true },
+    '/student/poll': { title: 'Опитування', cat: 'services', hint: 'Оцінювання викладачів і курсів', injectHeader: true },
+    '/student/acknowledgement': { title: 'Ознайомлення', cat: 'services', hint: 'Підтвердження ознайомлення' },
+    '/student/bypass-sheet': { title: 'Обхідний лист', cat: 'services', hint: 'Обхід підрозділів університету', injectHeader: true }
+  };
+
+  const PROFILE_PATH = '/student/student/personal-info';
 
   const normalizePath = (url) => {
     try {
@@ -41,34 +66,215 @@
     }
   };
 
-  const resolveRoute = (path) =>
-    ROUTE_META[path]
-    || Object.entries(ROUTE_META).find(([k]) => k !== '/' && path.startsWith(k + '/'))?.[1]
-    || {};
+  const resolveRoute = (path) => {
+    if (ROUTE_META[path]) return { routePath: path, meta: ROUTE_META[path] };
+    const hit = Object.entries(ROUTE_META).find(([key]) => path.startsWith(key + '/'));
+    return hit ? { routePath: hit[0], meta: hit[1] } : { routePath: '', meta: null };
+  };
 
-  // Accurate active highlight (fixes host bug where "Сесія" stayed active on other pages).
-  // Returns the label of the current item, if any.
-  const syncActiveLinks = (aside, currentPath) => {
-    let currentLabel = '';
+  // Original menu links, keyed by path. The header reuses the href the site
+  // rendered and its badge, so no destination or counter is lost with the sidebar.
+  const readMenuEntries = (aside) => {
+    const entries = new Map();
     aside.querySelectorAll('.menu-block__item').forEach((item) => {
       const link = item.querySelector('a.menu-link, button.menu-link');
       if (!link) return;
-      const href = link.getAttribute('href') || '';
-      const path = normalizePath(href);
-      const isCurrent = Boolean(href) && (currentPath === path || (path !== '/' && currentPath.startsWith(path + '/')));
-      link.classList.toggle('active', isCurrent);
-      if (isCurrent) {
-        link.setAttribute('aria-current', 'page');
-        const labelEl = link.querySelector('.menu-label');
-        currentLabel = (labelEl ? labelEl.textContent : link.textContent).trim();
-      } else {
-        link.removeAttribute('aria-current');
-      }
+      const path = normalizePath(link.getAttribute('href') || '');
+      if (!path || path === '/') return;
+      entries.set(path, {
+        href: link.getAttribute('href') || path,
+        badge: link.querySelector('.menu-badge')?.textContent?.trim() || '',
+        link
+      });
     });
-    return currentLabel;
+    return entries;
   };
 
-  // Set once the shell is built; used to refresh it after a soft navigation (nav.js)
+  const makeElement = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  // Navigate through the original site link when it exists, so the site's own
+  // handler runs and nav.js can prefetch or prerender the target page.
+  const clickPath = (path) => {
+    const anchors = [...document.querySelectorAll('.ztu-header a[href], .menu-aside a[href]')];
+    const target = anchors.find((a) => normalizePath(a.getAttribute('href')) === path);
+    if (target) target.click();
+    else location.assign(path);
+  };
+
+  const buildRailLink = ({ cat, href, label, icon, priority }) => {
+    const link = makeElement('a', 'ztu-rail-link');
+    link.href = href;
+    link.dataset.cat = cat;
+    if (priority) link.classList.add('ztu-rail-link--priority');
+    const iconBox = makeElement('span', 'ztu-rail-link__icon');
+    iconBox.innerHTML = icon;
+    link.append(iconBox, makeElement('span', 'ztu-rail-link__label', label));
+    return link;
+  };
+
+  const buildServicesMenu = (entries, icons) => {
+    const wrap = makeElement('div', 'ztu-rail__services');
+
+    const trigger = makeElement('button', 'ztu-rail-link ztu-rail-link--services');
+    trigger.type = 'button';
+    trigger.dataset.cat = 'services';
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'ztu-services-pop');
+    trigger.innerHTML = `
+      <span class="ztu-rail-link__icon">${icons.ui.grid}</span>
+      <span class="ztu-rail-link__label">Інше</span>
+      <span class="ztu-rail-link__chevron">${icons.ui.chevron}</span>
+    `;
+
+    const pop = makeElement('div', 'ztu-services-pop');
+    pop.id = 'ztu-services-pop';
+    pop.setAttribute('role', 'menu');
+    pop.setAttribute('aria-label', 'Інші розділи кабінету');
+    pop.hidden = true;
+
+    CATEGORY_TABS.services.forEach((path) => {
+      const meta = ROUTE_META[path];
+      const item = makeElement('a', 'ztu-service');
+      item.href = entries.get(path)?.href || path;
+      item.dataset.path = path;
+      item.setAttribute('role', 'menuitem');
+      item.innerHTML = `
+        <span class="ztu-service__icon">${icons.forRoute(path)}</span>
+        <span class="ztu-service__text">
+          <span class="ztu-service__name">${meta.title}</span>
+          <span class="ztu-service__hint">${meta.hint || ''}</span>
+        </span>
+      `;
+      pop.appendChild(item);
+    });
+
+    wrap.append(trigger, pop);
+    return { wrap, trigger, pop };
+  };
+
+  // Popover: click or ArrowDown/ArrowUp opens, Esc or any outside click closes,
+  // arrows move between services and focus returns to the trigger on close.
+  const wireServicesPopover = (trigger, pop) => {
+    const items = [...pop.querySelectorAll('.ztu-service')];
+    const setOpen = (open, focusIndex = -1) => {
+      trigger.setAttribute('aria-expanded', String(open));
+      pop.hidden = !open;
+      if (open && focusIndex >= 0) items[focusIndex]?.focus();
+    };
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setOpen(pop.hidden);
+    });
+
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      setOpen(true, event.key === 'ArrowUp' ? items.length - 1 : 0);
+    });
+
+    pop.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        trigger.focus();
+        return;
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      const index = items.indexOf(document.activeElement);
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      items[(index + step + items.length) % items.length]?.focus();
+    });
+
+    // A chosen service starts navigating: never leave the menu open on top of it
+    pop.addEventListener('click', () => setOpen(false));
+
+    document.addEventListener('click', (event) => {
+      if (pop.hidden) return;
+      if (pop.contains(event.target) || trigger.contains(event.target)) return;
+      setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || pop.hidden) return;
+      setOpen(false);
+      trigger.focus();
+    });
+  };
+
+  // Marks the active category, reveals its sub-rail and marks the active tab.
+  // Returns the matched route so callers can title the page from the same match.
+  const syncHeaderState = (currentPath) => {
+    const header = document.querySelector('.ztu-header');
+    if (!header) return { routePath: '', meta: null };
+
+    // The site marks the open item in its own menu; that is the fallback for a
+    // route served under a path the navigation model does not list.
+    const menuLink = document.querySelector('aside.menu-aside .menu-link.active');
+    const menuHref = menuLink?.getAttribute('href');
+    let menuPath = '';
+    if (menuHref) {
+      try {
+        menuPath = normalizePath(new URL(menuHref, location.href).href);
+      } catch {
+        menuPath = '';
+      }
+    }
+
+    let resolved = resolveRoute(currentPath);
+    if (!resolved.meta && menuPath) resolved = resolveRoute(menuPath);
+    const { routePath, meta } = resolved;
+    // No match means no active category: never point at a page we are not on
+    const cat = meta ? meta.cat : '';
+    header.dataset.cat = cat;
+
+    header.querySelectorAll('.ztu-rail-link[data-cat]').forEach((item) => {
+      const active = Boolean(cat) && item.dataset.cat === cat;
+      item.classList.toggle('is-active', active);
+      if (active) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    });
+
+    // Profile has no rail entry: its active state sits on the account card
+    const account = header.querySelector('.ztu-rail-user');
+    if (account) {
+      const accountActive = cat === 'profile';
+      account.classList.toggle('is-active', accountActive);
+      if (accountActive) account.setAttribute('aria-current', 'page');
+      else account.removeAttribute('aria-current');
+    }
+
+    header.querySelectorAll('.ztu-subrail__tabs').forEach((group) => {
+      group.hidden = group.dataset.cat !== cat;
+    });
+
+    header.querySelectorAll('.ztu-subrail__tab').forEach((tab) => {
+      const active = Boolean(routePath) && tab.dataset.path === routePath;
+      tab.classList.toggle('is-active', active);
+      if (active) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+
+    header.querySelectorAll('.ztu-service').forEach((item) => {
+      item.classList.toggle('is-active', Boolean(routePath) && item.dataset.path === routePath);
+    });
+
+    const pop = header.querySelector('.ztu-services-pop');
+    if (pop) {
+      pop.hidden = true;
+      header.querySelector('.ztu-rail-link--services')?.setAttribute('aria-expanded', 'false');
+    }
+
+    return { routePath, meta };
+  };
+
   let shellRefs = null;
 
   // Fallback only: fonts.js normally serves Montserrat from the extension itself
@@ -265,281 +471,182 @@
 
     const icons = window.__ZTU_ICONS__;
     const currentPath = normalizePath(location.pathname);
+    const entries = readMenuEntries(aside);
 
     // 1. Add Skip-to-Content link for keyboard users
     if (!document.querySelector('.ztu-skip-link')) {
-      const skip = document.createElement('a');
+      const skip = makeElement('a', 'ztu-skip-link', 'Перейти до основного вмісту');
       skip.href = '#ztu-main-content';
-      skip.className = 'ztu-skip-link';
-      skip.textContent = 'Перейти до основного вмісту';
       document.body.prepend(skip);
       siteContent.id = siteContent.id || 'ztu-main-content';
     }
 
-    // 2. Fix active link detection and upgrade sidebar icons
-    const menuItems = [...aside.querySelectorAll('.menu-block__item')];
-    const cmdItems = [];
-    const activeLabel = syncActiveLinks(aside, currentPath);
-    const currentTitle = document.title?.trim() || activeLabel;
-
-    menuItems.forEach((item) => {
-      const link = item.querySelector('a.menu-link, button.menu-link');
-      if (!link) return;
-      const href = link.getAttribute('href') || '';
-      const path = normalizePath(href);
-      const labelEl = link.querySelector('.menu-label');
-      const label = labelEl ? labelEl.textContent.trim() : link.textContent.trim();
-
-      // Replace duplicate CSS background icons with crisp unique inline SVG
-      const iconEl = link.querySelector('.menu-icon');
-      const svgMarkup = icons.forRoute(path);
-      if (iconEl) {
-        iconEl.innerHTML = svgMarkup;
-        iconEl.classList.add('ztu-icon-upgraded');
-      }
-      link.setAttribute('title', label);
-
-      const meta = ROUTE_META[path];
-      const groupKey = meta ? meta.group : 'profile';
-      item.dataset.ztuGroup = groupKey;
-      item.dataset.ztuOrder = String(meta ? meta.order : 99);
-
-      cmdItems.push({
-        label,
-        icon: svgMarkup,
-        groupLabel: GROUP_LABELS[groupKey],
-        action: () => link.click()
-      });
-    });
-
-    // Add utility commands to quick jumper
+    // 2. Quick jump over every section (Ctrl+K)
+    const cmdItems = Object.entries(ROUTE_META).map(([path, meta]) => ({
+      label: meta.title,
+      icon: icons.forRoute(path),
+      groupLabel: CATEGORIES[meta.cat].label,
+      action: () => clickPath(path)
+    }));
     cmdItems.push({
       label: 'Перемкнути світлу / темну тему',
       icon: icons.ui.moon,
       groupLabel: 'Інтерфейс',
       action: toggleTheme
     });
+    const openCommand = buildCommandDialog(cmdItems);
 
-    // 3. Reorganize menu items into logical semantic groups inside .menu
-    const menuContainer = aside.querySelector('.menu');
-    if (menuContainer) {
-      const oldHeadings = [...menuContainer.querySelectorAll(':scope > h2')];
-      const oldBlocks = [...menuContainer.querySelectorAll(':scope > .menu-block')];
-      oldHeadings.forEach((h) => h.classList.add('ztu-legacy-hidden'));
+    // 3. Level 1: primary rail (brand, five categories, utilities)
+    const rail = makeElement('div', 'ztu-rail');
 
-      const groups = { study: [], finance: [], profile: [] };
-      menuItems.forEach((item) => {
-        const g = item.dataset.ztuGroup || 'profile';
-        (groups[g] || groups.profile).push(item);
-      });
-
-      const navWrapper = document.createElement('nav');
-      navWrapper.className = 'ztu-nav-groups';
-      navWrapper.setAttribute('aria-label', 'Навігація кабінету');
-
-      ['study', 'finance', 'profile'].forEach((groupKey) => {
-        const list = groups[groupKey].sort(
-          (a, b) => Number(a.dataset.ztuOrder) - Number(b.dataset.ztuOrder)
-        );
-        if (!list.length) return;
-        const section = document.createElement('div');
-        section.className = 'ztu-nav-group';
-
-        const heading = document.createElement('div');
-        heading.className = 'ztu-nav-group__title';
-        heading.textContent = GROUP_LABELS[groupKey];
-        section.appendChild(heading);
-
-        const itemsBox = document.createElement('div');
-        itemsBox.className = 'ztu-nav-group__items';
-        list.forEach((el) => itemsBox.appendChild(el));
-        section.appendChild(itemsBox);
-        navWrapper.appendChild(section);
-      });
-
-      oldBlocks.forEach((b) => {
-        if (!b.children.length) b.classList.add('ztu-legacy-hidden');
-      });
-      menuContainer.prepend(navWrapper);
-    }
-
-    // 4. Build crisp Brand Header in Sidebar
-    const inner = aside.querySelector('.menu-aside__inner');
-    const brandBar = document.createElement('div');
-    brandBar.className = 'ztu-brand-bar';
-    brandBar.innerHTML = `
-      <a href="/student/schedule" class="ztu-brand-link" aria-label="Житомирська політехніка, на головну">
-        ${icons.crest}
-        <span class="ztu-brand-text">
-          <span class="ztu-brand-name">Житомирська політехніка</span>
-          <span class="ztu-brand-sub">Кабінет здобувача</span>
-        </span>
-      </a>
-      <button type="button" class="ztu-sidebar-collapse-btn" aria-label="Згорнути бокове меню" title="Згорнути меню">
-        ${icons.ui.collapse}
-      </button>
-      <button type="button" class="ztu-drawer-close-btn" aria-label="Закрити меню">
-        ${icons.ui.close}
-      </button>
+    const brand = makeElement('a', 'ztu-rail__brand');
+    brand.href = entries.get('/student/schedule')?.href || '/student/schedule';
+    brand.setAttribute('aria-label', 'Житомирська політехніка, кабінет здобувача');
+    brand.innerHTML = `
+      ${icons.crest}
+      <span class="ztu-rail__brand-text">
+        <span class="ztu-rail__brand-name">Житомирська політехніка</span>
+        <span class="ztu-rail__brand-sub">Кабінет здобувача</span>
+      </span>
     `;
 
-    const searchBtn = document.createElement('button');
-    searchBtn.type = 'button';
-    searchBtn.className = 'ztu-sidebar-search';
-    searchBtn.innerHTML = `
+    const primary = makeElement('nav', 'ztu-rail__primary');
+    primary.setAttribute('aria-label', 'Основні розділи кабінету');
+    CATEGORY_ORDER.forEach((key) => {
+      // Profile lives in the account card, "Інше" is the popover trigger below
+      if (key === 'services' || key === 'profile') return;
+      const category = CATEGORIES[key];
+      primary.appendChild(buildRailLink({
+        cat: key,
+        href: entries.get(category.href)?.href || category.href,
+        label: category.label,
+        icon: icons.ui[category.icon],
+        priority: Boolean(category.priority)
+      }));
+    });
+    const services = buildServicesMenu(entries, icons);
+    primary.appendChild(services.wrap);
+    wireServicesPopover(services.trigger, services.pop);
+
+    const utils = makeElement('div', 'ztu-rail__utils');
+
+    const search = makeElement('button', 'ztu-rail-search');
+    search.type = 'button';
+    search.setAttribute('aria-label', 'Пошук розділів кабінету (Ctrl+K)');
+    search.title = 'Пошук (Ctrl+K)';
+    search.innerHTML = `
       ${icons.ui.search}
-      <span class="ztu-sidebar-search__text">Швидкий пошук</span>
+      <span class="ztu-rail-search__text">Пошук</span>
       <kbd class="ztu-kbd">Ctrl K</kbd>
     `;
+    search.addEventListener('click', openCommand);
 
-    // Organize footer inside sidebar (profile + group + logout)
-    const userCard = aside.querySelector('.user-card');
-    const eduBtn = aside.querySelector('#educationSelectButton');
-    const footerWrap = document.createElement('div');
-    footerWrap.className = 'ztu-sidebar-footer';
+    const themeBtn = makeElement('button', 'ztu-theme-toggle ztu-rail-theme');
+    themeBtn.type = 'button';
+    themeBtn.setAttribute('aria-label', 'Перемкнути тему');
+    themeBtn.addEventListener('click', toggleTheme);
 
-    if (eduBtn) {
-      const iconSpan = eduBtn.querySelector('[data-icon="group"]');
+    utils.append(search, themeBtn);
+
+    // Academic group switcher: the site's own control, moved and compacted
+    const groupBtn = aside.querySelector('#educationSelectButton');
+    if (groupBtn) {
+      const iconSpan = groupBtn.querySelector('[data-icon="group"]');
       if (iconSpan) {
         iconSpan.innerHTML = icons.ui.group;
         iconSpan.classList.add('ztu-icon-upgraded');
       }
-      footerWrap.appendChild(eduBtn);
+      groupBtn.classList.add('ztu-rail-group');
+      utils.appendChild(groupBtn);
     }
-    // The modal is parsed after .site-content, so at shell-build time it usually does
-    // not exist yet: applyEducationGuard() runs again on DOMContentLoaded.
-    applyEducationGuard();
+
+    // Compact account card: avatar + name, click opens the profile
+    const userCard = aside.querySelector('.user-card');
     if (userCard) {
-      const logoutDesktop = userCard.querySelector('.logout-container.desktop');
-      if (logoutDesktop) {
-        logoutDesktop.innerHTML = icons.ui.logout;
-        logoutDesktop.setAttribute('aria-label', 'Вийти з акаунту');
+      const userName = userCard.querySelector('.username')?.textContent?.trim() || 'Профіль';
+      userCard.classList.add('ztu-rail-user');
+      userCard.setAttribute('title', `Профіль: ${userName}`);
+      userCard.setAttribute('aria-label', `Профіль: ${userName}`);
+      if (!userCard.matches('a[href], button')) {
+        const openProfile = () => clickPath(PROFILE_PATH);
+        userCard.setAttribute('role', 'link');
+        userCard.tabIndex = 0;
+        userCard.addEventListener('click', (event) => {
+          if (event.target.closest('a[href], button')) return;
+          openProfile();
+        });
+        userCard.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          openProfile();
+        });
       }
-      footerWrap.appendChild(userCard);
+      utils.appendChild(userCard);
+
+      // The logout control keeps working; it is only labelled and moved beside the card
+      const logout = userCard.querySelector('.logout-container.desktop');
+      if (logout) {
+        logout.innerHTML = icons.ui.logout;
+        logout.setAttribute('aria-label', 'Вийти з акаунту');
+        logout.setAttribute('title', 'Вийти з акаунту');
+        utils.appendChild(logout);
+      }
     }
 
-    if (inner) {
-      inner.prepend(searchBtn);
-      inner.prepend(brandBar);
-      inner.appendChild(footerWrap);
-    }
+    rail.append(brand, primary, utils);
 
-    // 5. Build Command Dialog
-    const openCommand = buildCommandDialog(cmdItems);
-    searchBtn.addEventListener('click', openCommand);
-
-    // 6. Collapse sidebar button (desktop)
-    const collapseBtn = brandBar.querySelector('.ztu-sidebar-collapse-btn');
-    const syncCollapseBtn = () => {
-      const collapsed = document.documentElement.getAttribute('data-ztu-sidebar') === 'collapsed';
-      collapseBtn.innerHTML = collapsed ? icons.ui.expand : icons.ui.collapse;
-      collapseBtn.setAttribute('aria-label', collapsed ? 'Розгорнути бокове меню' : 'Згорнути бокове меню');
-      collapseBtn.setAttribute('title', collapsed ? 'Розгорнути меню' : 'Згорнути меню');
-      collapseBtn.setAttribute('aria-expanded', String(!collapsed));
-    };
-    syncCollapseBtn();
-    collapseBtn.addEventListener('click', () => {
-      const collapsed = document.documentElement.getAttribute('data-ztu-sidebar') === 'collapsed';
-      window.__ZTU_PREFS__?.save({ collapsed: !collapsed });
-      syncCollapseBtn();
+    // 4. Level 2: contextual sub-rail with the tabs of every category
+    const subrail = makeElement('div', 'ztu-subrail');
+    CATEGORY_ORDER.forEach((key) => {
+      const category = CATEGORIES[key];
+      const tabs = makeElement('nav', 'ztu-subrail__tabs');
+      tabs.dataset.cat = key;
+      tabs.setAttribute('aria-label', `${category.label}: розділи`);
+      CATEGORY_TABS[key].forEach((path) => {
+        const route = ROUTE_META[path];
+        const tab = makeElement('a', 'ztu-subrail__tab', route.title);
+        tab.href = entries.get(path)?.href || path;
+        tab.dataset.path = path;
+        tab.dataset.title = route.title;
+        const badge = entries.get(path)?.badge;
+        if (badge) tab.appendChild(makeElement('span', 'ztu-subrail__badge', badge));
+        tabs.appendChild(tab);
+      });
+      tabs.hidden = true;
+      subrail.appendChild(tabs);
     });
 
-    // 7. Mobile Drawer open/close + backdrop + Escape
-    const backdrop = document.createElement('div');
-    backdrop.className = 'ztu-drawer-backdrop';
-    document.body.appendChild(backdrop);
+    const header = makeElement('header', 'ztu-header');
+    header.id = 'ztu-shell-header';
+    header.append(rail, subrail);
 
-    const setDrawerOpen = (open) => {
-      aside.classList.toggle('open', open);
-      backdrop.classList.toggle('is-visible', open);
-      document.documentElement.classList.toggle('ztu-drawer-open', open);
-      const mobileTrigger = document.querySelector('.ztu-mobile-menu-btn');
-      if (mobileTrigger) mobileTrigger.setAttribute('aria-expanded', String(open));
-    };
+    const skip = document.querySelector('.ztu-skip-link');
+    if (skip) skip.after(header);
+    else document.body.prepend(header);
 
-    backdrop.addEventListener('click', () => setDrawerOpen(false));
-    brandBar.querySelector('.ztu-drawer-close-btn').addEventListener('click', () => setDrawerOpen(false));
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && aside.classList.contains('open')) {
-        setDrawerOpen(false);
-      }
-    });
+    // The sidebar is replaced, not emptied: the site's scripts and clickPath()
+    // still find its links, while CSS keeps it out of sight and out of layout.
+    shellRefs = { aside, siteContent, header };
 
-    // 8. Inject unified Topbar inside .site-content
-    const routeInfo = resolveRoute(currentPath);
-    const resolvedTitle = routeInfo.title || currentTitle || 'Кабінет здобувача';
+    // 5. Route state (active category and tab) and the unified page heading
+    const { meta: routeInfo } = syncHeaderState(currentPath);
+    const info = routeInfo || {};
+    const resolvedTitle = info.title || document.title?.trim() || 'Кабінет здобувача';
     if (!document.title || !document.title.trim()) {
       document.title = `${resolvedTitle} | Житомирська політехніка`;
     }
-
-    const groupText = aside.querySelector('#educationSelectButton .group-name')?.textContent?.trim() || '';
-    const topbar = document.createElement('header');
-    topbar.className = 'ztu-topbar';
-    topbar.innerHTML = `
-      <div class="ztu-topbar__left">
-        <button type="button" class="ztu-mobile-menu-btn" aria-label="Відкрити меню навігації" aria-expanded="false">
-          ${icons.ui.menu}
-          <span>Меню</span>
-        </button>
-        <div class="ztu-topbar__crumb">
-          <span class="ztu-topbar__section">${GROUP_LABELS[routeInfo.group] || 'Кабінет'}</span>
-          <span class="ztu-topbar__sep" aria-hidden="true">/</span>
-          <span class="ztu-topbar__page">${resolvedTitle}</span>
-        </div>
-      </div>
-      <div class="ztu-topbar__actions">
-        ${groupText ? `<button type="button" class="ztu-group-chip" title="Змінити групу">${icons.ui.group}<span>${groupText}</span></button>` : ''}
-        <button type="button" class="ztu-topbar-search-btn" aria-label="Швидкий пошук розділів" title="Швидкий пошук (Ctrl+K)">
-          ${icons.ui.search}
-          <span class="ztu-topbar-search-btn__label">Пошук</span>
-          <kbd class="ztu-kbd">Ctrl K</kbd>
-        </button>
-        <button type="button" class="ztu-theme-toggle" aria-label="Перемкнути тему"></button>
-      </div>
-    `;
-
-    siteContent.prepend(topbar);
-
-    topbar.querySelector('.ztu-mobile-menu-btn').addEventListener('click', () => setDrawerOpen(true));
-    topbar.querySelector('.ztu-topbar-search-btn').addEventListener('click', openCommand);
-    topbar.querySelector('.ztu-theme-toggle').addEventListener('click', toggleTheme);
-    const groupChip = topbar.querySelector('.ztu-group-chip');
-    if (groupChip) {
-      groupChip.addEventListener('click', () => {
-        const { singleGroupOnly: single, eduModal: modal, eduBtn: btn } = eduState;
-        if (single && modal) {
-          modal.style.display = 'flex';
-          const closeBtn = modal.querySelector('.close');
-          if (closeBtn && !closeBtn.dataset.ztuBound) {
-            closeBtn.dataset.ztuBound = 'true';
-            closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
-            modal.addEventListener('click', (ev) => {
-              if (ev.target === modal) modal.style.display = 'none';
-            });
-          }
-        } else if (btn) {
-          btn.click();
-        }
-      });
-    }
-
-    shellRefs = { aside, siteContent, topbar };
-
-    // 9. Inject missing page heading on pages without one (Session, Bypass, Qualification, Poll)
-    injectPageHeader(routeInfo, { pending: true });
-
-    // Scroll active link into view cleanly
-    scrollActiveLinkIntoView(aside);
-
+    injectPageHeader(info, { pending: true });
+    applyEducationGuard();
+    scrollActiveTabIntoView();
     updateThemeButtons();
   };
 
   const injectPageHeader = (routeInfo, { pending = false } = {}) => {
     if (!shellRefs || !routeInfo.injectHeader) return;
-    const { siteContent, topbar } = shellRefs;
+    const { siteContent } = shellRefs;
     if (siteContent.querySelector(':scope > .ztu-injected-head')) return;
     const visibleHeading = [...siteContent.querySelectorAll('h1, h2, h3')].find(
-      (h) => !h.closest('.ztu-topbar, .modal, .teacher-modal')
+      (h) => !h.closest('.ztu-injected-head, .modal, .teacher-modal')
     );
     if (visibleHeading) return;
     const header = document.createElement('div');
@@ -553,7 +660,7 @@
         ${routeInfo.subtitle ? `<p class="ztu-page-subtitle">${routeInfo.subtitle}</p>` : ''}
       </div>
     `;
-    topbar.insertAdjacentElement('afterend', header);
+    siteContent.prepend(header);
   };
 
   // The shell is built before the page content is parsed, so the injected heading is
@@ -563,33 +670,29 @@
     const injected = shellRefs.siteContent.querySelector(':scope > .ztu-injected-head');
     if (!injected) return;
     const ownHeading = [...shellRefs.siteContent.querySelectorAll('h1, h2, h3')].find(
-      (h) => !h.closest('.ztu-topbar, .ztu-injected-head, .modal, .teacher-modal')
+      (h) => !h.closest('.ztu-injected-head, .modal, .teacher-modal')
     );
     if (ownHeading) injected.remove();
     else injected.removeAttribute('data-ztu-head-pending');
   };
 
-  const scrollActiveLinkIntoView = (aside) => {
-    const activeLink = aside.querySelector('.menu-link.active');
-    if (activeLink) {
-      requestAnimationFrame(() => activeLink.scrollIntoView({ block: 'nearest' }));
-    }
+  // The sub-rail scrolls horizontally on narrow screens: keep the open tab visible
+  const scrollActiveTabIntoView = () => {
+    const tab = document.querySelector('.ztu-header .ztu-subrail__tab.is-active');
+    const bar = tab?.closest('.ztu-subrail');
+    if (!tab || !bar || bar.scrollWidth <= bar.clientWidth + 1) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    bar.scrollTo({ left: Math.max(0, tab.offsetLeft - 16), behavior: reduced ? 'auto' : 'smooth' });
   };
 
   // Called by nav.js after it swapped the page content in place (soft navigation):
   // the shell stays, so only route-dependent parts are refreshed.
   const refreshAfterSoftNavigation = () => {
     if (!shellRefs) return;
-    const { aside, topbar } = shellRefs;
     const currentPath = normalizePath(location.pathname);
-    const activeLabel = syncActiveLinks(aside, currentPath);
-    const routeInfo = resolveRoute(currentPath);
-    const title = routeInfo.title || activeLabel || document.title?.trim() || 'Кабінет здобувача';
-
-    const section = topbar.querySelector('.ztu-topbar__section');
-    const page = topbar.querySelector('.ztu-topbar__page');
-    if (section) section.textContent = GROUP_LABELS[routeInfo.group] || 'Кабінет';
-    if (page) page.textContent = title;
+    const { meta } = syncHeaderState(currentPath);
+    const routeInfo = meta || {};
+    const title = routeInfo.title || document.title?.trim() || 'Кабінет здобувача';
     if (!document.title || !document.title.trim()) {
       document.title = `${title} | Житомирська політехніка`;
     }
@@ -599,7 +702,7 @@
     // A soft swap can bring a page that raises the site's overlay again
     tameLoadingOverlay();
     applyEducationGuard();
-    scrollActiveLinkIntoView(aside);
+    scrollActiveTabIntoView();
     updateThemeButtons();
   };
 
@@ -1323,7 +1426,7 @@
   };
 
   const checkUpdateNotice = () => {
-    const actions = document.querySelector('.ztu-topbar__actions');
+    const actions = document.querySelector('.ztu-rail__utils');
     if (!actions || actions.querySelector('.ztu-update-pill')) return;
 
     const showPill = (info) => {
@@ -1451,7 +1554,7 @@
   // Profile photo arrives after the page paints. It gets a round frame that shimmers
   // while the image downloads; the photo then fades in over it (shell.css).
   const markProfilePhotoLoading = () => {
-    document.querySelectorAll('.menu-aside .user-card .student-image').forEach((img) => {
+    document.querySelectorAll('.user-card .student-image').forEach((img) => {
       let frame = img.parentElement;
       if (!frame || !frame.classList.contains('ztu-avatar')) {
         frame = document.createElement('span');
@@ -1477,6 +1580,37 @@
         frame.dataset.ztuLoading = 'true';
       }, PHOTO_PLACEHOLDER_DELAY_MS);
     });
+  };
+
+  // First entry into the cabinet: the site lands the session on the grades page,
+  // while the schedule is what a student opens first. Redirect once per tab, and
+  // only when the visit came from the site's own entry point (a typed address, a
+  // new tab, or the login redirect), so links and bookmarks are never rewritten.
+  const LANDING_KEY = 'ztu_landing_redirected';
+  const redirectEntryToSchedule = () => {
+    const landingPaths = ['/student/session', '/'];
+    if (document.prerendering) return; // a prerender must not navigate
+    if (!landingPaths.includes(normalizePath(location.pathname))) return;
+    if (location.search && normalizePath(location.pathname) !== '/') return; // deep link
+    if (document.documentElement.getAttribute('data-ztu-enabled') === 'false') return;
+    try {
+      if (sessionStorage.getItem(LANDING_KEY)) return;
+      sessionStorage.setItem(LANDING_KEY, '1');
+    } catch {
+      return;
+    }
+    const ref = document.referrer;
+    if (ref) {
+      try {
+        const from = new URL(ref);
+        const fromPath = from.pathname.replace(/\/+$/, '') || '/';
+        if (from.origin !== location.origin || !['/', '/login', '/site/login'].includes(fromPath)) return;
+      } catch {
+        return;
+      }
+    }
+    location.replace('/student/schedule');
+    return true;
   };
 
   // Shell first, as early as possible: content scripts run at document_start and
@@ -1517,6 +1651,8 @@
     document.addEventListener('ztu:prefs-changed', updateThemeButtons);
   };
 
+  if (redirectEntryToSchedule()) return;
+
   if (document.readyState === 'loading') {
     if (shellParsed()) {
       buildShell();
@@ -1526,7 +1662,7 @@
         shellWatcher.disconnect();
         buildShell();
       });
-      shellWatcher.observe(document.documentElement, { childList: true, subtree: true });
+      shellWatcher.observe(document.documentElement || document, { childList: true, subtree: true });
       document.addEventListener('DOMContentLoaded', () => shellWatcher.disconnect(), { once: true });
     }
     document.addEventListener('DOMContentLoaded', init, { once: true });

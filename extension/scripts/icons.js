@@ -2,12 +2,14 @@
   const wrap = (paths, size = 18) =>
     `<svg class="ztu-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${paths}</svg>`;
 
-  const ZTU_CREST = `<svg class="ztu-crest-svg" width="30" height="30" viewBox="0 0 128 128" fill="none" aria-hidden="true">
-    <rect width="128" height="128" rx="22" fill="#224A98"/>
-    <path d="M22 98L82 22V98H22Z" fill="#3B6CD1"/>
-    <path d="M56 98L104 42V98H56Z" fill="#EE781C"/>
-    <path d="M20 98L46 62L61 98H20Z" fill="#4CAD3B"/>
-    <rect x="22" y="103" width="84" height="6" rx="2" fill="#FFFFFF" fill-opacity="0.95"/>
+  // Brand mark of the extension (palithe.svg): graduation cap over a shield, on
+  // the navy plate it ships with. Rounded so it reads as a badge on the rail.
+  const ZTU_CREST = `<svg class="ztu-crest-svg" width="36" height="36" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+    <rect width="512" height="512" rx="88" fill="#152952"/>
+    <path d="M 138 265 L 138 355 L 256 418 L 374 355 L 374 265" fill="none" stroke="#1C6EC2" stroke-width="24" stroke-linecap="square" stroke-linejoin="miter"/>
+    <path d="M 256 96 L 68 196 L 204 268 L 246 196 L 252 336 L 296 254 L 332 254 L 444 196 Z" fill="none" stroke="#F58220" stroke-width="24" stroke-linecap="square" stroke-linejoin="miter"/>
+    <line x1="406" y1="216" x2="406" y2="294" stroke="#F58220" stroke-width="14" stroke-linecap="square"/>
+    <polygon points="396,294 416,294 422,346 390,346" fill="#F58220"/>
   </svg>`;
 
   const ROUTE_ICONS = {
@@ -31,6 +33,12 @@
 
   const UI_ICONS = {
     search: wrap('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 16),
+    calendar: wrap('<rect x="3" y="4" width="18" height="17"/><path d="M8 2v4M16 2v4M3 9h18"/>', 20),
+    grades: wrap('<path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/>', 20),
+    card: wrap('<rect x="2" y="5" width="20" height="14"/><path d="M2 10h20M15 14h3"/>', 20),
+    user: wrap('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1-3.8 4-5.8 7.5-5.8s6.5 2 7.5 5.8"/>', 20),
+    grid: wrap('<rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/>', 20),
+    chevron: wrap('<path d="M6 9l6 6 6-6"/>', 14),
     sun: wrap('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', 17),
     moon: wrap('<path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/>', 17),
     menu: wrap('<path d="M3 6h18M3 12h18M3 18h18"/>', 18),

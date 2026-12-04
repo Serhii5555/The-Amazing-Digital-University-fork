@@ -375,7 +375,7 @@
     if (currentIsPlain === null) {
       currentIsPlain = Boolean(
         document.querySelector('aside.menu-aside')
-        && document.querySelector('.site-content > .ztu-topbar')
+        && document.querySelector('.ztu-header')
         && !scriptProblem(document, location.href, null)
       );
     }
@@ -508,8 +508,7 @@
     const doc = new DOMParser().parseFromString(page.html, 'text/html');
     const nextContent = doc.querySelector('.site-content');
     const content = document.querySelector('.site-content');
-    const topbar = content && content.querySelector(':scope > .ztu-topbar');
-    const problem = !doc.querySelector('aside.menu-aside') || !nextContent || !topbar
+    const problem = !doc.querySelector('aside.menu-aside') || !nextContent
       ? 'different layout'
       : scriptProblem(doc, finalUrl.href, currentScriptSrcs());
     const here = outsideParts(document);
@@ -539,10 +538,8 @@
     displayedKey = location.pathname + location.search;
 
     try {
-      // Swap everything below our topbar (the injected page head goes with it)
-      [...content.childNodes].forEach((node) => {
-        if (node !== topbar) node.remove();
-      });
+      // Swap the whole page area (the header rail lives outside it and stays)
+      [...content.childNodes].forEach((node) => node.remove());
       root.setAttribute('data-ztu-soft-nav', ''); // shallow fade for swapped-in content (shell.css)
       content.append(...[...nextContent.childNodes].map((node) => document.adoptNode(node)));
       styles.apply();
@@ -573,8 +570,8 @@
 
     if (!content.hasAttribute('tabindex')) content.setAttribute('tabindex', '-1');
     content.focus({ preventScroll: true });
-    // The topbar title is the resolved route name; document.title is the site's own
-    const pageTitle = document.querySelector('.ztu-topbar__page')?.textContent?.trim();
+    // The active sub-rail tab is the resolved route name; document.title is the site's own
+    const pageTitle = document.querySelector('.ztu-subrail__tab.is-active')?.dataset.title?.trim();
     announce(pageTitle || document.title);
     content.removeAttribute('aria-busy');
     progress.done();
@@ -685,7 +682,7 @@
   const warmUp = () => {
     if (!isEnabled() || saveData() || document.visibilityState !== 'visible') return;
     if (/2g$/.test((navigator.connection && navigator.connection.effectiveType) || '')) return;
-    const links = [...document.querySelectorAll('.menu-aside a[href]')];
+    const links = [...document.querySelectorAll('.ztu-header a[href], .menu-aside a[href]')];
     const urls = WARM_ROUTES
       .map((path) => links.find((a) => trimPath(a.pathname) === path))
       .map((a) => a && eligibleUrl(a))

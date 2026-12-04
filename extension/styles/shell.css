@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Unified Shell, Navigation, Topbar, Command Dialog, Modals, Login & Password
+   Unified Shell: two-level header rail (primary bar + contextual sub-rail)
    ========================================================================== */
 
 html[data-ztu-enabled="true"] main.flex-shrink-0 {
@@ -42,629 +42,313 @@ html[data-ztu-enabled="true"] main.flex-shrink-0 > .container {
   display: none !important;
 }
 
-/* Main architectural shell layout */
-html[data-ztu-enabled="true"] .site-index {
-  display: flex !important;
-  align-items: stretch !important;
-  justify-content: flex-start !important;
-  gap: 0 !important;
-  width: 100% !important;
-  min-height: 100dvh !important;
-  background-color: var(--ztu-canvas) !important;
-}
-
-/* ==========================================================================
-   SIDEBAR (.menu-aside): Architectural Polytechnic Navy
-   ========================================================================== */
-html[data-ztu-enabled="true"] .menu-aside {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  bottom: 0 !important;
-  z-index: 900 !important;
-  width: var(--ztu-sidebar-width) !important;
-  min-width: var(--ztu-sidebar-width) !important;
-  max-width: var(--ztu-sidebar-width) !important;
-  height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  background-color: var(--ztu-sidebar-bg) !important;
-  border-right: 1px solid var(--ztu-sidebar-divider) !important;
-  color: var(--ztu-sidebar-ink) !important;
-  overflow: hidden !important;
-  transition: width var(--ztu-dur-med) var(--ztu-ease), transform var(--ztu-dur-med) var(--ztu-ease);
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-aside__inner {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  justify-content: flex-start !important;
-  width: 100% !important;
-  height: 100% !important;
-  gap: 0 !important;
-  padding: 14px 12px 12px !important;
-  overflow: hidden !important;
-}
-
-/* Hide legacy oversized sidebar logo & mobile buttons */
-html[data-ztu-enabled="true"] .menu-aside .big-logo,
-html[data-ztu-enabled="true"] .menu-aside .menu-open,
-html[data-ztu-enabled="true"] .menu-aside .menu-close,
-html[data-ztu-enabled="true"] .menu-aside .logout-container.mobile {
+/* The site sidebar is replaced by the header rail. It stays in the DOM as the
+   source of the original links and counters (quick jump, nav.js warm-up, the
+   site's own scripts) but leaves both the layout and the accessibility tree. */
+html[data-ztu-enabled="true"] aside.menu-aside {
   display: none !important;
 }
 
-/* Brand Header inside Sidebar */
-.ztu-brand-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 4px 12px;
-  border-bottom: 1px solid var(--ztu-sidebar-divider);
-  margin-bottom: 10px;
+/* One full-width working area: no sidebar offset, no width cap */
+html[data-ztu-enabled="true"] .site-index {
+  display: block !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: var(--ztu-canvas) !important;
 }
 
-.ztu-brand-link {
+html[data-ztu-enabled="true"] .site-content {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: calc(100dvh - var(--ztu-rail-height) - var(--ztu-subrail-height)) !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 24px var(--ztu-content-pad) 40px !important;
+  border-radius: 0 !important;
+  background-color: var(--ztu-canvas) !important;
+  color: var(--ztu-ink) !important;
+  overflow: visible !important;
+}
+
+/* ==========================================================================
+   LEVEL 1: PRIMARY RAIL (height 60px, brand navy #152952)
+   ========================================================================== */
+
+.ztu-header {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  width: 100%;
+  font-family: var(--ztu-font);
+  background: var(--ztu-subrail-bg);
+  border-bottom: 1px solid var(--ztu-subrail-border);
+}
+
+.ztu-rail {
   display: flex;
   align-items: center;
+  gap: clamp(10px, 1.6vw, 24px);
+  min-height: var(--ztu-rail-height);
+  padding: 0 clamp(12px, 2vw, 24px);
+  background: var(--ztu-rail-bg);
+  color: var(--ztu-rail-ink);
+}
+
+.ztu-rail__brand {
+  display: inline-flex;
+  align-items: center;
   gap: 10px;
+  flex: 0 1 auto;
   min-width: 0;
-  color: var(--ztu-sidebar-ink) !important;
-  text-decoration: none !important;
+  margin-left: -6px;
+  overflow: hidden;
+  padding: 4px 6px;
   border-radius: var(--ztu-radius-control);
-  padding: 2px;
+  color: var(--ztu-rail-ink) !important;
+  text-decoration: none !important;
+  transition: background-color var(--ztu-dur-fast) ease;
+}
+
+.ztu-rail__brand:hover {
+  background: var(--ztu-rail-hover);
 }
 
 .ztu-crest-svg {
   flex-shrink: 0;
   display: block;
+  width: 36px;
+  height: 36px;
 }
 
-.ztu-brand-text {
+.ztu-rail__brand-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.2;
+  overflow: hidden;
+  line-height: 1.15;
 }
 
-.ztu-brand-name {
+.ztu-rail__brand-name {
   font-size: 0.78125rem;
   font-weight: 700;
-  color: var(--ztu-sidebar-ink);
-  line-height: 1.18;
-  white-space: normal;
+  letter-spacing: 0.01em;
+  color: var(--ztu-rail-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ztu-brand-sub {
+.ztu-rail__brand-sub {
   font-size: 0.6875rem;
   font-weight: 500;
-  color: var(--ztu-sidebar-muted);
-  margin-top: 2px;
+  color: var(--ztu-rail-muted);
+  margin-top: 1px;
+  white-space: nowrap;
 }
 
-.ztu-sidebar-collapse-btn,
-.ztu-drawer-close-btn {
+/* Five top-level categories: icon + label, centred between brand and account */
+.ztu-rail__primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ztu-rail-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ztu-radius-control);
+  background: transparent;
+  color: var(--ztu-rail-muted);
+  flex: 0 1 auto;
+  min-width: 0;
+  font-family: var(--ztu-font);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
+}
+
+.ztu-rail-link:hover {
+  background: var(--ztu-rail-hover);
+  color: var(--ztu-rail-ink);
+}
+
+/* Active category: semi-transparent plate, per the shell spec */
+.ztu-rail-link.is-active {
+  background: var(--ztu-rail-active-bg);
+  color: var(--ztu-rail-ink);
+}
+
+/* The orange marker belongs to the open category, not to a fixed item */
+.ztu-rail-link.is-active .ztu-rail-link__icon {
+  color: var(--ztu-accent);
+}
+
+.ztu-rail-link__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.ztu-rail-link__icon svg {
+  display: block;
+}
+
+.ztu-rail-link__label {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ztu-rail-link__chevron {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -2px;
+  transition: transform var(--ztu-dur-fast) ease;
+}
+
+.ztu-rail-link--services[aria-expanded="true"] .ztu-rail-link__chevron {
+  transform: rotate(180deg);
+}
+
+/* Top-1 destination keeps a brighter label; the marker itself is the active
+   category's plate and orange icon, so no category carries a permanent underline */
+.ztu-rail-link--priority {
+  color: var(--ztu-rail-ink);
+}
+
+.ztu-rail-link--priority.is-active .ztu-rail-link__icon {
+  color: var(--ztu-accent);
+}
+
+/* Services popover: two-column grid of the rare destinations */
+.ztu-rail__services {
+  position: relative;
+  display: inline-flex;
+}
+
+.ztu-services-pop {
+  position: absolute;
+  top: calc(100% + var(--ztu-subrail-height) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(640px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-panel);
+  background: var(--ztu-surface);
+  box-shadow: var(--ztu-shadow-float);
+}
+
+.ztu-services-pop[hidden] {
+  display: none;
+}
+
+.ztu-service {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--ztu-radius-control);
+  color: var(--ztu-ink) !important;
+  text-decoration: none !important;
+  transition: background-color var(--ztu-dur-fast) ease;
+}
+
+.ztu-service:hover,
+.ztu-service.is-active {
+  background: var(--ztu-blue-soft);
+}
+
+.ztu-service__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 34px;
   height: 34px;
-  flex-shrink: 0;
-  border: 1px solid transparent;
-  border-radius: var(--ztu-radius-control);
-  background: transparent;
-  color: var(--ztu-sidebar-muted);
-  cursor: pointer;
-  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
-}
-
-.ztu-sidebar-collapse-btn:hover,
-.ztu-drawer-close-btn:hover {
-  background: var(--ztu-sidebar-hover);
-  color: var(--ztu-sidebar-ink);
-}
-
-.ztu-drawer-close-btn {
-  display: none;
-}
-
-/* Sidebar Search Button (shown inside mobile drawer; desktop uses topbar search) */
-.ztu-sidebar-search {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 40px;
-  padding: 0 10px;
-  margin-bottom: 10px;
-  border: 1px solid var(--ztu-sidebar-divider);
-  border-radius: var(--ztu-radius-control);
-  background: var(--ztu-sidebar-surface);
-  color: var(--ztu-sidebar-muted);
-  font-family: var(--ztu-font);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
-}
-
-.ztu-sidebar-search:hover {
-  background: var(--ztu-sidebar-hover);
-  color: var(--ztu-sidebar-ink);
-}
-
-.ztu-sidebar-search__text {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ztu-kbd {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 6px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--ztu-sidebar-muted);
-  font-family: var(--ztu-font);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-/* Grouped Navigation List */
-html[data-ztu-enabled="true"] .menu-aside .menu {
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  margin-top: 0 !important;
-  align-items: stretch !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  padding-right: 0 !important;
-  scrollbar-width: none !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.ztu-nav-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-bottom: 6px;
-}
-
-.ztu-nav-group__title {
-  padding: 0 10px 4px;
-  font-size: 0.71875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #D2E0F7;
-}
-
-.ztu-nav-group__items {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-block__item {
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-link {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-height: 34px !important;
-  padding: 5px 10px !important;
-  border-radius: var(--ztu-radius-control) !important;
-  background: transparent !important;
-  color: var(--ztu-sidebar-muted) !important;
-  font-size: 0.84375rem !important;
-  font-weight: 500 !important;
-  line-height: 1.25 !important;
-  text-decoration: none !important;
-  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-link:hover {
-  background: var(--ztu-sidebar-hover) !important;
-  color: var(--ztu-sidebar-ink) !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-link.active {
-  background: var(--ztu-sidebar-active-bg) !important;
-  color: #FFFFFF !important;
-  font-weight: 600 !important;
-}
-
-/* Press feedback on the frame the button goes down (navigation starts on
-   pointerdown too, see nav.js); scale only, so layout never moves */
-html[data-ztu-enabled="true"] .menu-aside .menu-link:active,
-html[data-ztu-enabled="true"] .site-content .btn:not(:disabled):active {
-  transform: scale(0.985);
-}
-
-/* Official ZTU orange accent bar on the active route */
-html[data-ztu-enabled="true"] .menu-aside .menu-link.active::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background-color: var(--ztu-orange);
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-icon.ztu-icon-upgraded {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  background-image: none !important;
-  color: inherit !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-label {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  display: block !important;
-  font-size: inherit !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .menu-badge {
-  background: var(--ztu-orange) !important;
-  color: #141D2E !important;
-  font-weight: 700 !important;
-  border-radius: var(--ztu-radius-tag) !important;
-  min-width: 20px !important;
-  height: 20px !important;
-  line-height: 20px !important;
-  font-size: 0.75rem !important;
-}
-
-/* Compact Sidebar Footer (Group Switcher + Student Profile) */
-.ztu-sidebar-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 10px;
-  margin-top: 8px;
-  border-top: 1px solid var(--ztu-sidebar-divider);
-}
-
-html[data-ztu-enabled="true"] .menu-aside #educationSelectButton {
-  position: static !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  width: 100% !important;
-  max-width: none !important;
-  height: auto !important;
-  min-height: 36px !important;
-  padding: 6px 10px !important;
-  margin: 0 !important;
-  border: 1px solid var(--ztu-sidebar-divider) !important;
-  border-radius: var(--ztu-radius-control) !important;
-  background: var(--ztu-sidebar-surface) !important;
-  color: var(--ztu-sidebar-ink) !important;
-  font-size: 0.8125rem !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-  transition: background-color var(--ztu-dur-fast) ease !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside #educationSelectButton:hover {
-  background: var(--ztu-sidebar-hover) !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside #educationSelectButton [data-icon="group"].ztu-icon-upgraded {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 18px !important;
-  height: 18px !important;
-  background-image: none !important;
-  color: var(--ztu-orange) !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside #educationSelectButton .group-name {
-  display: inline !important;
-  margin-left: 0 !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .user-card {
-  position: static !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-height: 0 !important;
-  height: auto !important;
-  padding: 8px 10px !important;
-  margin: 0 !important;
-  border-radius: var(--ztu-radius-control) !important;
-  background: var(--ztu-sidebar-surface) !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .user-card .student-image {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
-  margin: 0 !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .user-card .username {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  font-size: 0.78125rem !important;
-  font-weight: 600 !important;
-  line-height: 1.25 !important;
-  text-align: left !important;
-  color: var(--ztu-sidebar-ink) !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .user-card .logout-container.desktop {
-  position: static !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border-radius: var(--ztu-radius-control) !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  color: var(--ztu-sidebar-muted) !important;
-  cursor: pointer !important;
-  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease !important;
-}
-
-html[data-ztu-enabled="true"] .menu-aside .user-card .logout-container.desktop:hover {
-  background: rgba(229, 62, 35, 0.22) !important;
-  color: #FFFFFF !important;
-}
-
-/* Desktop Collapsed Rail Mode */
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside {
-  width: var(--ztu-sidebar-rail) !important;
-  min-width: var(--ztu-sidebar-rail) !important;
-  max-width: var(--ztu-sidebar-rail) !important;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-aside__inner {
-  padding: 14px 8px 12px !important;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-bar {
-  flex-direction: column;
-  gap: 8px;
-  padding-left: 0;
-  padding-right: 0;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-text,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-search__text,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-search .ztu-kbd,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__title,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-label,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton .group-name,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .username,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .student-image {
-  display: none !important;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-groups {
-  gap: 6px;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__items {
-  gap: 2px;
-  align-items: center;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-block__item {
-  display: flex !important;
-  justify-content: center !important;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link.active::before {
-  display: none !important;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-collapse-btn,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card,
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .logout-container.desktop {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  padding: 0 !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 0 !important;
-  border-radius: var(--ztu-radius-control) !important;
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-footer {
-  align-items: center;
-}
-
-/* Non-interactive single-group indicator in sidebar */
-html[data-ztu-enabled="true"] .menu-aside #educationSelectButton[data-ztu-single-group="true"] {
-  cursor: default !important;
-  opacity: 0.92;
-}
-
-html[data-ztu-enabled="true"] .menu-aside #educationSelectButton[data-ztu-single-group="true"]:hover {
-  background: var(--ztu-sidebar-surface) !important;
-}
-
-/* ==========================================================================
-   MAIN CONTENT AREA (.site-content) & UNIFIED TOPBAR
-   ========================================================================== */
-html[data-ztu-enabled="true"] .site-index .site-content {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  width: auto !important;
-  min-height: 100dvh !important;
-  height: auto !important;
-  margin: 0 0 0 var(--ztu-sidebar-width) !important;
-  padding: 0 var(--ztu-content-pad) 40px !important;
-  border-radius: 0 !important;
-  background-color: var(--ztu-canvas) !important;
-  color: var(--ztu-ink) !important;
-  overflow: visible !important;
-  transition: margin-left var(--ztu-dur-med) var(--ztu-ease);
-}
-
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .site-index .site-content {
-  margin-left: var(--ztu-sidebar-rail) !important;
-}
-
-/* Cap comfortable content line width on ultrawide monitors (1920px+) */
-html[data-ztu-enabled="true"] .site-index .site-content > :not(.ztu-topbar) {
-  max-width: 1360px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Unified Topbar */
-.ztu-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 500;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: var(--ztu-topbar-height);
-  margin: 0 calc(var(--ztu-content-pad) * -1) 24px;
-  padding: 8px var(--ztu-content-pad);
-  background-color: var(--ztu-surface);
-  border-bottom: 1px solid var(--ztu-border);
-}
-
-.ztu-topbar__left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.ztu-topbar__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.ztu-mobile-menu-btn {
-  display: none;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--ztu-border-control);
-  border-radius: var(--ztu-radius-control);
-  background: var(--ztu-surface);
-  color: var(--ztu-ink);
-  font-family: var(--ztu-font);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ztu-topbar__crumb {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 0.875rem;
-}
-
-.ztu-topbar__section {
-  color: var(--ztu-ink-secondary);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.ztu-topbar__sep {
-  color: var(--ztu-border-control);
-}
-
-.ztu-topbar__page {
-  color: var(--ztu-ink);
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Hide duplicate group chip in desktop expanded mode (it already lives in sidebar footer) */
-html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chip {
-  display: none;
-}
-
-.ztu-group-chip,
-.ztu-topbar-search-btn,
-.ztu-theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--ztu-border);
   border-radius: var(--ztu-radius-control);
   background: var(--ztu-surface-subtle);
+  color: var(--ztu-blue);
+}
+
+.ztu-service__icon svg {
+  display: block;
+}
+
+.ztu-service__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ztu-service__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--ztu-ink);
+}
+
+.ztu-service__hint {
+  font-size: 0.71875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ztu-ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ztu-service.is-active .ztu-service__name {
+  color: var(--ztu-blue);
+}
+
+/* Utilities and account */
+.ztu-rail__utils {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.ztu-rail-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--ztu-radius-control);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ztu-rail-ink);
   font-family: var(--ztu-font);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -672,40 +356,338 @@ html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chi
   transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease;
 }
 
-.ztu-theme-toggle {
-  width: 38px;
-  padding: 0;
+.ztu-rail-search:hover {
+  background: var(--ztu-rail-hover);
+  border-color: rgba(255, 255, 255, 0.44);
 }
 
-.ztu-group-chip:hover,
-.ztu-topbar-search-btn:hover,
+.ztu-rail-search svg {
+  color: var(--ztu-rail-muted);
+}
+
+.ztu-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #DCE6F7;
+  font-family: var(--ztu-font);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Theme switch: light chrome on the login and password pages, rail chrome here */
+.ztu-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid var(--ztu-border);
+  border-radius: var(--ztu-radius-control);
+  background: var(--ztu-surface-subtle);
+  color: var(--ztu-ink);
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease;
+}
+
 .ztu-theme-toggle:hover {
   background: var(--ztu-surface-hover);
   border-color: var(--ztu-border-control);
 }
 
-.ztu-topbar-search-btn .ztu-kbd {
-  border-color: var(--ztu-border);
-  background: var(--ztu-surface);
-  color: var(--ztu-ink-secondary);
+.ztu-rail-theme {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ztu-rail-muted);
 }
 
+.ztu-rail-theme:hover {
+  background: var(--ztu-rail-hover);
+  border-color: transparent;
+  color: var(--ztu-rail-ink);
+}
+
+/* Academic group badge (the site's own switcher, moved into the rail) */
+html[data-ztu-enabled="true"] .ztu-header #educationSelectButton {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--ztu-rail-divider) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--ztu-rail-ink) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: background-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header #educationSelectButton:hover {
+  background: var(--ztu-rail-hover) !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header #educationSelectButton [data-icon="group"].ztu-icon-upgraded {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 16px !important;
+  height: 16px !important;
+  background-image: none !important;
+  color: var(--ztu-accent) !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header #educationSelectButton .group-name {
+  display: inline !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-ztu-enabled="true"] .ztu-header #educationSelectButton[data-ztu-single-group="true"] {
+  cursor: default !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header #educationSelectButton[data-ztu-single-group="true"]:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Compact user card: avatar + full name, click opens the profile */
+html[data-ztu-enabled="true"] .ztu-header .user-card {
+  position: static !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+  min-height: 34px !important;
+  height: auto !important;
+  max-width: 220px !important;
+  margin: 0 !important;
+  padding: 2px 8px 2px 2px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: transparent !important;
+  color: var(--ztu-rail-ink) !important;
+  cursor: pointer !important;
+  transition: background-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header .user-card:hover {
+  background: var(--ztu-rail-hover) !important;
+}
+
+/* Profile pages have no rail entry: the account card carries their active state */
+html[data-ztu-enabled="true"] .ztu-header .user-card.is-active {
+  background: var(--ztu-rail-active-bg) !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header .user-card.is-active .ztu-avatar {
+  border-color: var(--ztu-accent);
+  box-shadow: 0 0 0 2px rgba(245, 130, 32, 0.28);
+}
+
+/* Avatar: one frame size everywhere; the photo fills it and is centred by the
+   frame's grid, so a border or padding on the image cannot shift it */
+html[data-ztu-enabled="true"] .ztu-header .user-card .ztu-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-ztu-enabled="true"] .ztu-header .user-card .student-image {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-header .user-card .username {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 160px !important;
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  text-align: left !important;
+  color: var(--ztu-rail-ink) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Logout: moved beside the profile card, icon only */
+html[data-ztu-enabled="true"] .ztu-rail__utils .logout-container.desktop {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ztu-radius-control) !important;
+  background: transparent !important;
+  color: var(--ztu-rail-muted) !important;
+  cursor: pointer !important;
+  transition: background-color var(--ztu-dur-fast) ease, color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-rail__utils .logout-container.desktop:hover {
+  background: rgba(229, 62, 35, 0.24) !important;
+  color: #FFFFFF !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-rail .logout-container.mobile {
+  display: none !important;
+}
+
+/* ==========================================================================
+   LEVEL 2: CONTEXTUAL SUB-RAIL (height 44px, tabs of the chosen category)
+   ========================================================================== */
+
+.ztu-subrail {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: var(--ztu-subrail-height);
+  padding: 0 clamp(12px, 2vw, 24px);
+  background: var(--ztu-subrail-bg);
+  border-bottom: 1px solid var(--ztu-subrail-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ztu-subrail::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.ztu-subrail__tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.ztu-subrail__tabs[hidden] {
+  display: none;
+}
+
+.ztu-subrail__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--ztu-subrail-height);
+  padding: 0 14px;
+  color: var(--ztu-subrail-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: color var(--ztu-dur-fast) ease, background-color var(--ztu-dur-fast) ease;
+}
+
+.ztu-subrail__tab:hover {
+  color: var(--ztu-ink);
+  background: var(--ztu-surface-subtle);
+}
+
+.ztu-subrail__tab.is-active {
+  color: var(--ztu-ink);
+  font-weight: 700;
+}
+
+.ztu-subrail__tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--ztu-accent);
+}
+
+.ztu-subrail__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ztu-radius-tag);
+  background: var(--ztu-orange-soft);
+  color: var(--ztu-orange-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Extension update notice, docked at the end of the rail */
 .ztu-update-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
+  min-height: 30px;
   padding: 0 6px 0 10px;
-  border: 1px solid var(--ztu-orange-border);
+  border: 1px solid rgba(245, 130, 32, 0.62);
   border-radius: var(--ztu-radius-control);
-  background: var(--ztu-orange-soft);
-  color: var(--ztu-orange-ink);
-  font-size: 0.78125rem;
+  background: rgba(245, 130, 32, 0.16);
+  color: #FFD9B8;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
 .ztu-update-pill__link {
-  color: var(--ztu-orange-ink) !important;
+  color: #FFD9B8 !important;
   text-decoration: none !important;
   white-space: nowrap;
 }
@@ -718,20 +700,20 @@ html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chi
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: none;
   border-radius: var(--ztu-radius-tag);
   background: transparent;
-  color: var(--ztu-orange-ink);
+  color: inherit;
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .ztu-update-pill__close:hover {
-  background: rgba(238, 120, 28, 0.16);
+  background: rgba(245, 130, 32, 0.28);
 }
 
 /* ==========================================================================
@@ -779,9 +761,7 @@ html[data-ztu-enabled="true"]:not([data-ztu-sidebar="collapsed"]) .ztu-group-chi
 @media (prefers-reduced-motion: reduce) {
   .ztu-cmd-dialog[open],
   .ztu-cmd-dialog[open]::backdrop,
-  .ztu-drawer-backdrop,
-  html[data-ztu-enabled="true"] .menu-aside,
-  html[data-ztu-enabled="true"] .site-index .site-content {
+  html[data-ztu-enabled="true"] .ztu-header {
     animation: none !important;
     transition: none !important;
   }
@@ -1187,121 +1167,173 @@ html[data-ztu-enabled="true"] .centered-message h2 {
 }
 
 /* ==========================================================================
-   MOBILE DRAWER BACKDROP & RESPONSIVE BREAKPOINTS (R-03)
+   NARROW DESKTOPS: the rail tightens in steps, so nothing ever collides
    ========================================================================== */
-.ztu-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 850;
-  background: rgba(14, 20, 32, 0.56);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--ztu-dur-med) ease;
+@media (max-width: 1400px) {
+  .ztu-rail {
+    gap: 12px;
+    padding: 0 18px;
+  }
+
+  .ztu-rail__primary {
+    gap: 2px;
+  }
+
+  .ztu-rail-link {
+    padding: 0 10px;
+  }
+
+  .ztu-rail__utils {
+    gap: 4px;
+  }
+
+  .ztu-rail-search {
+    padding: 0 8px;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-header .user-card .username {
+    max-width: 130px !important;
+  }
 }
 
-.ztu-drawer-backdrop.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (max-width: 1024px) {
-  html[data-ztu-enabled="true"] .menu-aside,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside {
-    width: min(300px, 86vw) !important;
-    min-width: min(300px, 86vw) !important;
-    max-width: min(300px, 86vw) !important;
-    transform: translateX(-100%);
-    box-shadow: none;
+@media (max-width: 1300px) {
+  .ztu-rail-search {
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
   }
 
-  html[data-ztu-enabled="true"] .menu-aside.open {
-    transform: translateX(0);
-    box-shadow: var(--ztu-shadow-float);
-  }
-
-  /* Restore all labels inside mobile drawer even if desktop was collapsed */
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-text,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-search__text,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__title,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-label,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton .group-name,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .username,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .student-image {
-    display: block !important;
-  }
-
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-brand-bar {
-    flex-direction: row;
-  }
-
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside #educationSelectButton,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card {
-    width: 100% !important;
-    max-width: none !important;
-    height: auto !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    justify-content: flex-start !important;
-    gap: 10px !important;
-    padding: 8px 10px !important;
-  }
-
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .menu-link.active::before {
-    display: block !important;
-  }
-
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-nav-group__items {
-    align-items: stretch;
-  }
-
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .ztu-sidebar-footer {
-    align-items: stretch;
-  }
-
-  .ztu-sidebar-collapse-btn {
+  .ztu-rail-search__text,
+  .ztu-rail-search .ztu-kbd {
     display: none;
   }
 
-  .ztu-drawer-close-btn {
-    display: inline-flex;
-    min-width: 44px;
-    min-height: 44px;
+  html[data-ztu-enabled="true"] .ztu-header .user-card .username {
+    max-width: 110px !important;
+  }
+}
+
+@media (max-width: 1240px) {
+  html[data-ztu-enabled="true"] .ztu-header #educationSelectButton {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  .ztu-rail__brand-text {
+    display: none;
   }
 
-  .ztu-sidebar-search,
-  .ztu-topbar-search-btn {
+  .ztu-rail-link {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 1100px) {
+  html[data-ztu-enabled="true"] .ztu-header .user-card .username {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE HEADER: labels fold under 1024px, schedule and search stay
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .ztu-rail {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .ztu-rail__brand {
+    margin-left: 0;
+    padding: 4px;
+  }
+
+  /* Compact rail: the brand mark stays close to the other icon controls */
+  .ztu-crest-svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .ztu-rail__brand-text {
+    display: none;
+  }
+
+  .ztu-rail__primary {
+    justify-content: flex-start;
+    gap: 2px;
+  }
+
+  .ztu-rail-link {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .ztu-rail-link__label {
+    display: none;
+  }
+
+  /* The priority destination keeps its name while there is room for it */
+  .ztu-rail-link--priority .ztu-rail-link__label {
+    display: inline-block;
+  }
+
+  .ztu-rail-link--services .ztu-rail-link__chevron {
+    display: none;
+  }
+
+  .ztu-rail-search {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .ztu-rail-search__text,
+  .ztu-rail-search .ztu-kbd {
+    display: none;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-header #educationSelectButton {
     display: none !important;
   }
 
-  .ztu-mobile-menu-btn {
-    display: inline-flex;
+  html[data-ztu-enabled="true"] .ztu-header .user-card {
+    padding: 2px !important;
   }
 
-  html[data-ztu-enabled="true"] .menu-aside .menu-link {
-    min-height: 44px !important;
+  html[data-ztu-enabled="true"] .ztu-header .user-card .username {
+    display: none !important;
   }
 
-  html[data-ztu-enabled="true"] .site-index .site-content,
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .site-index .site-content {
-    margin-left: 0 !important;
-    padding: 0 16px 32px !important;
-  }
-
-  .ztu-topbar {
-    margin: 0 -16px 18px;
-    padding: 8px 16px;
-  }
-
-  .ztu-topbar__section,
-  .ztu-topbar__sep {
+  .ztu-update-pill {
     display: none;
   }
 
-  .ztu-theme-toggle,
-  .ztu-group-chip {
-    min-height: 44px;
-    min-width: 44px;
+  /* The popover becomes a sheet under the rail instead of a floating card */
+  .ztu-services-pop {
+    position: fixed;
+    top: calc(var(--ztu-rail-height) + var(--ztu-subrail-height));
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(70dvh, 460px);
+    overflow-y: auto;
+    transform: none;
+    grid-template-columns: 1fr;
+  }
+
+  .ztu-subrail {
+    padding: 0 8px;
+  }
+
+  .ztu-subrail__tab {
+    padding: 0 12px;
+  }
+
+  html[data-ztu-enabled="true"] .site-content {
+    padding: 20px 16px 32px !important;
   }
 
   html[data-ztu-enabled="true"] .site-login .bg-login {
@@ -1309,12 +1341,63 @@ html[data-ztu-enabled="true"] .centered-message h2 {
   }
 }
 
-@media (max-width: 520px) {
-  .ztu-group-chip {
+/* Phones: every rail item becomes a square icon, the sub-rail stays scrollable */
+@media (max-width: 560px) {
+  .ztu-rail {
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .ztu-rail__brand {
     display: none;
   }
 
-  .ztu-standalone-bar__uni {
+  .ztu-rail-link {
+    padding: 0 8px;
+  }
+
+  .ztu-rail-link--priority .ztu-rail-link__label {
+    display: none;
+  }
+
+  .ztu-rail__utils {
+    gap: 4px;
+  }
+
+  .ztu-subrail__tab {
+    padding: 0 10px;
+    font-size: 0.78125rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .ztu-rail {
+    gap: 2px;
+    padding: 0 6px;
+  }
+
+  .ztu-rail-link {
+    min-width: 36px;
+    padding: 0 6px;
+  }
+
+  .ztu-rail-search {
+    width: 36px;
+    min-height: 36px;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-rail__utils .logout-container.desktop {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-header .user-card .ztu-avatar {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .ztu-service__hint {
     display: none;
   }
 }
@@ -1408,11 +1491,11 @@ html[data-ztu-enabled="true"] #loading-indicator[data-ztu-allow] .spinner {
 }
 
 /* ==========================================================================
-   No layout jump on load: enhance.js rebuilds the sidebar and adds the topbar
+   No layout jump on load: enhance.js replaces the sidebar with the header rail
    as soon as .site-content is parsed, then sets data-ztu-shell-ready. Until then
-   the raw sidebar contents and content area are kept invisible (space and the navy
-   rail stay in place). If the script ever fails, the failsafe animation reveals
-   them after 1.5s, so nothing can stay hidden.
+   the raw content area is kept invisible (the rail is inserted in the same task).
+   If the script ever fails, the failsafe animation reveals the content after 1.5s,
+   so nothing can stay hidden.
    ========================================================================== */
 @keyframes ztu-shell-failsafe {
   to {
@@ -1420,8 +1503,7 @@ html[data-ztu-enabled="true"] #loading-indicator[data-ztu-allow] .spinner {
   }
 }
 
-html[data-ztu-enabled="true"]:not([data-ztu-shell-ready]) .menu-aside > .menu-aside__inner,
-html[data-ztu-enabled="true"]:not([data-ztu-shell-ready]) .site-index > .site-content {
+html[data-ztu-enabled="true"]:not([data-ztu-shell-ready]) .site-content {
   visibility: hidden;
   animation: ztu-shell-failsafe 0s linear 1.5s forwards;
 }
@@ -1439,31 +1521,21 @@ html[data-ztu-enabled="true"]:not([data-ztu-shell-ready]) .site-index > .site-co
   }
 }
 
-html[data-ztu-enabled="true"][data-ztu-soft-nav] .site-index > .site-content > :not(.ztu-topbar) {
+html[data-ztu-enabled="true"][data-ztu-soft-nav] .site-content > * {
   animation: ztu-content-swap-in 120ms ease-out backwards;
 }
 
-/* Profile photo: a round frame (.ztu-avatar, added by enhance.js). When the photo
-   is slow (not cached), the frame shimmers and the photo fades in over it; a cached
-   photo is never hidden, so it does not blink between pages. No alt-text flash. */
-html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar {
-  display: block;
-  flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  overflow: hidden;
-  background-color: var(--ztu-sidebar-hover);
-}
-
-html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar .student-image {
+/* Profile photo: the account card is the profile frame. When the photo is slow
+   (not cached), the frame shimmers and the photo fades in over it; a cached photo
+   is never hidden, so it does not blink between pages. No alt-text flash. */
+html[data-ztu-enabled="true"] .ztu-header .user-card .ztu-avatar .student-image {
   display: block;
   color: transparent;
   font-size: 0;
   transition: opacity 160ms ease-out;
 }
 
-html[data-ztu-enabled="true"] .menu-aside .user-card .student-image[data-ztu-loading] {
+html[data-ztu-enabled="true"] .ztu-header .user-card .student-image[data-ztu-loading] {
   opacity: 0;
 }
 
@@ -1476,37 +1548,26 @@ html[data-ztu-enabled="true"] .menu-aside .user-card .student-image[data-ztu-loa
   }
 }
 
-html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar[data-ztu-loading] {
+html[data-ztu-enabled="true"] .ztu-header .user-card .ztu-avatar[data-ztu-loading] {
   background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
   background-size: 200% 100%;
   background-repeat: no-repeat;
   animation: ztu-skeleton-sweep 1.4s ease-in-out infinite;
 }
 
-/* Collapsed rail hides the photo; the mobile drawer shows it again */
-html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .ztu-avatar {
-  display: none;
-}
-
-@media (max-width: 1024px) {
-  html[data-ztu-enabled="true"][data-ztu-sidebar="collapsed"] .menu-aside .user-card .ztu-avatar {
-    display: block;
-  }
-}
-
 /* Prerendered pages (nav.js) are fully built before they are shown: no entrance
    effects, so activation is an instant swap. */
-html[data-ztu-enabled="true"][data-ztu-prerendered] .menu-aside .user-card .ztu-avatar .student-image {
+html[data-ztu-enabled="true"][data-ztu-prerendered] .ztu-header .user-card .ztu-avatar .student-image {
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-ztu-enabled="true"][data-ztu-soft-nav] .site-index > .site-content > *,
-  html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar[data-ztu-loading] {
+  html[data-ztu-enabled="true"][data-ztu-soft-nav] .site-content > *,
+  html[data-ztu-enabled="true"] .ztu-header .user-card .ztu-avatar[data-ztu-loading] {
     animation: none !important;
   }
 
-  html[data-ztu-enabled="true"] .menu-aside .user-card .ztu-avatar .student-image {
+  html[data-ztu-enabled="true"] .ztu-header .user-card .ztu-avatar .student-image {
     transition: none !important;
   }
 }
