@@ -11,10 +11,10 @@
 > **Поки качаєте плагін, гляньте гру мого друга в Steam: [Red Booth](https://store.steampowered.com/app/4463580/Red_Booth/?l=ukrainian)**
 > Ховаючись від дощу, ви опиняєтеся у старій телефонній будці. Раптом двері зачинилися. Задзвонив телефон.
 >
-> **А це моя гра: [EverGreen: Corebound](https://mallar2d.github.io/cb-pages/)**
+> **А це моя гра: [COREBOUND: EverGreen](https://mallar2d.github.io/cb-pages/)**
 > Нелінійна пригодницька гра-головоломка, де ми віддалено керуємо роботом. Відкритий світ і логічні задачі, для Windows та Linux.
 >
-> [<img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4463580/251b4dad194d4ed6dd233704adac2e9c7bef3db9/header.jpg" width="320" alt="Red Booth у Steam">](https://store.steampowered.com/app/4463580/Red_Booth/?l=ukrainian) [<img src="./assets/evergreen-corebound-header.jpg" width="320" alt="EverGreen: Corebound">](https://mallar2d.github.io/cb-pages/)
+> [<img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4463580/251b4dad194d4ed6dd233704adac2e9c7bef3db9/header.jpg" width="320" alt="Red Booth у Steam">](https://store.steampowered.com/app/4463580/Red_Booth/?l=ukrainian) [<img src="./assets/evergreen-corebound-header.jpg" width="320" alt="COREBOUND: EverGreen">](https://mallar2d.github.io/cb-pages/)
 
 Це розширення приводить усі сторінки кабінету здобувача до одного охайного вигляду на базі офіційного брендбуку Житомирської політехніки (`media.ztu.edu.ua`). Воно змінює тільки візуал і зручність інтерфейсу, не ламаючи логіку сайту, форми, КЕП чи Дія.Підпис.
 
