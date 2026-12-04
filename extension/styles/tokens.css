@@ -12,7 +12,7 @@
   font-family: "Montserrat Fallback";
   font-style: normal;
   font-weight: 400;
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"), local("Helvetica");
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"), local("Helvetica"), local("Helvetica Neue"), local("Nimbus Sans"), local("DejaVu Sans");
   size-adjust: 112.63%;
   ascent-override: 85.95%;
   descent-override: 22.29%;
@@ -23,7 +23,7 @@
   font-family: "Montserrat Fallback";
   font-style: normal;
   font-weight: 500;
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"), local("Helvetica");
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"), local("Helvetica"), local("Helvetica Neue"), local("Nimbus Sans"), local("DejaVu Sans");
   size-adjust: 114.23%;
   ascent-override: 84.74%;
   descent-override: 21.97%;
@@ -34,7 +34,7 @@
   font-family: "Montserrat Fallback";
   font-style: normal;
   font-weight: 600;
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Helvetica Bold"), local("Helvetica Neue Bold"), local("Nimbus Sans Bold"), local("DejaVu Sans Bold");
   size-adjust: 108.17%;
   ascent-override: 89.49%;
   descent-override: 23.20%;
@@ -45,7 +45,7 @@
   font-family: "Montserrat Fallback";
   font-style: normal;
   font-weight: 700;
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Helvetica Bold");
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"), local("Helvetica Bold"), local("Helvetica Neue Bold"), local("Nimbus Sans Bold"), local("DejaVu Sans Bold");
   size-adjust: 109.99%;
   ascent-override: 88.01%;
   descent-override: 22.82%;

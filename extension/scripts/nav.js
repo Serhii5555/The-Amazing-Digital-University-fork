@@ -78,24 +78,43 @@
     '/student/name-transliteration'
   ];
 
+  // Only known plain GET views may be loaded ahead of time. Hovering a link to an
+  // unknown endpoint must never trigger a full page load with its scripts, so the
+  // denylist below is a second layer on top of this allowlist.
+  const SAFE_ROUTES = [
+    '/student/schedule',
+    '/student/session',
+    '/student/session-schedule',
+    '/student/individual-plan',
+    '/student/elective-choice',
+    '/student/qualification-work',
+    '/student/fee',
+    '/student/financial-documents',
+    '/student/student/personal-info',
+    '/student/name-transliteration'
+  ];
+
   const routeMatches = (path, route) => path === route || path.startsWith(route + '/');
   const trimPath = (path) => path.replace(/\/+$/, '') || '/';
 
+  const LEARNED_MAX = 20;
   const readLearned = () => {
     try {
-      return JSON.parse(sessionStorage.getItem(LEARNED_KEY) || '[]');
+      const list = JSON.parse(sessionStorage.getItem(LEARNED_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
     } catch {
       return [];
     }
   };
   const learnScripted = (path) => {
     const list = readLearned();
-    if (list.includes(path)) return;
+    if (list.some((r) => routeMatches(path, r))) return;
     list.push(path);
+    while (list.length > LEARNED_MAX) list.shift();
     try { sessionStorage.setItem(LEARNED_KEY, JSON.stringify(list)); } catch {}
   };
   const isScriptedRoute = (path) =>
-    SCRIPTED_ROUTES.some((r) => routeMatches(path, r)) || readLearned().includes(path);
+    SCRIPTED_ROUTES.some((r) => routeMatches(path, r)) || readLearned().some((r) => routeMatches(path, r));
 
   const linkFrom = (target) => (target instanceof Element ? target.closest('a[href]') : null);
 
@@ -115,12 +134,12 @@
     return url;
   };
 
-  // A page we may load ahead of time: a GET of another /student/ page
+  // A page we may load ahead of time: a GET of another known cabinet page
   const eligibleUrl = (a) => {
     const url = linkUrl(a);
     if (!url) return null;
     const path = trimPath(url.pathname);
-    if (!path.startsWith('/student/')) return null;
+    if (!SAFE_ROUTES.some((r) => routeMatches(path, r))) return null;
     if (NEVER_PATH_RE.test(path) || FILE_RE.test(path)) return null;
     if (NEVER_ROUTES.some((r) => routeMatches(path, r))) return null;
     // Same page with other query (week, view type): in-page state, not worth preloading
@@ -132,7 +151,7 @@
   const leavesPage = (a) => {
     const url = linkUrl(a);
     if (!url || FILE_RE.test(url.pathname)) return false;
-    return url.pathname !== location.pathname || url.search !== location.search;
+    return trimPath(url.pathname) !== trimPath(location.pathname) || url.search !== location.search;
   };
 
   const withoutHash = (url) => {
@@ -214,7 +233,13 @@
 
   const prerender = (url) => {
     const key = withoutHash(url);
-    if (prerenders.has(key)) return;
+    if (prerenders.has(key)) {
+      // Keep the hottest URL last so eviction drops the coldest one
+      const entry = prerenders.get(key);
+      prerenders.delete(key);
+      prerenders.set(key, entry);
+      return;
+    }
     while (prerenders.size >= PRERENDER_MAX) dropPrerender(prerenders.keys().next().value);
     const el = document.createElement('script');
     el.type = 'speculationrules';
@@ -283,7 +308,9 @@
   // Bootstrap's data API opens such modals without it, so it needs no re-run.
   const SAFE_INLINE_RE = /^jQuery\(function \(\$\) \{\s*(?:jQuery\('#[\w-]+'\)\.modal\(\{"show":false\}\);\s*)*\}\);$/;
   const DATA_SCRIPT_TYPES = /^(application\/(ld\+)?json|text\/(template|x-template|html)|speculationrules|importmap)$/i;
-  const INLINE_HANDLER_SELECTOR = '[onclick], [onchange], [onsubmit], [oninput], [onload], [onmouseover], [onkeydown], [onkeyup]';
+  // Any on* attribute counts, not a fixed list of names
+  const hasInlineHandler = (root) =>
+    [...root.querySelectorAll('*')].some((el) => [...el.attributes].some((a) => /^on/i.test(a.name)));
 
   // Returns null when the document is plain, otherwise the reason it is not
   const scriptProblem = (doc, baseUrl, currentSrcs) => {
@@ -291,6 +318,9 @@
       const type = (s.getAttribute('type') || '').trim();
       if (type && DATA_SCRIPT_TYPES.test(type)) continue;
       if (type && !/^(text|application)\/(java|ecma)script$/i.test(type)) return `script type ${type}`;
+      // A script inside the swapped area would be adopted into the live document and
+      // run again on insertion, so such a page can only be loaded normally.
+      if (s.closest('.site-content')) return 'script inside content';
       const src = s.getAttribute('src');
       if (src) {
         let u;
@@ -300,13 +330,14 @@
           return 'bad script src';
         }
         if (!isSharedScript(u)) return `page script ${u.pathname}`;
-        if (currentSrcs && !currentSrcs.has(u.pathname)) return `shared script not loaded ${u.pathname}`;
+        // The site serves scripts with a cache-busting ?v=, so the query matters
+        if (currentSrcs && !currentSrcs.has(u.pathname + u.search)) return `shared script not loaded ${u.pathname}`;
       } else if (!SAFE_INLINE_RE.test(s.textContent.trim())) {
         return 'inline script';
       }
     }
     const content = doc.querySelector('.site-content');
-    if (content && content.querySelector(INLINE_HANDLER_SELECTOR)) return 'inline event handler';
+    if (content && hasInlineHandler(content)) return 'inline event handler';
     return null;
   };
 
@@ -330,7 +361,8 @@
   const currentScriptSrcs = () =>
     new Set([...document.querySelectorAll('script[src]')].map((s) => {
       try {
-        return new URL(s.getAttribute('src'), location.href).pathname;
+        const u = new URL(s.getAttribute('src'), location.href);
+        return u.pathname + u.search;
       } catch {
         return '';
       }
@@ -366,6 +398,7 @@
     const want = siteStylesheets(doc).map((l) => new URL(l.getAttribute('href'), baseUrl).href);
     const staged = [];
     const loads = [];
+    const loaded = new Set();
     want.forEach((href) => {
       if (have.has(href)) return;
       const link = document.createElement('link');
@@ -374,7 +407,7 @@
       link.media = 'not all';
       link.dataset.ztuPageCss = 'true';
       loads.push(new Promise((resolve) => {
-        link.addEventListener('load', resolve, { once: true });
+        link.addEventListener('load', () => { loaded.add(link); resolve(); }, { once: true });
         link.addEventListener('error', resolve, { once: true });
       }));
       document.head.appendChild(link);
@@ -393,7 +426,12 @@
 
     return {
       apply() {
-        staged.forEach((l) => l.removeAttribute('media'));
+        // A sheet that timed out is dropped rather than applied later: applying it
+        // after the swap would reflow content that is already on screen.
+        staged.forEach((l) => {
+          if (loaded.has(l)) l.removeAttribute('media');
+          else l.remove();
+        });
         stale.forEach((l) => l.remove());
         document.querySelectorAll('head style[data-ztu-page-style]').forEach((s) => {
           if (!wantStyles.includes(s.textContent)) s.remove();
@@ -446,6 +484,9 @@
     const token = ++navToken;
     const target = new URL(href, location.href);
     progress.schedule();
+    // Screen readers get a busy state for the whole swap, not only the progress bar
+    const busyEl = document.querySelector('.site-content');
+    if (busyEl) busyEl.setAttribute('aria-busy', 'true');
 
     let page;
     try {
@@ -474,7 +515,11 @@
     const here = outsideParts(document);
     const extraOutside = [...outsideParts(doc)].some((p) => !here.has(p));
     if (problem || extraOutside) {
-      learnScripted(trimPath(target.pathname));
+      // Only a page that carries its own scripts is worth remembering: a layout
+      // mismatch is not the target's fault and must not disable it for the session.
+      if (typeof problem === 'string' && /script|handler/.test(problem)) {
+        learnScripted(trimPath(target.pathname));
+      }
       hardNavigate(target.href, fromHistory, problem || 'page-specific elements outside the content area');
       return;
     }
@@ -493,13 +538,21 @@
     ownsHistory = true;
     displayedKey = location.pathname + location.search;
 
-    // Swap everything below our topbar (the injected page head goes with it)
-    [...content.childNodes].forEach((node) => {
-      if (node !== topbar) node.remove();
-    });
-    root.setAttribute('data-ztu-soft-nav', ''); // shallow fade for swapped-in content (shell.css)
-    content.append(...[...nextContent.childNodes].map((node) => document.adoptNode(node)));
-    styles.apply();
+    try {
+      // Swap everything below our topbar (the injected page head goes with it)
+      [...content.childNodes].forEach((node) => {
+        if (node !== topbar) node.remove();
+      });
+      root.setAttribute('data-ztu-soft-nav', ''); // shallow fade for swapped-in content (shell.css)
+      content.append(...[...nextContent.childNodes].map((node) => document.adoptNode(node)));
+      styles.apply();
+    } catch (err) {
+      // A half-swapped page is worse than a normal navigation: reload the target
+      console.error('[ZTU nav] swap failed', err);
+      styles.cancel();
+      hardNavigate(target.href, false, 'swap failed');
+      return;
+    }
 
     document.title = doc.title || document.title;
     ['csrf-param', 'csrf-token'].forEach((name) => {
@@ -520,7 +573,10 @@
 
     if (!content.hasAttribute('tabindex')) content.setAttribute('tabindex', '-1');
     content.focus({ preventScroll: true });
-    announce(document.title);
+    // The topbar title is the resolved route name; document.title is the site's own
+    const pageTitle = document.querySelector('.ztu-topbar__page')?.textContent?.trim();
+    announce(pageTitle || document.title);
+    content.removeAttribute('aria-busy');
     progress.done();
     document.dispatchEvent(new CustomEvent('ztu:soft-navigated', { detail: { url: location.href } }));
   };
@@ -658,6 +714,7 @@
 
   // Back/forward cache restore: never leave a stale bar behind
   window.addEventListener('pageshow', () => progress.reset());
+  window.addEventListener('pagehide', () => progress.reset());
 
   window.__ZTU_NAV__ = { mode: MODE };
   root.setAttribute('data-ztu-nav', MODE);

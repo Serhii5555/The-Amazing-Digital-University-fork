@@ -221,6 +221,42 @@
     return openDialog;
   };
 
+  // Group / education-programme switcher. The site renders #modalEducationList after
+  // .site-content, so at shell-build time the list usually does not exist yet. An empty
+  // list then means "not parsed yet", not "one group": until the modal is in the DOM the
+  // site's own switcher stays untouched. The guard runs again on DOMContentLoaded.
+  let eduState = { singleGroupOnly: false, eduModal: null, eduBtn: null };
+
+  const applyEducationGuard = () => {
+    const eduBtn = document.getElementById('educationSelectButton');
+    const eduModal = document.getElementById('educationModal');
+    const eduList = document.getElementById('modalEducationList');
+    eduState = { singleGroupOnly: false, eduModal, eduBtn };
+    if (!eduBtn || !eduList) return;
+
+    const singleGroupOnly = [...eduList.querySelectorAll('.modal-education')].length <= 1;
+    eduState.singleGroupOnly = singleGroupOnly;
+
+    if (singleGroupOnly) {
+      eduList.innerHTML = '<div class="ztu-edu-notice">Вибір груп не працює</div>';
+      eduBtn.dataset.ztuSingleGroup = 'true';
+      const gLabel = eduBtn.querySelector('.group-name')?.textContent?.trim() || 'Поточна група';
+      eduBtn.setAttribute('title', `Група ${gLabel}`);
+      if (eduBtn.dataset.ztuSingleBound !== 'true') {
+        eduBtn.dataset.ztuSingleBound = 'true';
+        // Bound once; the state is read at click time so a later re-evaluation wins
+        eduBtn.addEventListener('click', (e) => {
+          if (!eduState.singleGroupOnly) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }, true);
+      }
+    } else {
+      delete eduBtn.dataset.ztuSingleGroup;
+      eduBtn.setAttribute('title', 'Змінити групу або освітню програму');
+    }
+  };
+
   const enhanceCabinetShell = () => {
     const aside = document.querySelector('aside.menu-aside');
     const siteContent = document.querySelector('.site-content');
@@ -362,34 +398,17 @@
     const footerWrap = document.createElement('div');
     footerWrap.className = 'ztu-sidebar-footer';
 
-    const eduModal = document.getElementById('educationModal');
-    const eduList = document.getElementById('modalEducationList');
-    const eduItems = eduList ? [...eduList.querySelectorAll('.modal-education')] : [];
-    const singleGroupOnly = eduItems.length <= 1;
-
-    if (singleGroupOnly && eduList) {
-      eduList.innerHTML = '<div class="ztu-edu-notice">Вибір груп не працює</div>';
-    }
-
     if (eduBtn) {
       const iconSpan = eduBtn.querySelector('[data-icon="group"]');
       if (iconSpan) {
         iconSpan.innerHTML = icons.ui.group;
         iconSpan.classList.add('ztu-icon-upgraded');
       }
-      if (singleGroupOnly) {
-        eduBtn.dataset.ztuSingleGroup = 'true';
-        const gLabel = eduBtn.querySelector('.group-name')?.textContent?.trim() || 'Поточна група';
-        eduBtn.setAttribute('title', `Група ${gLabel}`);
-        eduBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-        }, true);
-      } else {
-        eduBtn.setAttribute('title', 'Змінити групу або освітню програму');
-      }
       footerWrap.appendChild(eduBtn);
     }
+    // The modal is parsed after .site-content, so at shell-build time it usually does
+    // not exist yet: applyEducationGuard() runs again on DOMContentLoaded.
+    applyEducationGuard();
     if (userCard) {
       const logoutDesktop = userCard.querySelector('.logout-container.desktop');
       if (logoutDesktop) {
@@ -487,18 +506,19 @@
     const groupChip = topbar.querySelector('.ztu-group-chip');
     if (groupChip) {
       groupChip.addEventListener('click', () => {
-        if (singleGroupOnly && eduModal) {
-          eduModal.style.display = 'flex';
-          const closeBtn = eduModal.querySelector('.close');
+        const { singleGroupOnly: single, eduModal: modal, eduBtn: btn } = eduState;
+        if (single && modal) {
+          modal.style.display = 'flex';
+          const closeBtn = modal.querySelector('.close');
           if (closeBtn && !closeBtn.dataset.ztuBound) {
             closeBtn.dataset.ztuBound = 'true';
-            closeBtn.addEventListener('click', () => { eduModal.style.display = 'none'; });
-            eduModal.addEventListener('click', (ev) => {
-              if (ev.target === eduModal) eduModal.style.display = 'none';
+            closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+            modal.addEventListener('click', (ev) => {
+              if (ev.target === modal) modal.style.display = 'none';
             });
           }
-        } else if (eduBtn) {
-          eduBtn.click();
+        } else if (btn) {
+          btn.click();
         }
       });
     }
@@ -506,7 +526,7 @@
     shellRefs = { aside, siteContent, topbar };
 
     // 9. Inject missing page heading on pages without one (Session, Bypass, Qualification, Poll)
-    injectPageHeader(routeInfo);
+    injectPageHeader(routeInfo, { pending: true });
 
     // Scroll active link into view cleanly
     scrollActiveLinkIntoView(aside);
@@ -514,7 +534,7 @@
     updateThemeButtons();
   };
 
-  const injectPageHeader = (routeInfo) => {
+  const injectPageHeader = (routeInfo, { pending = false } = {}) => {
     if (!shellRefs || !routeInfo.injectHeader) return;
     const { siteContent, topbar } = shellRefs;
     if (siteContent.querySelector(':scope > .ztu-injected-head')) return;
@@ -524,6 +544,9 @@
     if (visibleHeading) return;
     const header = document.createElement('div');
     header.className = 'ztu-injected-head';
+    // Added before the page content is parsed: kept invisible until init() knows
+    // whether the page brings its own heading, so nothing appears and disappears.
+    if (pending) header.setAttribute('data-ztu-head-pending', 'true');
     header.innerHTML = `
       <div class="ztu-injected-head__text">
         <h1 class="ztu-page-title">${routeInfo.title}</h1>
@@ -543,6 +566,7 @@
       (h) => !h.closest('.ztu-topbar, .ztu-injected-head, .modal, .teacher-modal')
     );
     if (ownHeading) injected.remove();
+    else injected.removeAttribute('data-ztu-head-pending');
   };
 
   const scrollActiveLinkIntoView = (aside) => {
@@ -572,6 +596,9 @@
 
     injectPageHeader(routeInfo);
     enhancePages();
+    // A soft swap can bring a page that raises the site's overlay again
+    tameLoadingOverlay();
+    applyEducationGuard();
     scrollActiveLinkIntoView(aside);
     updateThemeButtons();
   };
@@ -1272,7 +1299,8 @@
     let pageLoadDone = false;
     const sync = () => {
       const shown = overlay.style.display === 'flex';
-      if (!shown && overlay.style.display === 'none') pageLoadDone = true;
+      // Hidden by CSS rather than an inline display:none still counts as "not loading"
+      if (!shown) pageLoadDone = true;
       overlay.toggleAttribute('data-ztu-allow', shown && pageLoadDone);
     };
     sync();
@@ -1291,12 +1319,15 @@
   };
 
   // Session grades: the site fills #pointsContainer after an AJAX request. CSS draws
-  // a skeleton while it has no children; this only tells assistive tech it is busy.
+  // a skeleton while it holds nothing but the site's own spinner; this only tells
+  // assistive tech it is busy. The site's createLoader() puts a .loader child in the
+  // container, so "no children" would wrongly read as loaded.
   const markSessionLoading = () => {
     const container = document.getElementById('pointsContainer');
     if (!container || container.dataset.ztuBusyTracked === 'true') return;
     container.dataset.ztuBusyTracked = 'true';
-    const sync = () => container.setAttribute('aria-busy', String(container.children.length === 0));
+    const hasGrades = () => [...container.children].some((el) => !el.classList.contains('loader'));
+    const sync = () => container.setAttribute('aria-busy', String(!hasGrades()));
     sync();
     new MutationObserver(sync).observe(container, { childList: true });
   };
@@ -1341,15 +1372,19 @@
   let shellBuilt = false;
   const buildShell = () => {
     if (shellBuilt) return;
-    shellBuilt = true;
     try {
       loadBrandFont();
       enhanceCabinetShell();
       markProfilePhotoLoading();
-    } catch (err) {
-      console.error('[ZTU] shell enhancement failed', err);
-    } finally {
+      shellBuilt = true;
       document.documentElement.setAttribute('data-ztu-shell-ready', '1');
+    } catch (err) {
+      // Leave data-ztu-shell-ready unset (the CSS failsafe reveals the raw layout) and
+      // allow one more attempt from init(): a throw here must not leave a half-built
+      // sidebar revealed with no way back.
+      console.error('[ZTU] shell enhancement failed', err);
+      const aside = document.querySelector('aside.menu-aside');
+      if (aside) delete aside.dataset.ztuEnhanced;
     }
   };
 
@@ -1359,6 +1394,7 @@
     buildShell();
     dropRedundantInjectedHeader();
     tameLoadingOverlay();
+    applyEducationGuard();
     markSessionLoading();
     enhancePages();
     checkUpdateNotice(); // once per full page load, not on soft swaps

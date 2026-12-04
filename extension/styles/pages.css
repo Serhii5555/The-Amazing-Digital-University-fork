@@ -9,6 +9,12 @@ html[data-ztu-enabled="true"] .ztu-injected-head {
   margin-bottom: 20px;
 }
 
+/* Injected before the page content is parsed: revealed by enhance.js once it knows
+   the page has no heading of its own, so it never flashes in and out. */
+html[data-ztu-enabled="true"] .ztu-injected-head[data-ztu-head-pending] {
+  visibility: hidden;
+}
+
 html[data-ztu-enabled="true"] .ztu-injected-head--with-action {
   display: flex !important;
   align-items: flex-start !important;
@@ -2398,8 +2404,8 @@ html[data-ztu-enabled="true"] .unavailable-message p {
   }
 }
 
-html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::before,
-html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::after {
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::before,
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::after {
   content: '';
   display: block;
   height: 132px;
@@ -2416,6 +2422,12 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::af
   background-position: 150% 0, 16px 18px, 16px 44px, 16px 66px, calc(100% - 16px) 16px;
   background-repeat: no-repeat;
   animation: ztu-skeleton-card-sweep 1.4s ease-in-out infinite;
+}
+
+/* The site's own spinner is hidden exactly while the skeleton is showing, so a
+   "load more" spinner next to real grades stays visible. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader))) > .loader {
+  display: none !important;
 }
 
 @keyframes ztu-reveal {
@@ -2439,8 +2451,8 @@ html[data-ztu-enabled="true"][data-ztu-prerendered] .session-block #pointsContai
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::before,
-  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> *))::after,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::before,
+  html[data-ztu-enabled="true"] .session-block #pointsContainer:not(:has(> :not(.loader)))::after,
   html[data-ztu-enabled="true"] .session-block #pointsContainer > .point-item,
   html[data-ztu-enabled="true"] .session-block #pointsContainer > .no-semesters-message {
     animation: none !important;
