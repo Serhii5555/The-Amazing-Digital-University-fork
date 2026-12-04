@@ -75,6 +75,10 @@ node scripts/build-packages.mjs
 
 Усі пакети та `SHA256SUMS.txt` зберуться в папку `dist/`.
 
+## Внесок
+
+Хочете допомогти з кодом, стилями або документацією? Прочитайте [CONTRIBUTING.md](CONTRIBUTING.md): як запустити проєкт, як оформити PR, стиль коду, чекліст перед відправкою і правила версіонування.
+
 ## Зворотний зв’язок
 
 Якщо щось працює не так або зламалось після оновлення сайту, відкрийте [Issue](https://github.com/mallardask-ops/The-Amazing-Digital-University/issues) або напишіть у Telegram: [@mallar2d](https://t.me/mallar2d).
