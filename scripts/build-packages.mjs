@@ -134,7 +134,8 @@ copyExtensionTree(firefoxDir, (m) => {
     gecko: {
       id: FIREFOX_ID,
       strict_min_version: '109.0',
-      update_url: `https://raw.githubusercontent.com/${REPO_SLUG}/main/updates.json`
+      update_url: `https://raw.githubusercontent.com/${REPO_SLUG}/main/updates.json`,
+      data_collection_permissions: { required: ['none'] }
     },
     gecko_android: {
       strict_min_version: '120.0'
@@ -151,13 +152,53 @@ const updatesManifest = {
       updates: [
         {
           version: VERSION,
-          update_link: `https://github.com/${REPO_SLUG}/releases/download/v${VERSION}/ztu-cabinet-firefox-v${VERSION}.xpi`
+          // Firefox ships through AMO now: the self-hosted channel hands users the
+          // listed AMO build, which has no update_url, so AMO updates them from then on.
+          update_link: 'https://addons.mozilla.org/firefox/downloads/latest/the-amazing-digital-university/latest.xpi'
         }
       ]
     }
   }
 };
 fs.writeFileSync(path.join(ROOT, 'updates.json'), JSON.stringify(updatesManifest, null, 2) + '\n', 'utf8');
+
+// Store packages (Chrome Web Store, Firefox AMO listed): no GitHub update check,
+// no self-hosted update_url; the store delivers updates.
+const STORE_DIR = path.join(DIST, 'store');
+fs.mkdirSync(STORE_DIR, { recursive: true });
+const markStoreBuild = (dir) => {
+  const bg = path.join(dir, 'scripts', 'background.js');
+  const src = fs.readFileSync(bg, 'utf8');
+  if (!src.includes('const STORE_BUILD = false;')) throw new Error('STORE_BUILD flag not found in background.js');
+  fs.writeFileSync(bg, src.replace('const STORE_BUILD = false;', 'const STORE_BUILD = true;'), 'utf8');
+};
+
+const chromeStoreDir = path.join(DIST, 'chrome-store');
+copyExtensionTree(chromeStoreDir, (m) => {
+  delete m.browser_specific_settings;
+  m.background = { service_worker: 'scripts/background.js' };
+});
+markStoreBuild(chromeStoreDir);
+const chromeStoreZip = path.join(STORE_DIR, `the-amazing-digital-university-chrome-store-v${VERSION}.zip`);
+createZip(chromeStoreDir, chromeStoreZip);
+
+const amoDir = path.join(DIST, 'firefox-amo');
+copyExtensionTree(amoDir, (m) => {
+  m.background = { scripts: ['scripts/background.js'] };
+  m.browser_specific_settings = {
+    gecko: {
+      id: FIREFOX_ID,
+      strict_min_version: '109.0',
+      data_collection_permissions: { required: ['none'] }
+    },
+    gecko_android: {
+      strict_min_version: '120.0'
+    }
+  };
+});
+markStoreBuild(amoDir);
+const amoZip = path.join(STORE_DIR, `the-amazing-digital-university-firefox-amo-v${VERSION}.zip`);
+createZip(amoDir, amoZip);
 
 // 3. Safari Web Extension source (for Xcode safari-web-extension-converter on macOS/iOS)
 const safariDir = path.join(DIST, 'safari');
@@ -185,10 +226,10 @@ const enhanceJs = fs.readFileSync(path.join(SRC, 'scripts', 'enhance.js'), 'utf8
 const navJs = fs.readFileSync(path.join(SRC, 'scripts', 'nav.js'), 'utf8');
 
 const userscript = `// ==UserScript==
-// @name         Кабінет Політехніки
+// @name         The Amazing Digital University
 // @namespace    https://t.me/mallar2d
 // @version      ${VERSION}
-// @description  Єдиний інтерфейс для кабінету здобувача Житомирської політехніки (cabinet.ztu.edu.ua) за офіційним брендбуком. Автор: Шевчук Едуард Леонідович (@mallar2d). Не збирає і не відправляє жодних даних.
+// @description  Неофіційний охайний і швидкий інтерфейс кабінету здобувача Житомирської політехніки (cabinet.ztu.edu.ua). Автор: Шевчук Едуард Леонідович (@mallar2d). Не збирає і не відправляє жодних даних.
 // @author       Шевчук Едуард Леонідович (@mallar2d)
 // @match        https://cabinet.ztu.edu.ua/*
 // @match        https://newcabinet.ztu.edu.ua/*
@@ -240,7 +281,8 @@ const userscriptLatestPath = path.join(DIST, 'ztu-cabinet.user.js');
 fs.writeFileSync(userscriptPath, userscript, 'utf8');
 fs.writeFileSync(userscriptLatestPath, userscript, 'utf8');
 
-const artifacts = [chromiumZip, firefoxXpi, safariZip, userscriptPath, userscriptLatestPath];
+// Firefox is distributed through AMO; the unsigned XPI stays in dist/ for local testing only
+const artifacts = [chromiumZip, safariZip, userscriptPath, userscriptLatestPath];
 const checksumLines = artifacts.map((p) => {
   const hash = crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
   return `${hash}  ${path.basename(p)}`;

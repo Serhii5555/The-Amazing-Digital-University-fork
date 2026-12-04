@@ -5,6 +5,9 @@
   const RELEASE_API = 'https://api.github.com/repos/mallardask-ops/The-Amazing-Digital-University/releases/latest';
   const FALLBACK_URL = 'https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest';
   const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+  // Set to true by scripts/build-packages.mjs for Chrome Web Store / AMO packages:
+  // the store delivers updates itself, so GitHub is never asked.
+  const STORE_BUILD = false;
 
   const storageGet = (keys) => new Promise((resolve) => {
     if (!api.storage?.local) return resolve({});
@@ -64,6 +67,7 @@
 
   const checkForUpdates = async (force = false) => {
     const currentVersion = api.runtime.getManifest?.()?.version || '0.0.0';
+    if (STORE_BUILD) return { available: false, store: true, currentVersion, latestVersion: currentVersion };
     const stored = await storageGet(['ztu_update_info']);
     const cached = stored.ztu_update_info;
 

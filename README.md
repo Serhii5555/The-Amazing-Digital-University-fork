@@ -1,11 +1,22 @@
 <p align="center">
-  <img src="./extension/icons/icon128.png" width="128" alt="Кабінет Політехніки">
+  <img src="./extension/icons/icon.svg" width="112" alt="The Amazing Digital University">
 </p>
 
-<h1 align="center">Кабінет Політехніки</h1>
+<h1 align="center">The Amazing Digital University</h1>
 
 <p align="center">
   Неофіційне браузерне розширення для <code>cabinet.ztu.edu.ua</code> від Шевчука Едуарда Леонідовича (<a href="https://t.me/mallar2d">@mallar2d</a>).
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/ihbnhmoalemjfgajlgccfanngakempip"><img src="./assets/buttons/chrome.png" width="300" alt="Встановити з Chrome Web Store"></a>
+  &nbsp;
+  <a href="https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/"><img src="./assets/buttons/firefox.png" width="300" alt="Встановити з Firefox Add-ons"></a>
+</p>
+
+<p align="center">
+  <sub>Chrome, Edge, Brave, Opera, Vivaldi, Arc, Helium · Firefox, Zen, Floorp, LibreWolf, Waterfox</sub><br>
+  <sub>Сторінка стору не відкривається? Значить, нова версія ще на перевірці. Поки що встановіть файл з <a href="https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest">Releases</a> за інструкцією нижче.</sub>
 </p>
 
 > **Поки качаєте плагін, гляньте гру мого друга в Steam: [Red Booth](https://store.steampowered.com/app/4463580/Red_Booth/?l=ukrainian)**
@@ -34,9 +45,9 @@
 
 ## Як встановити
 
-Усі готові файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
+Найпростіше встановити з [Chrome Web Store](https://chromewebstore.google.com/detail/ihbnhmoalemjfgajlgccfanngakempip) або [Firefox Add-ons](https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/) (кнопки на початку сторінки): в один клік і з автоматичними оновленнями. Нижче способи без стору: усі файли лежать у розділі **[Releases](https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest)**.
 
-### Chrome / Helium / Brave / Edge / Opera / Vivaldi / Arc
+### Chrome / Helium / Brave / Edge / Opera / Vivaldi / Arc без стору
 
 1. Завантажте `ztu-cabinet-chromium-v*.zip` з останнього релізу та розпакуйте в будь-яку папку.
 2. Відкрийте `chrome://extensions/` (у Edge: `edge://extensions/`, в Opera: `opera://extensions/`).
@@ -46,11 +57,7 @@
 
 ### Firefox / Zen / Floorp / LibreWolf / Waterfox
 
-Файл `ztu-cabinet-firefox-v*.xpi` **офіційно підписаний Mozilla (AMO)** і ставиться у звичайний Firefox без жодних налаштувань:
-
-1. Завантажте `ztu-cabinet-firefox-v*.xpi` з останнього релізу.
-2. Перетягніть файл у вікно Firefox (або відкрийте `about:addons` -> іконка шестерні -> **Встановити додаток із файлу...**).
-3. Підтвердьте встановлення та відкрийте `https://cabinet.ztu.edu.ua/`.
+Встановлюйте з **[Firefox Add-ons](https://addons.mozilla.org/uk/firefox/addon/the-amazing-digital-university/)**: версія там перевірена й підписана Mozilla і оновлюється автоматично. Якщо у вас стоїть старий `.xpi` з GitHub, він сам перейде на версію з AMO під час наступної перевірки оновлень.
 
 ### Safari (macOS / iOS) або Tampermonkey / Violentmonkey
 
@@ -60,10 +67,11 @@
 
 ## Про підпис, оновлення і перевірку файлів
 
-- **Автоперевірка оновлень:** раз на 6 годин розширення перевіряє номер останнього релізу на GitHub (без передачі жодних даних) і показує сповіщення у верхній панелі та в попапі, якщо вийшла нова версія.
-- **Firefox (`.xpi`):** офіційно підписаний через Mozilla Add-ons (AMO), ставиться напряму у звичайний Firefox та підтримує автоматичне оновлення через [`updates.json`](updates.json).
+- **Версії зі сторів** (Chrome Web Store, Firefox Add-ons) оновлює сам стор і нікуди більше не звертаються.
+- **Автоперевірка оновлень у версіях з GitHub:** раз на 6 годин розширення перевіряє номер останнього релізу на GitHub (без передачі жодних даних) і показує сповіщення у верхній панелі та в попапі, якщо вийшла нова версія.
+- **Firefox:** розповсюджується через Mozilla Add-ons (AMO). Старі `.xpi` з GitHub через [`updates.json`](updates.json) отримують оновлення до версії з AMO.
 - **Userscript (`.user.js`):** підтримує автоматичне оновлення в Tampermonkey / Violentmonkey через `@updateURL` з останнього релізу.
-- **Chrome / Chromium (`.zip`):** Chrome приймає підписані `.crx` лише з Chrome Web Store (або Microsoft Edge Add-ons для Edge), тому локальне встановлення йде через режим розробника або Userscript.
+- **Chrome / Chromium (`.zip` з релізу):** без стору Chrome приймає розширення лише в режимі розробника, тому зручніше ставити з Chrome Web Store.
 - **Перевірка цілісності:** у кожному релізі є `SHA256SUMS.txt` для звірки хешів, а весь вихідний код лежить відкрито в папці [`extension/`](extension/).
 
 ## Збірка з вихідного коду

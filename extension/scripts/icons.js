@@ -2,14 +2,23 @@
   const wrap = (paths, size = 18) =>
     `<svg class="ztu-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${paths}</svg>`;
 
-  // Brand mark of the extension (palithe.svg): graduation cap over a shield, on
-  // the navy plate it ships with. Rounded so it reads as a badge on the rail.
-  const ZTU_CREST = `<svg class="ztu-crest-svg" width="36" height="36" viewBox="0 0 512 512" fill="none" aria-hidden="true">
-    <rect width="512" height="512" rx="88" fill="#152952"/>
-    <path d="M 138 265 L 138 355 L 256 418 L 374 355 L 374 265" fill="none" stroke="#1C6EC2" stroke-width="24" stroke-linecap="square" stroke-linejoin="miter"/>
-    <path d="M 256 96 L 68 196 L 204 268 L 246 196 L 252 336 L 296 254 L 332 254 L 444 196 Z" fill="none" stroke="#F58220" stroke-width="24" stroke-linecap="square" stroke-linejoin="miter"/>
-    <line x1="406" y1="216" x2="406" y2="294" stroke="#F58220" stroke-width="14" stroke-linecap="square"/>
-    <polygon points="396,294 416,294 422,346 390,346" fill="#F58220"/>
+  // Brand mark of the extension (icons/icon.svg): graduation cap over a shield,
+  // on the same gradient plate the store icon uses. The gradient id is prefixed
+  // so it cannot collide with one the cabinet page defines.
+  const ZTU_CREST = `<svg class="ztu-crest-svg" width="36" height="36" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="ztu-crest-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#2A58B0"/>
+        <stop offset="1" stop-color="#132A5C"/>
+      </linearGradient>
+    </defs>
+    <rect width="128" height="128" rx="28" fill="url(#ztu-crest-bg)"/>
+    <path d="M34 60L64 74L94 60V84C94 84 82 95 64 95C46 95 34 84 34 84Z" fill="#9DB8EA"/>
+    <path d="M16 50L64 72L112 50V55L64 77L16 55Z" fill="#C9D7F0"/>
+    <path d="M64 28L112 50L64 72L16 50Z" fill="#FFFFFF"/>
+    <path d="M64 50L101 59V82" stroke="#EE781C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="64" cy="50" r="5" fill="#EE781C"/>
+    <rect x="94" y="82" width="14" height="14" rx="2.5" fill="#EE781C"/>
   </svg>`;
 
   const ROUTE_ICONS = {

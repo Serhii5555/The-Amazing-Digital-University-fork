@@ -1439,7 +1439,7 @@
       const pill = document.createElement('div');
       pill.className = 'ztu-update-pill';
       pill.innerHTML = `
-        <a href="${info.url || 'https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest'}" target="_blank" rel="noopener noreferrer" class="ztu-update-pill__link" title="Доступна нова версія розширення Кабінет Політехніки">Оновлення v${info.latestVersion}</a>
+        <a href="${info.url || 'https://github.com/mallardask-ops/The-Amazing-Digital-University/releases/latest'}" target="_blank" rel="noopener noreferrer" class="ztu-update-pill__link" title="Доступна нова версія розширення The Amazing Digital University">Оновлення v${info.latestVersion}</a>
         <button type="button" class="ztu-update-pill__close" aria-label="Сховати повідомлення про оновлення" title="Сховати">×</button>
       `;
       pill.querySelector('.ztu-update-pill__close').addEventListener('click', () => {
