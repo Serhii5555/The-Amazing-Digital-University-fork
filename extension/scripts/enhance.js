@@ -1298,10 +1298,11 @@
     overlay.dataset.ztuTamed = 'true';
     let pageLoadDone = false;
     const sync = () => {
-      const shown = overlay.style.display === 'flex';
-      // Hidden by CSS rather than an inline display:none still counts as "not loading"
-      if (!shown) pageLoadDone = true;
-      overlay.toggleAttribute('data-ztu-allow', shown && pageLoadDone);
+      const display = overlay.style.display;
+      // The cabinet starts with display:flex from its stylesheet. An empty inline
+      // value is still startup; the cabinet sets display:none when it finishes.
+      if (display === 'none') pageLoadDone = true;
+      overlay.toggleAttribute('data-ztu-allow', pageLoadDone && display === 'flex');
     };
     sync();
     new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['style'] });
