@@ -1189,7 +1189,7 @@ html[data-ztu-enabled="true"] .centered-message h2 {
   }
 
   html[data-ztu-enabled="true"] .ztu-header .user-card .username {
-    max-width: 130px !important;
+    max-width: 150px !important;
   }
 }
 
@@ -1207,7 +1207,7 @@ html[data-ztu-enabled="true"] .centered-message h2 {
   }
 
   html[data-ztu-enabled="true"] .ztu-header .user-card .username {
-    max-width: 110px !important;
+    max-width: 140px !important;
   }
 }
 
