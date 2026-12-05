@@ -920,6 +920,253 @@ html[data-ztu-enabled="true"] .ztu-injected-head .semester-button:hover {
   background-color: #122E68 !important;
 }
 
+/* Replaced by the local filter below: the site's button and its modal stay in the DOM
+   for their click handlers, but they no longer take part in the layout. */
+html[data-ztu-enabled="true"] .session-block .semester-button[data-ztu-replaced],
+html[data-ztu-enabled="true"] .ztu-injected-head .semester-button[data-ztu-replaced],
+html[data-ztu-enabled="true"] .modal[data-ztu-replaced] {
+  display: none !important;
+}
+
+/* The semester control is a filter, not an action: an outlined trigger keeps the page
+   header quiet, and the value inside it stays the strongest text of the control. */
+html[data-ztu-enabled="true"] .ztu-semester-filter {
+  position: relative; /* the menu is anchored to the trigger, not to the viewport */
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* The host styles buttons with content-box in places: keep the composed control exact */
+html[data-ztu-enabled="true"] .ztu-semester-filter,
+html[data-ztu-enabled="true"] .ztu-semester-filter * {
+  box-sizing: border-box !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  max-width: 100%;
+  padding: 8px 14px !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 10px !important; /* softer than a card, so it reads as a control */
+  color: #0F172A !important;
+  font-family: var(--ztu-font) !important;
+  text-align: left !important;
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease, border-color var(--ztu-dur-fast) ease,
+    box-shadow var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__trigger:hover {
+  background-color: #F8FAFC !important;
+}
+
+/* Open: the navy border and a soft ring tie the trigger to the menu under it */
+html[data-ztu-enabled="true"] .ztu-semester-filter__trigger[aria-expanded="true"] {
+  border-color: #152952 !important;
+  box-shadow: 0 0 0 3px rgba(21, 41, 82, 0.12) !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__icon,
+html[data-ztu-enabled="true"] .ztu-semester-filter__chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #64748B; /* 4.7:1 on white: quieter than the value, still AA */
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__chevron {
+  transition: transform var(--ztu-dur-fast) ease;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__trigger[aria-expanded="true"] .ztu-semester-filter__chevron {
+  transform: rotate(180deg);
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__cap {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #64748B;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__value {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0F172A; /* 15.4:1: the one number a student picks the semester by */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Local popover instead of the site's modal: no backdrop, the grades stay readable */
+html[data-ztu-enabled="true"] .ztu-semester-filter__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60; /* above the grade cards and the site's own overlays */
+  width: 288px;
+  max-width: calc(100vw - 32px);
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background-color: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__menu[hidden] {
+  display: none !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__group + .ztu-semester-filter__group {
+  margin-top: 4px;
+  border-top: 1px solid #F1F5F9;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__group-title {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__opt {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 7px 10px !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  color: #0F172A !important;
+  font-family: var(--ztu-font) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+  cursor: pointer;
+  transition: background-color var(--ztu-dur-fast) ease !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__opt:hover {
+  background-color: #F1F5F9 !important;
+}
+
+/* Chosen semester: the same pale blue the shell uses for a selected tab */
+html[data-ztu-enabled="true"] .ztu-semester-filter__opt[aria-selected="true"] {
+  background-color: #EFF6FF !important;
+  color: #152952 !important;
+  font-weight: 600 !important;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__badge {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border: 1px solid #DBEAFE;
+  border-radius: 999px;
+  background-color: #EFF6FF;
+  color: #152952;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__check {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #152952;
+  opacity: 0;
+}
+
+html[data-ztu-enabled="true"] .ztu-semester-filter__opt[aria-selected="true"] .ztu-semester-filter__check {
+  opacity: 1;
+}
+
+/* Dark theme: navy-slate surfaces, never inverted gray, and the same pale-blue accent */
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__trigger {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__trigger:hover {
+  background-color: #243349 !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__trigger[aria-expanded="true"] {
+  border-color: #7FA7FF !important;
+  box-shadow: 0 0 0 3px rgba(127, 167, 255, 0.24) !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__cap,
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__icon,
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__chevron,
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__group-title {
+  color: #94A3B8;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__value {
+  color: #E2E8F0;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__menu {
+  background-color: #1E293B;
+  border-color: #334155;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55);
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__group + .ztu-semester-filter__group {
+  border-top-color: #25334F;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__opt {
+  color: #E2E8F0 !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__opt:hover {
+  background-color: #243349 !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__opt[aria-selected="true"],
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__badge {
+  background-color: rgba(127, 167, 255, 0.16) !important;
+  border-color: rgba(127, 167, 255, 0.3);
+  color: #C9DBFF !important;
+}
+
+html[data-ztu-enabled="true"][data-ztu-theme="dark"] .ztu-semester-filter__check {
+  color: #C9DBFF;
+}
+
 html[data-ztu-enabled="true"] .session-block.h-100,
 html[data-ztu-enabled="true"] .session-block {
   height: auto !important;
@@ -2440,6 +2687,16 @@ html[data-ztu-enabled="true"] .unavailable-message p {
   html[data-ztu-enabled="true"] .session-block .semester-button,
   html[data-ztu-enabled="true"] .ztu-injected-head .semester-button {
     width: 100% !important;
+  }
+
+  /* The filter takes the full row on a phone, so the menu never hangs off the screen */
+  html[data-ztu-enabled="true"] .ztu-semester-filter,
+  html[data-ztu-enabled="true"] .ztu-semester-filter__trigger {
+    width: 100% !important;
+  }
+
+  html[data-ztu-enabled="true"] .ztu-semester-filter__text {
+    flex: 1 1 auto;
   }
 
   html[data-ztu-enabled="true"] .sfee-head.ztu-sfee-head-row .sfee-tabs {

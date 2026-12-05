@@ -1305,16 +1305,237 @@
     }
   };
 
+  // Semester picker. The site keeps its semester list inside a modal that covers the
+  // grades and groups nothing, so the button and the dialog are replaced by a local
+  // filter. The site's own items stay in the document, hidden, and keep their handlers:
+  // the new list mirrors them and replays the click, so the site still makes the request.
+  const ACADEMIC_YEAR_RE = /(\d{4})\s*[\/\-]\s*(\d{4})/;
+  const SEMESTER_TERM_BEFORE_RE = /(\d{1,2})\s*-?\s*й?\s*семестр/i;
+  const SEMESTER_TERM_AFTER_RE = /семестр\s*(\d{1,2})/i;
+  const ICON_SEMESTER = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  const ICON_CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  const parseSemester = (raw) => {
+    const text = (raw || '').replace(/\s+/g, ' ').trim();
+    const year = text.match(ACADEMIC_YEAR_RE);
+    const term = text.match(SEMESTER_TERM_BEFORE_RE) || text.match(SEMESTER_TERM_AFTER_RE);
+    if (!year || !term) return null;
+    return {
+      label: `${Number(term[1])} семестр ${year[1]}/${year[2]}`,
+      term: Number(term[1]),
+      year: `${year[1]}/${year[2]}`
+    };
+  };
+
+  // Innermost node per semester: a wrapper that matches the selector too is dropped so
+  // one semester cannot appear twice. Unknown markup yields fewer than two items and the
+  // caller keeps the site's own picker, which is better than an empty filter.
+  const siteSemesterItems = () => {
+    let nodes = [...document.querySelectorAll('.modal-semester')];
+    if (!nodes.length) {
+      nodes = [...document.querySelectorAll('.modal [class*="semester"], .semester-list [class*="semester"]')];
+    }
+    const leaves = nodes.filter((node) => !nodes.some((other) => other !== node && node.contains(other)));
+    const items = [];
+    leaves.forEach((node) => {
+      const parsed = parseSemester(textOf(node));
+      if (!parsed) return;
+      const active = node.classList.contains('active');
+      const known = items.find((item) => item.label === parsed.label);
+      if (!known) items.push({ ...parsed, node, active });
+      else if (active) Object.assign(known, { node, active });
+    });
+    return items;
+  };
+
+  // The oldest academic year in the student's own list is the first course, so no
+  // admission year is hardcoded: masters, shortened programmes and older intakes fit.
+  // Courses read newest first, and inside a course the second semester sits above the first.
+  const groupSemestersByCourse = (items) => {
+    const indexed = items.map((item, index) => ({ ...item, index }));
+    return [...new Set(indexed.map((item) => item.year))]
+      .sort()
+      .map((year, index) => ({
+        year,
+        course: index + 1,
+        items: indexed.filter((item) => item.year === year).sort((a, b) => b.term - a.term)
+      }))
+      .reverse();
+  };
+
+  // Source nodes of the filter on screen: a page that swaps its own list (soft
+  // navigation, semester request) leaves stale mirrors, which are rebuilt instead.
+  const semesterFilterSource = new WeakMap();
+
+  const buildSemesterFilter = () => {
+    // The host markup is only restyled while the shell is applied: with the redesign
+    // switched off, the site's own picker must stay untouched and alone on the page.
+    if (document.documentElement.getAttribute('data-ztu-enabled') === 'false') return;
+    const items = siteSemesterItems();
+    if (items.length < 2) return;
+
+    const siteButton = document.querySelector('.semester-button');
+    const head = document.querySelector('.ztu-injected-head');
+    const host = head || document.querySelector('.session-block');
+    if (!host) return;
+
+    const existing = host.querySelector('.ztu-semester-filter');
+    const key = items.map((item) => item.label).join('|');
+    const known = existing && semesterFilterSource.get(existing);
+    if (known && known.key === key && known.nodes.every((node, index) => node === items[index].node && node.isConnected)) return;
+    if (existing) existing.remove();
+
+    const siteLabel = parseSemester(textOf(siteButton));
+    const selected = items.find((item) => item.active)
+      || items.find((item) => siteLabel && item.label === siteLabel.label)
+      || items[0];
+    const groups = groupSemestersByCourse(items);
+    const courseOf = (item) => groups.find((group) => group.year === item.year)?.course || 1;
+
+    const filter = document.createElement('div');
+    filter.className = 'ztu-semester-filter';
+    filter.innerHTML = `
+      <button type="button" class="ztu-semester-filter__trigger" aria-haspopup="listbox" aria-controls="ztu-semester-menu" aria-expanded="false">
+        <span class="ztu-semester-filter__icon">${ICON_SEMESTER}</span>
+        <span class="ztu-semester-filter__text">
+          <span class="ztu-semester-filter__cap">Навчальний період</span>
+          <span class="ztu-semester-filter__value"></span>
+        </span>
+        <span class="ztu-semester-filter__chevron">${ICON_CHEVRON}</span>
+      </button>
+      <div class="ztu-semester-filter__menu" id="ztu-semester-menu" role="listbox" aria-label="Семестр" hidden></div>
+    `;
+
+    const trigger = filter.querySelector('.ztu-semester-filter__trigger');
+    const menu = filter.querySelector('.ztu-semester-filter__menu');
+    const value = filter.querySelector('.ztu-semester-filter__value');
+    const setValue = (item) => {
+      const text = `${item.label} • ${courseOf(item)} курс`;
+      value.textContent = text;
+      trigger.title = text;
+    };
+    setValue(selected);
+
+    let current = selected.label;
+    const markSelected = () => {
+      menu.querySelectorAll('.ztu-semester-filter__opt').forEach((option) => {
+        option.setAttribute('aria-selected', String(option.dataset.label === current));
+      });
+    };
+
+    let rendered = 0;
+    groups.forEach((group) => {
+      const block = document.createElement('div');
+      block.className = 'ztu-semester-filter__group';
+      const title = document.createElement('div');
+      title.className = 'ztu-semester-filter__group-title';
+      title.textContent = `${group.course} курс (${group.year})`;
+      block.append(title);
+      group.items.forEach((item) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'ztu-semester-filter__opt';
+        option.setAttribute('role', 'option');
+        option.dataset.label = item.label;
+        const name = document.createElement('span');
+        name.className = 'ztu-semester-filter__name';
+        name.textContent = item.label;
+        option.append(name);
+        // The freshest semester of the list is the one being taught now
+        if (!rendered++) {
+          const badge = document.createElement('span');
+          badge.className = 'ztu-semester-filter__badge';
+          badge.textContent = 'Поточний';
+          option.append(badge);
+        }
+        const check = document.createElement('span');
+        check.className = 'ztu-semester-filter__check';
+        check.innerHTML = ICON_CHECK;
+        option.append(check);
+        block.append(option);
+      });
+      menu.append(block);
+    });
+    markSelected();
+
+    const onOutsideClick = (event) => {
+      if (!filter.contains(event.target)) close();
+    };
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      close();
+      trigger.focus();
+    };
+    const close = () => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', onOutsideClick, true);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+    const open = ({ focusItem = false } = {}) => {
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      document.addEventListener('click', onOutsideClick, true);
+      document.addEventListener('keydown', onKeyDown);
+      // A keyboard user lands straight on the current semester; a mouse user keeps the
+      // pointer where it is and gets no focus ring across the list.
+      if (focusItem) menu.querySelector('[aria-selected="true"]')?.focus();
+    };
+
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (menu.hidden) open({ focusItem: event.detail === 0 });
+      else close();
+    });
+
+    menu.addEventListener('click', (event) => {
+      const option = event.target.closest('.ztu-semester-filter__opt');
+      const item = option && items.find((entry) => entry.label === option.dataset.label);
+      if (!item) return;
+      current = item.label;
+      markSelected();
+      setValue(item);
+      close();
+      trigger.focus();
+      // The site owns the request and the grade list: replay the click on its own item
+      item.node.click();
+    });
+
+    if (head && host === head) head.classList.add('ztu-injected-head--with-action');
+    if (host === head) host.append(filter);
+    else host.prepend(filter);
+
+    if (siteButton) siteButton.setAttribute('data-ztu-replaced', '');
+    items[0].node.closest('.modal')?.setAttribute('data-ztu-replaced', '');
+    semesterFilterSource.set(filter, { key, nodes: items.map((item) => item.node) });
+  };
+
   const enhanceSessionPage = () => {
     const container = document.getElementById('pointsContainer');
     if (!container) return;
 
-    // Align semester picker cleanly on the right side of the injected page header
-    const semBtn = document.querySelector('.session-block .semester-button');
-    const head = document.querySelector('.ztu-injected-head');
-    if (semBtn && head && !head.contains(semBtn)) {
-      head.classList.add('ztu-injected-head--with-action');
-      head.appendChild(semBtn);
+    buildSemesterFilter();
+    // The site can render its semester list with the modal markup later in the page
+    // lifecycle. Build the filter as soon as two semesters are known, then stop. One
+    // watcher at a time: a soft navigation re-enters here with the same page.
+    const watchRoot = document.documentElement;
+    if (siteSemesterItems().length < 2 && watchRoot.dataset.ztuSemesterWatch !== 'true') {
+      watchRoot.dataset.ztuSemesterWatch = 'true';
+      let watching = true;
+      const watcher = new MutationObserver(() => {
+        if (!watching || siteSemesterItems().length < 2) return;
+        watching = false;
+        watcher.disconnect();
+        watchRoot.removeAttribute('data-ztu-semester-watch');
+        buildSemesterFilter();
+      });
+      watcher.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => {
+        watching = false;
+        watcher.disconnect();
+        watchRoot.removeAttribute('data-ztu-semester-watch');
+      }, 10000);
     }
 
     const classifyCards = () => {
