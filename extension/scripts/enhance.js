@@ -1131,6 +1131,251 @@
     }
   };
 
+  // QR payment button for the requisites card. It sits next to the site's own "Скопіювати
+  // все", is rendered on every fee page without any precondition, and reads the fields of
+  // the section only when pressed. The amount is never taken from the page: the code leaves
+  // it empty and the payer enters it in the bank.
+  const QUICK_PAY_FIELDS = [
+    ['recipient', /^(отримувач|одержувач|найменування отримувача|отримувач коштів)/i],
+    ['iban', /^(iban|рахунок|номер рахунку|розрахунковий рахунок)/i],
+    ['edrpou', /^(єдрпоу|едрпоу|код єдрпоу|код за єдрпоу|іпн)/i],
+    ['purpose', /^(призначення платежу|призначення)/i]
+  ];
+  const QUICK_PAY_QR_HEAD = ['BCD', '002', '1', 'UCT', ''];
+  const ICON_QR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2M14 20h1M20 14h1" stroke-linecap="round"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  const cleanRequisite = (raw) => (raw || '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*(скопіювати|копіювати|copy)\s*$/i, '')
+    .trim();
+
+  // Text of a node without the copy buttons and the advisory notes around a value: the
+  // site prints hints like "Вкажіть саме так..." next to the purpose, and a bank must not
+  // receive them as part of the payment description.
+  const valueWithoutButtons = (node) => {
+    if (!node) return '';
+    const clone = node.cloneNode(true);
+    clone.querySelectorAll('button, svg, small, .sfee-copy, .sfee-tile__copy, [class*="hint"], [class*="note"], [class*="muted"]').forEach((el) => el.remove());
+    return cleanRequisite(clone.textContent);
+  };
+
+  // Advisory sentences about how to fill the purpose, kept out of the payment description
+  const PURPOSE_HINT_RE = /(вкажіть саме так|за призначенням бухгалтер|зарахує оплату|зарахування оплати|не забудьте|зверніться до бухгалтер)/i;
+
+  // The hint is cut from its first marker to the end: it may follow the purpose in the same
+  // line, so dropping whole sentences would take the student's own data with it.
+  const stripPurposeHints = (text) => {
+    const value = String(text || '');
+    const hint = value.match(PURPOSE_HINT_RE);
+    const kept = hint ? value.slice(0, hint.index) : value;
+    return kept.replace(/[\s,;:.]+$/, '').trim();
+  };
+
+  // The section is read on every click, so a tab switch or a refreshed card is picked up
+  const readFeeRequisites = (card) => {
+    const found = {};
+    card.querySelectorAll('dt').forEach((term) => {
+      const label = cleanRequisite(term.textContent).replace(/:$/, '');
+      const field = QUICK_PAY_FIELDS.find(([, pattern]) => pattern.test(label));
+      if (!field) return;
+      const value = term.nextElementSibling;
+      if (value) found[field[0]] = valueWithoutButtons(value);
+    });
+
+    const purposeTile = card.querySelector('.sfee-tile--purpose');
+    if (purposeTile) {
+      const label = cleanRequisite(purposeTile.querySelector('.sfee-tile__label')?.textContent);
+      const valueNode = purposeTile.querySelector('.sfee-tile__value');
+      const body = valueNode
+        ? valueWithoutButtons(valueNode)
+        : valueWithoutButtons(purposeTile).replace(label, '').trim();
+      found.purpose = found.purpose || body;
+    }
+
+    const cardText = cleanRequisite(card.textContent);
+    // Spaces are stripped before matching: the site may print the account as UA21 3223 ...
+    const flat = cardText.replace(/\s+/g, '');
+    if (!found.iban) found.iban = flat.match(/UA\d{27}/)?.[0] || '';
+    if (!found.edrpou) found.edrpou = flat.match(/(?:єдрпоу|едрпоу|іпн)(\d{8})/i)?.[1] || '';
+    if (!found.recipient) {
+      // The first fact row is the recipient unless it holds a code we already matched
+      const first = card.querySelector('.sfee-facts dd');
+      const guess = valueWithoutButtons(first);
+      if (guess && !/^UA\d{27}$/.test(guess.replace(/\s+/g, '')) && !/^\d{8}$/.test(guess)) found.recipient = guess;
+    }
+    if (!found.recipient) {
+      const hinted = card.querySelector('[class*="recipient"], [class*="payee"], [class*="otrimuvach"]');
+      if (hinted) found.recipient = valueWithoutButtons(hinted);
+    }
+    if (!found.purpose) {
+      const framed = card.querySelector('.sfee-tile__label');
+      const value = framed?.parentElement?.querySelector('.sfee-tile__value');
+      if (value && /призначення/i.test(textOf(framed))) found.purpose = valueWithoutButtons(value);
+    }
+
+    return {
+      recipient: found.recipient || '',
+      iban: (found.iban || '').replace(/\s+/g, ''),
+      edrpou: (found.edrpou || '').match(/\d{8}/)?.[0] || '',
+      purpose: stripPurposeHints(found.purpose)
+    };
+  };
+
+  // Smallest element that holds both the card title and the account number
+  const findFeeCard = (page) => {
+    const candidates = [...page.querySelectorAll('.sfee-pay, .sfee-card, section, article, div')]
+      .filter((el) => /реквізити для оплати/i.test(textOf(el)) && /UA\d{27}/.test(textOf(el).replace(/\s+/g, '')));
+    return candidates.sort((a, b) => textOf(a).length - textOf(b).length)[0] || null;
+  };
+
+  // NBU payment QR (Постанова НБУ № 68): BCD, version 002, UTF-8, credit transfer UCT,
+  // empty BIC, payee, IBAN, empty amount, EDRPOU and the purpose last. Bank apps read the
+  // link form, https://bank.gov.ua/qr/<payload in base64url>, not the raw text.
+  const nbuQrPayload = ({ recipient, iban, edrpou, purpose }) => [
+    ...QUICK_PAY_QR_HEAD,
+    String(recipient || '').slice(0, 70),
+    iban,
+    '',
+    edrpou || '',
+    '',
+    '',
+    String(purpose || '').slice(0, 140)
+  ].join('\n');
+
+  const utf8Bytes = (text) => {
+    try {
+      return [...new TextEncoder().encode(text)];
+    } catch {
+      return unescape(encodeURIComponent(text)).split('').map((char) => char.charCodeAt(0));
+    }
+  };
+
+  const utf8Size = (text) => utf8Bytes(text).length;
+
+  const base64Url = (bytes) => {
+    let binary = '';
+    bytes.forEach((byte) => {
+      binary += String.fromCharCode(byte);
+    });
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+
+  const nbuQrUrl = (payload) => `https://bank.gov.ua/qr/${base64Url(utf8Bytes(payload))}`;
+
+  // Keeps the encoded link inside what the encoder can hold, trimming the purpose only
+  const nbuQrLink = (parts) => {
+    const limit = window.__ZTU_QR__?.capacity?.() || 520;
+    let purpose = parts.purpose;
+    let url = nbuQrUrl(nbuQrPayload({ ...parts, purpose }));
+    while (utf8Size(url) > limit && purpose.length > 0) {
+      purpose = purpose.slice(0, Math.max(0, purpose.length - 12)).trimEnd();
+      url = nbuQrUrl(nbuQrPayload({ ...parts, purpose: purpose ? `${purpose}…` : '' }));
+    }
+    return url;
+  };
+
+  const qrSvg = (symbol) => {
+    const path = [];
+    for (let row = 0; row < symbol.size; row += 1) {
+      for (let col = 0; col < symbol.size; col += 1) {
+        if (symbol.modules[row * symbol.size + col]) path.push(`M${col} ${row}h1v1h-1z`);
+      }
+    }
+    return `<svg class="ztu-pay-qr-code" viewBox="0 0 ${symbol.size} ${symbol.size}" width="232" height="232" role="img" aria-label="QR-код для оплати за стандартом НБУ" shape-rendering="crispEdges"><rect width="${symbol.size}" height="${symbol.size}" fill="#FFFFFF"/><path d="${path.join('')}" fill="#0F172A"/></svg>`;
+  };
+
+  const showQrDialog = ({ requisites, symbol, trigger }) => {
+    const close = (restoreFocus) => {
+      overlay.remove();
+      document.removeEventListener('keydown', onKey, true);
+      if (restoreFocus) trigger.focus();
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') close(true);
+    };
+
+    const overlay = document.createElement('div');
+    overlay.className = 'ztu-pay-qr-overlay';
+    overlay.innerHTML = `
+      <div class="ztu-pay-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="ztu-pay-qr-title">
+        <div class="ztu-pay-qr-dialog__head">
+          <h3 class="ztu-pay-qr-dialog__title" id="ztu-pay-qr-title">Оплата через QR-код</h3>
+          <button type="button" class="ztu-pay-qr-dialog__close" aria-label="Закрити">${ICON_CLOSE}</button>
+        </div>
+        <div class="ztu-pay-qr-dialog__body">
+          ${qrSvg(symbol)}
+          <p class="ztu-pay-qr-dialog__lead">Відскануйте камерою телефону або через сканер у Приват24 / Monobank — усі реквізити заповняться автоматично</p>
+          <p class="ztu-pay-qr-dialog__note">Сума не вказана: введіть її в банку.</p>
+          <dl class="ztu-pay-qr-dialog__facts">
+            ${requisites.recipient ? `<div><dt>Отримувач</dt><dd>${requisites.recipient}</dd></div>` : ''}
+            <div><dt>IBAN</dt><dd>${requisites.iban}</dd></div>
+            ${requisites.edrpou ? `<div><dt>ЄДРПОУ</dt><dd>${requisites.edrpou}</dd></div>` : ''}
+            ${requisites.purpose ? `<div><dt>Призначення</dt><dd>${requisites.purpose}</dd></div>` : ''}
+          </dl>
+        </div>
+      </div>
+    `;
+
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) close(true);
+    });
+    overlay.querySelector('.ztu-pay-qr-dialog__close').addEventListener('click', () => close(true));
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(overlay);
+    overlay.querySelector('.ztu-pay-qr-dialog__close').focus();
+  };
+
+  // The site renders the requisites only when there is something to pay, so nothing here
+  // depends on values: the button is placed next to "Скопіювати все" whenever that button
+  // exists, and the section is read on click.
+  const mountQuickPay = () => {
+    if (document.documentElement.getAttribute('data-ztu-enabled') === 'false') return;
+    const page = document.querySelector('.sfee-page');
+    if (!page || page.querySelector('.ztu-pay-qr')) return;
+
+    const copyAll = page.querySelector('.sfee-pay__copy-all')
+      || [...page.querySelectorAll('button, a')].find((el) => /^скопіювати все$/i.test(textOf(el)));
+    if (!copyAll) return;
+
+    const row = document.createElement('div');
+    row.className = 'ztu-pay-qr__row';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'ztu-pay-qr';
+    button.innerHTML = `${ICON_QR}<span>Оплатити через QR-код</span>`;
+    const status = document.createElement('p');
+    status.className = 'ztu-pay-qr__status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    copyAll.before(row);
+    row.append(copyAll, button);
+    row.after(status);
+
+    button.addEventListener('click', () => {
+      const qr = window.__ZTU_QR__;
+      if (!qr) {
+        status.textContent = 'QR недоступний: не завантажився генератор кодів.';
+        return;
+      }
+      const card = findFeeCard(page);
+      const requisites = card ? readFeeRequisites(card) : { recipient: '', iban: '', edrpou: '', purpose: '' };
+      if (!requisites.iban) {
+        status.textContent = 'Не вдалося прочитати реквізити з картки. Скористайтеся кнопкою «Скопіювати все».';
+        console.warn('[ZTU] quick pay: no IBAN in the requisites card', card);
+        return;
+      }
+      const symbol = qr.encode(nbuQrLink(requisites));
+      if (!symbol) {
+        status.textContent = 'Не вдалося згенерувати QR для цих реквізитів.';
+        return;
+      }
+      status.textContent = '';
+      showQrDialog({ requisites, symbol, trigger: button });
+    });
+  };
+
   const enhanceFeePage = () => {
     const page = document.querySelector('.sfee-page');
     if (!page || page.dataset.ztuEnhanced === 'true') return;
@@ -1175,7 +1420,17 @@
     };
 
     classifyFee();
-    const obs = new MutationObserver(() => requestAnimationFrame(classifyFee));
+    mountQuickPay();
+    // A tab switch or an AJAX refresh can bring the requisites card later; the sweep is
+    // throttled because the page mutates on every history or summary update.
+    let quickPayAttemptAt = 0;
+    const obs = new MutationObserver(() => requestAnimationFrame(() => {
+      classifyFee();
+      const now = Date.now();
+      if (now - quickPayAttemptAt < 1000) return;
+      quickPayAttemptAt = now;
+      mountQuickPay();
+    }));
     obs.observe(page, { childList: true, subtree: true });
   };
 
