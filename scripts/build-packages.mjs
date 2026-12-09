@@ -222,6 +222,7 @@ const fontUrls = Object.fromEntries(['cyrillic', 'cyrillic-ext', 'latin'].map((s
   'data:font/woff2;base64,' + fs.readFileSync(path.join(SRC, 'fonts', `montserrat-${subset}.woff2`)).toString('base64')
 ]));
 const iconsJs = fs.readFileSync(path.join(SRC, 'scripts', 'icons.js'), 'utf8');
+const qrJs = fs.readFileSync(path.join(SRC, 'scripts', 'qr.js'), 'utf8');
 const enhanceJs = fs.readFileSync(path.join(SRC, 'scripts', 'enhance.js'), 'utf8');
 const navJs = fs.readFileSync(path.join(SRC, 'scripts', 'nav.js'), 'utf8');
 
@@ -261,6 +262,7 @@ ${fontsJs}
 ${themeBootJs}
 
 ${iconsJs}
+${qrJs}
 ${enhanceJs}
 
   const runEnd = () => {

@@ -1131,6 +1131,188 @@
     }
   };
 
+  const QUICK_PAY_FIELDS = [
+    ['recipient', /^(отримувач( коштів)?|одержувач|найменування отримувача)$/i],
+    ['iban', /^(iban|рахунок( \(iban\))?|номер рахунку|розрахунковий рахунок)$/i],
+    ['edrpou', /^(єдрпоу|едрпоу|код (за )?єдрпоу|іпн)$/i],
+    ['purpose', /^призначення( платежу)?$/i]
+  ];
+  const ICON_QR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2M14 20h1M20 14h1" stroke-linecap="round"/></svg>';
+  const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  const valueWithoutButtons = (node) => {
+    if (!node) return '';
+    const clone = node.cloneNode(true);
+    clone.querySelectorAll('button, svg, small, .sfee-copy, [class*="hint"], [class*="note"]').forEach((el) => el.remove());
+    return textOf(clone);
+  };
+
+  const readFeeRequisites = (card) => {
+    const found = {};
+    const read = (label, node, copied = '') => {
+      const name = textOf(label).replace(/:$/, '').trimEnd();
+      const field = QUICK_PAY_FIELDS.find(([, pattern]) => pattern.test(name));
+      if (!field || found[field[0]]) return;
+      const [key] = field;
+      let value = copied.trim() || valueWithoutButtons(node);
+      if (key === 'purpose' && !copied.trim()) {
+        value = value.replace(/\s+вкажіть саме так(?:\s|[.,:—-]|$).*$/i, '').trim();
+      }
+      found[key] = value;
+    };
+
+    card.querySelectorAll('.sfee-tile').forEach((tile) => {
+      read(tile.querySelector('.sfee-tile__label'), tile.querySelector('.sfee-tile__value'),
+        tile.querySelector('.sfee-tile__copy[data-copy]')?.dataset.copy);
+    });
+    card.querySelectorAll('dt').forEach((term) => {
+      if (term.nextElementSibling?.matches('dd')) read(term, term.nextElementSibling);
+    });
+
+    return {
+      recipient: found.recipient || '',
+      iban: (found.iban || '').replace(/\s+/g, '').toUpperCase(),
+      edrpou: (found.edrpou || '').replace(/\s+/g, ''),
+      purpose: found.purpose || ''
+    };
+  };
+
+  const validFeeRequisites = ({ recipient, iban, edrpou, purpose }) => (
+    Boolean(recipient && purpose)
+    && /^UA\d{27}$/.test(iban)
+    && BigInt(iban.slice(4) + '3010' + iban.slice(2, 4)) % 97n === 1n
+    && /^(?:\d{8}|\d{10})$/.test(edrpou)
+    && [recipient, purpose].every((value) => !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value))
+  );
+
+  // NBU Resolution 97, Annex 3, format 002. Use Windows-1251 where it preserves the
+  // complete payload and saves space over UTF-8.
+  const nbuQrLink = ({ recipient, iban, edrpou, purpose }) => {
+    if ([...recipient].length > 140 || [...purpose].length > 420) return null;
+    const payload = (encoding) => ['BCD', '002', encoding, 'UCT', '', recipient, iban, '',
+      edrpou, '', '', purpose, '', ''].join('\n');
+    const utf8 = new TextEncoder().encode(payload('1'));
+    const bytes = Uint8Array.from({ length: 256 }, (_, index) => index);
+    const codePage = new TextDecoder('windows-1251').decode(bytes);
+    const legacy = [...payload('2')].map((char) => codePage.indexOf(char));
+    const data = legacy.length < utf8.length && legacy.every((byte) => byte !== -1) ? legacy : utf8;
+    const encoded = btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return encoded.length <= 475 ? `https://bank.gov.ua/qr/${encoded}` : null;
+  };
+
+  // Hryvnia glyph traced from the NBU Resolution 97, Annex 3 QR example.
+  const HRYVNIA_PATH = 'M302 870 c-53 -8 -62 -20 -62 -89 0 -45 2 -52 17 -47 39 15 151 29 186 22 45 -8 87 -51 87 -88 0 -16 -13 -42 -31 -63 l-31 -35 -123 0 c-132 0 -135 -1 -135 -56 0 -23 2 -24 77 -24 75 0 76 0 58 -20 -14 -16 -31 -20 -82 -20 l-63 0 0 -40 c0 -36 2 -40 25 -40 22 0 24 -3 15 -19 -17 -32 -12 -118 10 -160 44 -88 126 -116 305 -108 66 3 132 10 148 16 26 10 27 14 27 77 0 59 -2 65 -17 59 -50 -19 -134 -35 -184 -35 -47 0 -63 5 -87 25 -48 40 -50 85 -6 129 13 13 42 16 165 16 l149 0 0 40 0 40 -102 0 c-100 0 -101 0 -83 20 16 17 31 20 107 20 l88 0 0 40 0 40 -45 0 -45 0 21 41 c36 68 12 163 -54 213 -62 48 -205 68 -335 46z';
+  const HRYVNIA_DIAMETERS = [17, 19, 19, 21, 23, 23, 25, 25];
+
+  const qrSvg = ({ size, modules, version }) => {
+    const path = [];
+    for (let row = 0; row < size; row += 1) {
+      for (let col = 0; col < size; col += 1) {
+        if (modules[row * size + col]) path.push(`M${col} ${row}h1v1h-1z`);
+      }
+    }
+
+    const width = size + 8;
+    const center = size / 2;
+    const diameter = HRYVNIA_DIAMETERS[version - 10];
+    const glyph = diameter - 4;
+    const scale = glyph / 960;
+    return `<svg class="ztu-pay-qr-code" viewBox="-4 -4 ${width} ${width}" width="296" height="296" role="img" aria-label="Платіжний QR-код НБУ" shape-rendering="crispEdges">
+      <rect x="-4" y="-4" width="${width}" height="${width}" fill="#fff"/>
+      <path d="${path.join('')}" fill="#000"/>
+      <g shape-rendering="geometricPrecision">
+        <circle cx="${center}" cy="${center}" r="${diameter / 2}" fill="#fff"/>
+        <path transform="translate(${center - glyph / 2} ${center + glyph / 2}) scale(${scale} ${-scale})" d="${HRYVNIA_PATH}" fill="#000"/>
+      </g>
+    </svg>`;
+  };
+
+  const showQrDialog = ({ requisites, symbol, trigger }) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ztu-pay-qr-dialog';
+    dialog.setAttribute('aria-labelledby', 'ztu-pay-qr-title');
+    dialog.innerHTML = `
+      <div class="ztu-pay-qr-dialog__head">
+        <h3 class="ztu-pay-qr-dialog__title" id="ztu-pay-qr-title">Оплата через QR-код</h3>
+        <button type="button" class="ztu-pay-qr-dialog__close" aria-label="Закрити" autofocus>${ICON_CLOSE}</button>
+      </div>
+      <div class="ztu-pay-qr-dialog__body">
+        ${qrSvg(symbol)}
+        <p class="ztu-pay-qr-dialog__lead">Відскануйте QR-код у банківському застосунку й звірте реквізити.</p>
+        <p class="ztu-pay-qr-dialog__note">Сума не вказана. Введіть її в банку.</p>
+        <dl class="ztu-pay-qr-dialog__facts"></dl>
+      </div>
+    `;
+
+    const facts = dialog.querySelector('.ztu-pay-qr-dialog__facts');
+    [
+      ['Отримувач', requisites.recipient],
+      ['IBAN', requisites.iban],
+      ['ЄДРПОУ', requisites.edrpou],
+      ['Призначення', requisites.purpose]
+    ].forEach(([label, value]) => {
+      const row = document.createElement('div');
+      row.append(makeElement('dt', '', label), makeElement('dd', '', value));
+      facts.append(row);
+    });
+
+    dialog.querySelector('.ztu-pay-qr-dialog__close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right
+        || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (trigger.isConnected) trigger.focus();
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+
+  const mountQuickPay = (page) => {
+    if (document.documentElement.getAttribute('data-ztu-enabled') === 'false') return;
+    const copyAll = page.querySelector('.sfee-pay__copy-all')
+      || [...page.querySelectorAll('button, a')].find((el) => /^скопіювати все$/i.test(textOf(el)));
+    const existing = page.querySelector('.ztu-pay-qr__row');
+    if (existing?.contains(copyAll)) return;
+    existing?.remove();
+    const card = copyAll?.closest('.sfee-pay, section, article');
+    if (!card) return;
+
+    const row = makeElement('div', 'ztu-pay-qr__row');
+    const button = makeElement('button', 'ztu-pay-qr');
+    button.type = 'button';
+    button.innerHTML = `${ICON_QR}<span>Оплатити через QR-код</span>`;
+    const status = makeElement('p', 'ztu-pay-qr__status');
+    status.setAttribute('role', 'status');
+
+    copyAll.before(row);
+    row.append(copyAll, button, status);
+    button.addEventListener('click', () => {
+      const requisites = readFeeRequisites(card);
+      if (!validFeeRequisites(requisites)) {
+        status.textContent = 'Не вдалося перевірити всі реквізити. Скористайтеся кнопкою «Скопіювати все».';
+        return;
+      }
+
+      const link = nbuQrLink(requisites);
+      if (!link) {
+        status.textContent = 'Реквізити задовгі для QR-коду. Скористайтеся кнопкою «Скопіювати все».';
+        return;
+      }
+
+      const symbol = window.__ZTU_QR__?.encode(link);
+      if (!symbol) {
+        status.textContent = 'Не вдалося згенерувати QR-код. Скористайтеся кнопкою «Скопіювати все».';
+        return;
+      }
+      status.textContent = '';
+      showQrDialog({ requisites, symbol, trigger: button });
+    });
+  };
+
   const enhanceFeePage = () => {
     const page = document.querySelector('.sfee-page');
     if (!page || page.dataset.ztuEnhanced === 'true') return;
@@ -1175,7 +1357,17 @@
     };
 
     classifyFee();
-    const obs = new MutationObserver(() => requestAnimationFrame(classifyFee));
+    mountQuickPay(page);
+    let frame = 0;
+    const obs = new MutationObserver(() => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!page.isConnected) return;
+        classifyFee();
+        mountQuickPay(page);
+      });
+    });
     obs.observe(page, { childList: true, subtree: true });
   };
 
@@ -1305,17 +1497,215 @@
     }
   };
 
+  const ACADEMIC_YEAR_RE = /(\d{4})\s*[\/\-]\s*(\d{4})/;
+  const SEMESTER_TERM_BEFORE_RE = /(\d{1,2})\s*-?\s*й?\s*семестр/i;
+  const SEMESTER_TERM_AFTER_RE = /семестр\s*(\d{1,2})/i;
+  const ICON_SEMESTER = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  const ICON_CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  const parseSemester = (text) => {
+    const year = text.match(ACADEMIC_YEAR_RE);
+    const term = text.match(SEMESTER_TERM_BEFORE_RE) || text.match(SEMESTER_TERM_AFTER_RE);
+    if (!year || !term) return null;
+    return {
+      label: `${Number(term[1])} семестр ${year[1]}/${year[2]}`,
+      term: Number(term[1]),
+      year: `${year[1]}/${year[2]}`
+    };
+  };
+
+  const siteSemesterItems = (modal) => {
+    const nodes = [...modal.querySelectorAll('button.modal-semester, a.modal-semester')];
+    const items = nodes.map((node) => {
+      const parsed = parseSemester(textOf(node));
+      return parsed && { ...parsed, node };
+    });
+    // Leave the native picker intact if the mirror would lose or conflate any choices.
+    if (items.some((item) => !item) || new Set(items.map((item) => item.label)).size !== nodes.length) return [];
+    return items;
+  };
+
+  const groupSemestersByCourse = (items) => [...new Set(items.map((item) => item.year))]
+    .sort()
+    .map((year, index) => ({
+      year,
+      course: index + 1,
+      items: items.filter((item) => item.year === year).sort((a, b) => b.term - a.term)
+    }))
+    .reverse();
+
+  const buildSemesterFilter = (items, host, siteButton) => {
+    const groups = groupSemestersByCourse(items);
+    const filter = makeElement('div', 'ztu-semester-filter');
+    filter.innerHTML = `
+      <button type="button" class="ztu-semester-filter__trigger" aria-haspopup="listbox" aria-controls="ztu-semester-menu" aria-expanded="false">
+        <span class="ztu-semester-filter__icon">${ICON_SEMESTER}</span>
+        <span class="ztu-semester-filter__text">
+          <span class="ztu-semester-filter__cap">Навчальний період</span>
+          <span class="ztu-semester-filter__value"></span>
+        </span>
+        <span class="ztu-semester-filter__chevron">${ICON_CHEVRON}</span>
+      </button>
+      <div class="ztu-semester-filter__menu" id="ztu-semester-menu" role="listbox" aria-label="Семестр" hidden></div>
+    `;
+
+    const trigger = filter.querySelector('.ztu-semester-filter__trigger');
+    const menu = filter.querySelector('.ztu-semester-filter__menu');
+    const value = filter.querySelector('.ztu-semester-filter__value');
+    const options = [];
+    let selectedOption;
+
+    const close = () => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', onOutside, true);
+    };
+
+    const onOutside = (event) => {
+      if (!filter.contains(event.target)) close();
+    };
+
+    const open = () => {
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      document.addEventListener('pointerdown', onOutside, true);
+      selectedOption?.focus({ preventScroll: true });
+      selectedOption?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+
+    groups.forEach((group) => {
+      const title = `${group.course} курс (${group.year})`;
+      const block = makeElement('div', 'ztu-semester-filter__group');
+      block.setAttribute('role', 'group');
+      block.setAttribute('aria-label', title);
+      const heading = makeElement('div', 'ztu-semester-filter__group-title', title);
+      heading.setAttribute('aria-hidden', 'true');
+      block.append(heading);
+
+      group.items.forEach((item) => {
+        const option = makeElement('button', 'ztu-semester-filter__opt');
+        option.type = 'button';
+        option.tabIndex = -1;
+        option.setAttribute('role', 'option');
+        option.append(makeElement('span', 'ztu-semester-filter__name', item.label));
+        if (!options.length) option.append(makeElement('span', 'ztu-semester-filter__badge', 'Поточний'));
+        const check = makeElement('span', 'ztu-semester-filter__check');
+        check.setAttribute('aria-hidden', 'true');
+        check.innerHTML = ICON_CHECK;
+        option.append(check);
+        option.addEventListener('click', () => {
+          item.node.click();
+          syncSelected();
+          close();
+          trigger.focus();
+        });
+        options.push({ option, item, course: group.course });
+        block.append(option);
+      });
+      menu.append(block);
+    });
+
+    const syncSelected = () => {
+      const siteLabel = parseSemester(textOf(siteButton))?.label;
+      const active = options.find(({ item }) => item.label === siteLabel)
+        || options.find(({ item }) => item.node.classList.contains('active'))
+        || options[0];
+      if (active.option === selectedOption) return;
+      selectedOption = active.option;
+      const label = `${active.item.label} • ${active.course} курс`;
+      value.textContent = label;
+      trigger.title = label;
+      options.forEach(({ option }) => option.setAttribute('aria-selected', String(option === selectedOption)));
+    };
+
+    trigger.addEventListener('click', () => {
+      if (menu.hidden) open();
+      else close();
+    });
+    filter.addEventListener('focusout', (event) => {
+      if (!filter.contains(event.relatedTarget)) close();
+    });
+    filter.addEventListener('keydown', (event) => {
+      const { key } = event;
+      if (key === 'Escape' && !menu.hidden) {
+        event.preventDefault();
+        close();
+        trigger.focus();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+      event.preventDefault();
+      if (menu.hidden) {
+        open();
+        return;
+      }
+
+      const index = options.findIndex(({ option }) => option === document.activeElement);
+      const last = options.length - 1;
+      const next = key === 'Home' ? 0 : key === 'End' ? last
+        : key === 'ArrowDown' ? Math.min(last, index + 1) : Math.max(0, index - 1);
+      options[next].option.focus();
+    });
+
+    host.insertBefore(filter, host === siteButton.parentElement ? siteButton : host.firstChild);
+    syncSelected();
+    return {
+      items,
+      syncSelected,
+      remove() {
+        close();
+        filter.remove();
+      }
+    };
+  };
+
+  const semesterPickers = new WeakMap();
+
+  const enhanceSemesterPicker = (session) => {
+    if (!session || document.documentElement.getAttribute('data-ztu-enabled') === 'false' || semesterPickers.has(session)) return;
+    const siteButton = session.querySelector('.semester-button');
+    if (!siteButton) return;
+    const head = session.closest('.site-content')?.querySelector(':scope > .ztu-injected-head');
+    if (head) {
+      head.classList.add('ztu-injected-head--with-action');
+      head.append(siteButton);
+    }
+
+    const modal = session.querySelector('#semesterModal') || document.getElementById('semesterModal');
+    if (!modal) return;
+
+    let filter = null;
+    const sync = () => {
+      if (!session.isConnected) return;
+      const items = siteSemesterItems(modal);
+      const canMirror = items.length >= 2;
+      const sameItems = canMirror && filter && items.length === filter.items.length && items.every((item, index) => (
+        item.node === filter.items[index].node && item.label === filter.items[index].label
+      ));
+      if (sameItems) {
+        filter.syncSelected();
+        return;
+      }
+
+      filter?.remove();
+      filter = canMirror ? buildSemesterFilter(items, head || session, siteButton) : null;
+      siteButton.toggleAttribute('data-ztu-replaced', canMirror);
+      modal.toggleAttribute('data-ztu-replaced', canMirror);
+    };
+
+    const observer = new MutationObserver(sync);
+    observer.observe(modal, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    observer.observe(siteButton, { childList: true, subtree: true, characterData: true });
+    semesterPickers.set(session, observer);
+    sync();
+  };
+
   const enhanceSessionPage = () => {
     const container = document.getElementById('pointsContainer');
     if (!container) return;
 
-    // Align semester picker cleanly on the right side of the injected page header
-    const semBtn = document.querySelector('.session-block .semester-button');
-    const head = document.querySelector('.ztu-injected-head');
-    if (semBtn && head && !head.contains(semBtn)) {
-      head.classList.add('ztu-injected-head--with-action');
-      head.appendChild(semBtn);
-    }
+    enhanceSemesterPicker(container.closest('.session-block'));
 
     const classifyCards = () => {
       container.querySelectorAll('.point-item, :scope > div').forEach((card) => {
@@ -1666,7 +2056,16 @@
     checkUpdateNotice(); // once per full page load, not on soft swaps
 
     window.__ZTU_ENHANCE__ = { refresh: refreshAfterSoftNavigation };
-    document.addEventListener('ztu:prefs-changed', updateThemeButtons);
+    document.addEventListener('ztu:prefs-changed', (event) => {
+      updateThemeButtons();
+      if (event.detail?.enabled === false) {
+        document.querySelector('.ztu-pay-qr-dialog[open]')?.close();
+        return;
+      }
+      const fee = document.querySelector('.sfee-page');
+      if (fee) mountQuickPay(fee);
+      enhanceSemesterPicker(document.querySelector('#pointsContainer')?.closest('.session-block'));
+    });
   };
 
   if (redirectEntryToSchedule()) return;

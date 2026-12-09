@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "The Amazing Digital University",
   "short_name": "Digital Uni",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Неофіційне розширення: охайний і швидкий інтерфейс кабінету здобувача Житомирської політехніки (cabinet.ztu.edu.ua).",
   "icons": {
     "16": "icons/icon16.png",
@@ -51,6 +51,7 @@
         "scripts/fonts.js",
         "scripts/theme-boot.js",
         "scripts/icons.js",
+        "scripts/qr.js",
         "scripts/enhance.js"
       ],
       "css": [
