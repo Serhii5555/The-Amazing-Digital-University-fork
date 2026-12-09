@@ -1,10 +1,7 @@
 (() => {
   'use strict';
 
-  // QR encoder for the NBU payment QR code (byte mode, error correction level L,
-  // versions 1 to 15). It lives in the page on purpose: the payload carries a student's
-  // IBAN and payment purpose, so it must never be sent to an image service.
-  // Structure follows ISO/IEC 18004; comments name the spec clauses the code depends on.
+  // NBU format 002 uses QR versions 10–17 with M or Q correction for the hryvnia mark.
 
   // ---------------------------------------------------------------------------
   // GF(256) arithmetic, primitive polynomial 0x11D (spec 8.5.2)
@@ -48,76 +45,55 @@
     return result;
   };
 
-  // ---------------------------------------------------------------------------
-  // Level L block structure per version (spec Table 9): [ec codewords per block, blocks, data codewords]
-  // ---------------------------------------------------------------------------
-  const EC_BLOCKS = [
-    [7, [1, 19]],
-    [10, [1, 34]],
-    [15, [1, 55]],
-    [20, [1, 80]],
-    [26, [1, 108]],
-    [18, [2, 68]],
-    [20, [2, 78]],
-    [24, [2, 97]],
-    [30, [2, 116]],
-    [18, [2, 68], [2, 69]],
-    [20, [4, 81]],
-    [24, [2, 92], [2, 93]],
-    [26, [4, 107]],
-    [30, [3, 115], [1, 116]],
-    [22, [5, 87], [1, 88]]
+  // ISO/IEC 18004 block structure: [error correction codewords per block, [blocks, data codewords per block], ...]
+  const MIN_VERSION = 10;
+  const MAX_VERSION = 17;
+  const LEVELS = [
+    { format: 3, blocks: [
+      [24, [6, 19], [2, 20]],
+      [28, [4, 22], [4, 23]],
+      [26, [4, 20], [6, 21]],
+      [24, [8, 20], [4, 21]],
+      [20, [11, 16], [5, 17]],
+      [30, [5, 24], [7, 25]],
+      [24, [15, 19], [2, 20]],
+      [28, [1, 22], [15, 23]]
+    ] },
+    { format: 0, blocks: [
+      [26, [4, 43], [1, 44]],
+      [30, [1, 50], [4, 51]],
+      [22, [6, 36], [2, 37]],
+      [22, [8, 37], [1, 38]],
+      [24, [4, 40], [5, 41]],
+      [24, [5, 41], [5, 42]],
+      [28, [7, 45], [3, 46]],
+      [28, [10, 46], [1, 47]]
+    ] }
   ];
 
-  // Alignment pattern centres per version (spec Table E.1)
   const ALIGNMENT = [
-    [],
-    [6, 18],
-    [6, 22],
-    [6, 26],
-    [6, 30],
-    [6, 34],
-    [6, 22, 38],
-    [6, 24, 42],
-    [6, 26, 46],
     [6, 28, 50],
     [6, 30, 54],
     [6, 32, 58],
     [6, 34, 62],
     [6, 26, 46, 66],
-    [6, 26, 48, 70]
+    [6, 26, 48, 70],
+    [6, 26, 50, 74],
+    [6, 30, 54, 78]
   ];
 
-  const MAX_VERSION = EC_BLOCKS.length;
+  const dataCodewords = (blocks) => blocks.slice(1).reduce((sum, [count, perBlock]) => sum + count * perBlock, 0);
 
-  const dataCodewords = (version) => EC_BLOCKS[version - 1]
-    .slice(1)
-    .reduce((sum, [blocks, perBlock]) => sum + blocks * perBlock, 0);
-
-  const byteCapacity = (version) => Math.floor((dataCodewords(version) * 8 - 4 - (version < 10 ? 8 : 16)) / 8);
-
-  const utf8Bytes = (text) => {
-    const bytes = [];
-    for (const char of text) {
-      const code = char.codePointAt(0);
-      if (code < 0x80) bytes.push(code);
-      else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-      else if (code < 0x10000) bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-      else bytes.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 0x3f), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
-    }
-    return bytes;
-  };
-
-  const encodeData = (bytes, version) => {
+  const encodeData = (bytes, dataLength) => {
     const bits = [];
     const push = (value, length) => {
       for (let index = length - 1; index >= 0; index -= 1) bits.push((value >>> index) & 1);
     };
     push(0b0100, 4); // byte mode
-    push(bytes.length, version < 10 ? 8 : 16);
+    push(bytes.length, 16);
     bytes.forEach((byte) => push(byte, 8));
 
-    const capacity = dataCodewords(version) * 8;
+    const capacity = dataLength * 8;
     push(0, Math.min(4, capacity - bits.length)); // terminator
     while (bits.length % 8 !== 0) bits.push(0);
 
@@ -127,13 +103,13 @@
       for (let offset = 0; offset < 8; offset += 1) byte = (byte << 1) | bits[index + offset];
       codewords.push(byte);
     }
-    for (let pad = 0; codewords.length < dataCodewords(version); pad += 1) codewords.push(pad % 2 ? 0x11 : 0xec);
+    for (let pad = 0; codewords.length < dataLength; pad += 1) codewords.push(pad % 2 ? 0x11 : 0xec);
     return codewords;
   };
 
   // Blocks are split, each gets its own error correction block, then both are interleaved
-  const interleave = (codewords, version) => {
-    const [ecLength, ...groups] = EC_BLOCKS[version - 1];
+  const interleave = (codewords, [ecLength, ...groups]) => {
+    const divisor = rsDivisor(ecLength);
     const dataBlocks = [];
     const ecBlocks = [];
     let offset = 0;
@@ -142,7 +118,7 @@
         const chunk = codewords.slice(offset, offset + perBlock);
         offset += perBlock;
         dataBlocks.push(chunk);
-        ecBlocks.push(rsRemainder(chunk, rsDivisor(ecLength)));
+        ecBlocks.push(rsRemainder(chunk, divisor));
       }
     });
 
@@ -162,7 +138,7 @@
   // ---------------------------------------------------------------------------
   // Symbol construction (spec 7.7-7.10)
   // ---------------------------------------------------------------------------
-  const buildSymbol = (version, codewords, mask) => {
+  const buildSymbol = (version, codewords, format, mask) => {
     const size = version * 4 + 17;
     const modules = new Uint8Array(size * size);
     const reserved = new Uint8Array(size * size);
@@ -195,7 +171,7 @@
       if (!reserved[index * size + 6]) put(index, 6, index % 2 === 0);
     }
 
-    const centres = ALIGNMENT[version - 1];
+    const centres = ALIGNMENT[version - MIN_VERSION];
     centres.forEach((row) => centres.forEach((col) => {
       const clash = (row === 6 && col === 6)
         || (row === 6 && col === size - 7)
@@ -218,20 +194,17 @@
     for (let index = 0; index < 8; index += 1) put(8, size - 1 - index, false);
     put(size - 8, 8, true); // the always-dark module
 
-    const versionInfo = (() => {
-      if (version < 7) return 0;
-      let remainder = version;
-      for (let index = 0; index < 12; index += 1) remainder = (remainder << 1) ^ ((remainder >>> 11) * 0x1f25);
-      return (version << 12) | remainder;
-    })();
-    if (version >= 7) {
-      for (let index = 0; index < 18; index += 1) {
-        const dark = bitOf(versionInfo, index);
-        const near = size - 11 + (index % 3);
-        const far = Math.floor(index / 3);
-        put(far, near, dark); // top right block
-        put(near, far, dark); // bottom left block
-      }
+    let versionRemainder = version;
+    for (let index = 0; index < 12; index += 1) {
+      versionRemainder = (versionRemainder << 1) ^ ((versionRemainder >>> 11) * 0x1f25);
+    }
+    const versionInfo = (version << 12) | versionRemainder;
+    for (let index = 0; index < 18; index += 1) {
+      const dark = bitOf(versionInfo, index);
+      const near = size - 11 + (index % 3);
+      const far = Math.floor(index / 3);
+      put(far, near, dark);
+      put(near, far, dark);
     }
 
     // Data placement: two columns at a time, zigzag from the bottom right, skipping column 6
@@ -272,8 +245,8 @@
       }
     }
 
-    // Format information: level L (01), three mask bits, BCH(15,5) and the fixed XOR
-    const formatData = (1 << 3) | mask;
+    // Format information: correction level, mask and BCH(15,5)
+    const formatData = (format << 3) | mask;
     let formatRemainder = formatData;
     for (let index = 0; index < 10; index += 1) formatRemainder = (formatRemainder << 1) ^ ((formatRemainder >>> 9) * 0x537);
     const formatBits = ((formatData << 10) | formatRemainder) ^ 0x5412;
@@ -359,30 +332,31 @@
 
     let dark = 0;
     for (let index = 0; index < modules.length; index += 1) dark += modules[index];
-    const imbalance = Math.ceil(Math.abs(dark * 20 - modules.length * 10) / modules.length) - 1;
+    const imbalance = Math.floor(Math.abs(dark * 20 - modules.length * 10) / modules.length);
     score += imbalance * 10;
 
     return score;
   };
 
   const encode = (text) => {
-    const bytes = utf8Bytes(String(text || ''));
-    let version = 1;
-    while (version <= MAX_VERSION && byteCapacity(version) < bytes.length) version += 1;
-    if (version > MAX_VERSION) return null;
-
-    const codewords = interleave(encodeData(bytes, version), version);
-    let best = null;
-    for (let mask = 0; mask < 8; mask += 1) {
-      const candidate = buildSymbol(version, codewords, mask);
-      const score = penalty(candidate);
-      if (!best || score < best.score) best = { ...candidate, version, score };
+    const bytes = new TextEncoder().encode(text);
+    for (let version = MIN_VERSION; version <= MAX_VERSION; version += 1) {
+      for (const { format, blocks } of LEVELS) {
+        const layout = blocks[version - MIN_VERSION];
+        const dataLength = dataCodewords(layout);
+        if (bytes.length > dataLength - 3) continue;
+        const codewords = interleave(encodeData(bytes, dataLength), layout);
+        let best = null;
+        for (let mask = 0; mask < 8; mask += 1) {
+          const candidate = buildSymbol(version, codewords, format, mask);
+          const score = penalty(candidate);
+          if (!best || score < best.score) best = { ...candidate, version, score };
+        }
+        return best;
+      }
     }
-    return best;
+    return null;
   };
 
-  // Longest payload the encoder can carry, so callers can trim before asking
-  const capacity = () => byteCapacity(MAX_VERSION);
-
-  window.__ZTU_QR__ = { encode, capacity, maxVersion: MAX_VERSION };
+  window.__ZTU_QR__ = { encode };
 })();

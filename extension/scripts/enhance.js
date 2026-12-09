@@ -1131,244 +1131,181 @@
     }
   };
 
-  // QR payment button for the requisites card. It sits next to the site's own "Скопіювати
-  // все", is rendered on every fee page without any precondition, and reads the fields of
-  // the section only when pressed. The amount is never taken from the page: the code leaves
-  // it empty and the payer enters it in the bank.
   const QUICK_PAY_FIELDS = [
-    ['recipient', /^(отримувач|одержувач|найменування отримувача|отримувач коштів)/i],
-    ['iban', /^(iban|рахунок|номер рахунку|розрахунковий рахунок)/i],
-    ['edrpou', /^(єдрпоу|едрпоу|код єдрпоу|код за єдрпоу|іпн)/i],
-    ['purpose', /^(призначення платежу|призначення)/i]
+    ['recipient', /^(отримувач( коштів)?|одержувач|найменування отримувача)$/i],
+    ['iban', /^(iban|рахунок( \(iban\))?|номер рахунку|розрахунковий рахунок)$/i],
+    ['edrpou', /^(єдрпоу|едрпоу|код (за )?єдрпоу|іпн)$/i],
+    ['purpose', /^призначення( платежу)?$/i]
   ];
-  const QUICK_PAY_QR_HEAD = ['BCD', '002', '1', 'UCT', ''];
   const ICON_QR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2M14 20h1M20 14h1" stroke-linecap="round"/></svg>';
   const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-  const cleanRequisite = (raw) => (raw || '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*(скопіювати|копіювати|copy)\s*$/i, '')
-    .trim();
-
-  // Text of a node without the copy buttons and the advisory notes around a value: the
-  // site prints hints like "Вкажіть саме так..." next to the purpose, and a bank must not
-  // receive them as part of the payment description.
   const valueWithoutButtons = (node) => {
     if (!node) return '';
     const clone = node.cloneNode(true);
-    clone.querySelectorAll('button, svg, small, .sfee-copy, .sfee-tile__copy, [class*="hint"], [class*="note"], [class*="muted"]').forEach((el) => el.remove());
-    return cleanRequisite(clone.textContent);
+    clone.querySelectorAll('button, svg, small, .sfee-copy, [class*="hint"], [class*="note"]').forEach((el) => el.remove());
+    return textOf(clone);
   };
 
-  // Advisory sentences about how to fill the purpose, kept out of the payment description
-  const PURPOSE_HINT_RE = /(вкажіть саме так|за призначенням бухгалтер|зарахує оплату|зарахування оплати|не забудьте|зверніться до бухгалтер)/i;
-
-  // The hint is cut from its first marker to the end: it may follow the purpose in the same
-  // line, so dropping whole sentences would take the student's own data with it.
-  const stripPurposeHints = (text) => {
-    const value = String(text || '');
-    const hint = value.match(PURPOSE_HINT_RE);
-    const kept = hint ? value.slice(0, hint.index) : value;
-    return kept.replace(/[\s,;:.]+$/, '').trim();
-  };
-
-  // The section is read on every click, so a tab switch or a refreshed card is picked up
   const readFeeRequisites = (card) => {
     const found = {};
-    card.querySelectorAll('dt').forEach((term) => {
-      const label = cleanRequisite(term.textContent).replace(/:$/, '');
-      const field = QUICK_PAY_FIELDS.find(([, pattern]) => pattern.test(label));
-      if (!field) return;
-      const value = term.nextElementSibling;
-      if (value) found[field[0]] = valueWithoutButtons(value);
+    const read = (label, node, copied = '') => {
+      const name = textOf(label).replace(/:$/, '').trimEnd();
+      const field = QUICK_PAY_FIELDS.find(([, pattern]) => pattern.test(name));
+      if (!field || found[field[0]]) return;
+      const [key] = field;
+      let value = copied.trim() || valueWithoutButtons(node);
+      if (key === 'purpose' && !copied.trim()) {
+        value = value.replace(/\s+вкажіть саме так(?:\s|[.,:—-]|$).*$/i, '').trim();
+      }
+      found[key] = value;
+    };
+
+    card.querySelectorAll('.sfee-tile').forEach((tile) => {
+      read(tile.querySelector('.sfee-tile__label'), tile.querySelector('.sfee-tile__value'),
+        tile.querySelector('.sfee-tile__copy[data-copy]')?.dataset.copy);
     });
-
-    const purposeTile = card.querySelector('.sfee-tile--purpose');
-    if (purposeTile) {
-      const label = cleanRequisite(purposeTile.querySelector('.sfee-tile__label')?.textContent);
-      const valueNode = purposeTile.querySelector('.sfee-tile__value');
-      const body = valueNode
-        ? valueWithoutButtons(valueNode)
-        : valueWithoutButtons(purposeTile).replace(label, '').trim();
-      found.purpose = found.purpose || body;
-    }
-
-    const cardText = cleanRequisite(card.textContent);
-    // Spaces are stripped before matching: the site may print the account as UA21 3223 ...
-    const flat = cardText.replace(/\s+/g, '');
-    if (!found.iban) found.iban = flat.match(/UA\d{27}/)?.[0] || '';
-    if (!found.edrpou) found.edrpou = flat.match(/(?:єдрпоу|едрпоу|іпн)(\d{8})/i)?.[1] || '';
-    if (!found.recipient) {
-      // The first fact row is the recipient unless it holds a code we already matched
-      const first = card.querySelector('.sfee-facts dd');
-      const guess = valueWithoutButtons(first);
-      if (guess && !/^UA\d{27}$/.test(guess.replace(/\s+/g, '')) && !/^\d{8}$/.test(guess)) found.recipient = guess;
-    }
-    if (!found.recipient) {
-      const hinted = card.querySelector('[class*="recipient"], [class*="payee"], [class*="otrimuvach"]');
-      if (hinted) found.recipient = valueWithoutButtons(hinted);
-    }
-    if (!found.purpose) {
-      const framed = card.querySelector('.sfee-tile__label');
-      const value = framed?.parentElement?.querySelector('.sfee-tile__value');
-      if (value && /призначення/i.test(textOf(framed))) found.purpose = valueWithoutButtons(value);
-    }
+    card.querySelectorAll('dt').forEach((term) => {
+      if (term.nextElementSibling?.matches('dd')) read(term, term.nextElementSibling);
+    });
 
     return {
       recipient: found.recipient || '',
-      iban: (found.iban || '').replace(/\s+/g, ''),
-      edrpou: (found.edrpou || '').match(/\d{8}/)?.[0] || '',
-      purpose: stripPurposeHints(found.purpose)
+      iban: (found.iban || '').replace(/\s+/g, '').toUpperCase(),
+      edrpou: (found.edrpou || '').replace(/\s+/g, ''),
+      purpose: found.purpose || ''
     };
   };
 
-  // Smallest element that holds both the card title and the account number
-  const findFeeCard = (page) => {
-    const candidates = [...page.querySelectorAll('.sfee-pay, .sfee-card, section, article, div')]
-      .filter((el) => /реквізити для оплати/i.test(textOf(el)) && /UA\d{27}/.test(textOf(el).replace(/\s+/g, '')));
-    return candidates.sort((a, b) => textOf(a).length - textOf(b).length)[0] || null;
+  const validFeeRequisites = ({ recipient, iban, edrpou, purpose }) => (
+    Boolean(recipient && purpose)
+    && /^UA\d{27}$/.test(iban)
+    && BigInt(iban.slice(4) + '3010' + iban.slice(2, 4)) % 97n === 1n
+    && /^(?:\d{8}|\d{10})$/.test(edrpou)
+    && [recipient, purpose].every((value) => !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value))
+  );
+
+  // NBU Resolution 97, Annex 3, format 002. Use Windows-1251 where it preserves the
+  // complete payload and saves space over UTF-8.
+  const nbuQrLink = ({ recipient, iban, edrpou, purpose }) => {
+    if ([...recipient].length > 140 || [...purpose].length > 420) return null;
+    const payload = (encoding) => ['BCD', '002', encoding, 'UCT', '', recipient, iban, '',
+      edrpou, '', '', purpose, '', ''].join('\n');
+    const utf8 = new TextEncoder().encode(payload('1'));
+    const bytes = Uint8Array.from({ length: 256 }, (_, index) => index);
+    const codePage = new TextDecoder('windows-1251').decode(bytes);
+    const legacy = [...payload('2')].map((char) => codePage.indexOf(char));
+    const data = legacy.length < utf8.length && legacy.every((byte) => byte !== -1) ? legacy : utf8;
+    const encoded = btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return encoded.length <= 475 ? `https://bank.gov.ua/qr/${encoded}` : null;
   };
 
-  // NBU payment QR (Постанова НБУ № 68): BCD, version 002, UTF-8, credit transfer UCT,
-  // empty BIC, payee, IBAN, empty amount, EDRPOU and the purpose last. Bank apps read the
-  // link form, https://bank.gov.ua/qr/<payload in base64url>, not the raw text.
-  const nbuQrPayload = ({ recipient, iban, edrpou, purpose }) => [
-    ...QUICK_PAY_QR_HEAD,
-    String(recipient || '').slice(0, 70),
-    iban,
-    '',
-    edrpou || '',
-    '',
-    '',
-    String(purpose || '').slice(0, 140)
-  ].join('\n');
+  // Hryvnia glyph traced from the NBU Resolution 97, Annex 3 QR example.
+  const HRYVNIA_PATH = 'M302 870 c-53 -8 -62 -20 -62 -89 0 -45 2 -52 17 -47 39 15 151 29 186 22 45 -8 87 -51 87 -88 0 -16 -13 -42 -31 -63 l-31 -35 -123 0 c-132 0 -135 -1 -135 -56 0 -23 2 -24 77 -24 75 0 76 0 58 -20 -14 -16 -31 -20 -82 -20 l-63 0 0 -40 c0 -36 2 -40 25 -40 22 0 24 -3 15 -19 -17 -32 -12 -118 10 -160 44 -88 126 -116 305 -108 66 3 132 10 148 16 26 10 27 14 27 77 0 59 -2 65 -17 59 -50 -19 -134 -35 -184 -35 -47 0 -63 5 -87 25 -48 40 -50 85 -6 129 13 13 42 16 165 16 l149 0 0 40 0 40 -102 0 c-100 0 -101 0 -83 20 16 17 31 20 107 20 l88 0 0 40 0 40 -45 0 -45 0 21 41 c36 68 12 163 -54 213 -62 48 -205 68 -335 46z';
+  const HRYVNIA_DIAMETERS = [17, 19, 19, 21, 23, 23, 25, 25];
 
-  const utf8Bytes = (text) => {
-    try {
-      return [...new TextEncoder().encode(text)];
-    } catch {
-      return unescape(encodeURIComponent(text)).split('').map((char) => char.charCodeAt(0));
-    }
-  };
-
-  const utf8Size = (text) => utf8Bytes(text).length;
-
-  const base64Url = (bytes) => {
-    let binary = '';
-    bytes.forEach((byte) => {
-      binary += String.fromCharCode(byte);
-    });
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
-
-  const nbuQrUrl = (payload) => `https://bank.gov.ua/qr/${base64Url(utf8Bytes(payload))}`;
-
-  // Keeps the encoded link inside what the encoder can hold, trimming the purpose only
-  const nbuQrLink = (parts) => {
-    const limit = window.__ZTU_QR__?.capacity?.() || 520;
-    let purpose = parts.purpose;
-    let url = nbuQrUrl(nbuQrPayload({ ...parts, purpose }));
-    while (utf8Size(url) > limit && purpose.length > 0) {
-      purpose = purpose.slice(0, Math.max(0, purpose.length - 12)).trimEnd();
-      url = nbuQrUrl(nbuQrPayload({ ...parts, purpose: purpose ? `${purpose}…` : '' }));
-    }
-    return url;
-  };
-
-  const qrSvg = (symbol) => {
+  const qrSvg = ({ size, modules, version }) => {
     const path = [];
-    for (let row = 0; row < symbol.size; row += 1) {
-      for (let col = 0; col < symbol.size; col += 1) {
-        if (symbol.modules[row * symbol.size + col]) path.push(`M${col} ${row}h1v1h-1z`);
+    for (let row = 0; row < size; row += 1) {
+      for (let col = 0; col < size; col += 1) {
+        if (modules[row * size + col]) path.push(`M${col} ${row}h1v1h-1z`);
       }
     }
-    return `<svg class="ztu-pay-qr-code" viewBox="0 0 ${symbol.size} ${symbol.size}" width="232" height="232" role="img" aria-label="QR-код для оплати за стандартом НБУ" shape-rendering="crispEdges"><rect width="${symbol.size}" height="${symbol.size}" fill="#FFFFFF"/><path d="${path.join('')}" fill="#0F172A"/></svg>`;
+
+    const width = size + 8;
+    const center = size / 2;
+    const diameter = HRYVNIA_DIAMETERS[version - 10];
+    const glyph = diameter - 4;
+    const scale = glyph / 960;
+    return `<svg class="ztu-pay-qr-code" viewBox="-4 -4 ${width} ${width}" width="296" height="296" role="img" aria-label="Платіжний QR-код НБУ" shape-rendering="crispEdges">
+      <rect x="-4" y="-4" width="${width}" height="${width}" fill="#fff"/>
+      <path d="${path.join('')}" fill="#000"/>
+      <g shape-rendering="geometricPrecision">
+        <circle cx="${center}" cy="${center}" r="${diameter / 2}" fill="#fff"/>
+        <path transform="translate(${center - glyph / 2} ${center + glyph / 2}) scale(${scale} ${-scale})" d="${HRYVNIA_PATH}" fill="#000"/>
+      </g>
+    </svg>`;
   };
 
   const showQrDialog = ({ requisites, symbol, trigger }) => {
-    const close = (restoreFocus) => {
-      overlay.remove();
-      document.removeEventListener('keydown', onKey, true);
-      if (restoreFocus) trigger.focus();
-    };
-    const onKey = (event) => {
-      if (event.key === 'Escape') close(true);
-    };
-
-    const overlay = document.createElement('div');
-    overlay.className = 'ztu-pay-qr-overlay';
-    overlay.innerHTML = `
-      <div class="ztu-pay-qr-dialog" role="dialog" aria-modal="true" aria-labelledby="ztu-pay-qr-title">
-        <div class="ztu-pay-qr-dialog__head">
-          <h3 class="ztu-pay-qr-dialog__title" id="ztu-pay-qr-title">Оплата через QR-код</h3>
-          <button type="button" class="ztu-pay-qr-dialog__close" aria-label="Закрити">${ICON_CLOSE}</button>
-        </div>
-        <div class="ztu-pay-qr-dialog__body">
-          ${qrSvg(symbol)}
-          <p class="ztu-pay-qr-dialog__lead">Відскануйте камерою телефону або через сканер у Приват24 / Monobank — усі реквізити заповняться автоматично</p>
-          <p class="ztu-pay-qr-dialog__note">Сума не вказана: введіть її в банку.</p>
-          <dl class="ztu-pay-qr-dialog__facts">
-            ${requisites.recipient ? `<div><dt>Отримувач</dt><dd>${requisites.recipient}</dd></div>` : ''}
-            <div><dt>IBAN</dt><dd>${requisites.iban}</dd></div>
-            ${requisites.edrpou ? `<div><dt>ЄДРПОУ</dt><dd>${requisites.edrpou}</dd></div>` : ''}
-            ${requisites.purpose ? `<div><dt>Призначення</dt><dd>${requisites.purpose}</dd></div>` : ''}
-          </dl>
-        </div>
+    const dialog = document.createElement('dialog');
+    dialog.className = 'ztu-pay-qr-dialog';
+    dialog.setAttribute('aria-labelledby', 'ztu-pay-qr-title');
+    dialog.innerHTML = `
+      <div class="ztu-pay-qr-dialog__head">
+        <h3 class="ztu-pay-qr-dialog__title" id="ztu-pay-qr-title">Оплата через QR-код</h3>
+        <button type="button" class="ztu-pay-qr-dialog__close" aria-label="Закрити" autofocus>${ICON_CLOSE}</button>
+      </div>
+      <div class="ztu-pay-qr-dialog__body">
+        ${qrSvg(symbol)}
+        <p class="ztu-pay-qr-dialog__lead">Відскануйте QR-код у банківському застосунку й звірте реквізити.</p>
+        <p class="ztu-pay-qr-dialog__note">Сума не вказана. Введіть її в банку.</p>
+        <dl class="ztu-pay-qr-dialog__facts"></dl>
       </div>
     `;
 
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) close(true);
+    const facts = dialog.querySelector('.ztu-pay-qr-dialog__facts');
+    [
+      ['Отримувач', requisites.recipient],
+      ['IBAN', requisites.iban],
+      ['ЄДРПОУ', requisites.edrpou],
+      ['Призначення', requisites.purpose]
+    ].forEach(([label, value]) => {
+      const row = document.createElement('div');
+      row.append(makeElement('dt', '', label), makeElement('dd', '', value));
+      facts.append(row);
     });
-    overlay.querySelector('.ztu-pay-qr-dialog__close').addEventListener('click', () => close(true));
-    document.addEventListener('keydown', onKey, true);
-    document.body.append(overlay);
-    overlay.querySelector('.ztu-pay-qr-dialog__close').focus();
+
+    dialog.querySelector('.ztu-pay-qr-dialog__close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right
+        || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (trigger.isConnected) trigger.focus();
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
   };
 
-  // The site renders the requisites only when there is something to pay, so nothing here
-  // depends on values: the button is placed next to "Скопіювати все" whenever that button
-  // exists, and the section is read on click.
-  const mountQuickPay = () => {
+  const mountQuickPay = (page) => {
     if (document.documentElement.getAttribute('data-ztu-enabled') === 'false') return;
-    const page = document.querySelector('.sfee-page');
-    if (!page || page.querySelector('.ztu-pay-qr')) return;
-
     const copyAll = page.querySelector('.sfee-pay__copy-all')
       || [...page.querySelectorAll('button, a')].find((el) => /^скопіювати все$/i.test(textOf(el)));
-    if (!copyAll) return;
+    const existing = page.querySelector('.ztu-pay-qr__row');
+    if (existing?.contains(copyAll)) return;
+    existing?.remove();
+    const card = copyAll?.closest('.sfee-pay, section, article');
+    if (!card) return;
 
-    const row = document.createElement('div');
-    row.className = 'ztu-pay-qr__row';
-    const button = document.createElement('button');
+    const row = makeElement('div', 'ztu-pay-qr__row');
+    const button = makeElement('button', 'ztu-pay-qr');
     button.type = 'button';
-    button.className = 'ztu-pay-qr';
     button.innerHTML = `${ICON_QR}<span>Оплатити через QR-код</span>`;
-    const status = document.createElement('p');
-    status.className = 'ztu-pay-qr__status';
+    const status = makeElement('p', 'ztu-pay-qr__status');
     status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
 
     copyAll.before(row);
-    row.append(copyAll, button);
-    row.after(status);
-
+    row.append(copyAll, button, status);
     button.addEventListener('click', () => {
-      const qr = window.__ZTU_QR__;
-      if (!qr) {
-        status.textContent = 'QR недоступний: не завантажився генератор кодів.';
+      const requisites = readFeeRequisites(card);
+      if (!validFeeRequisites(requisites)) {
+        status.textContent = 'Не вдалося перевірити всі реквізити. Скористайтеся кнопкою «Скопіювати все».';
         return;
       }
-      const card = findFeeCard(page);
-      const requisites = card ? readFeeRequisites(card) : { recipient: '', iban: '', edrpou: '', purpose: '' };
-      if (!requisites.iban) {
-        status.textContent = 'Не вдалося прочитати реквізити з картки. Скористайтеся кнопкою «Скопіювати все».';
-        console.warn('[ZTU] quick pay: no IBAN in the requisites card', card);
+
+      const link = nbuQrLink(requisites);
+      if (!link) {
+        status.textContent = 'Реквізити задовгі для QR-коду. Скористайтеся кнопкою «Скопіювати все».';
         return;
       }
-      const symbol = qr.encode(nbuQrLink(requisites));
+
+      const symbol = window.__ZTU_QR__?.encode(link);
       if (!symbol) {
-        status.textContent = 'Не вдалося згенерувати QR для цих реквізитів.';
+        status.textContent = 'Не вдалося згенерувати QR-код. Скористайтеся кнопкою «Скопіювати все».';
         return;
       }
       status.textContent = '';
@@ -1420,17 +1357,17 @@
     };
 
     classifyFee();
-    mountQuickPay();
-    // A tab switch or an AJAX refresh can bring the requisites card later; the sweep is
-    // throttled because the page mutates on every history or summary update.
-    let quickPayAttemptAt = 0;
-    const obs = new MutationObserver(() => requestAnimationFrame(() => {
-      classifyFee();
-      const now = Date.now();
-      if (now - quickPayAttemptAt < 1000) return;
-      quickPayAttemptAt = now;
-      mountQuickPay();
-    }));
+    mountQuickPay(page);
+    let frame = 0;
+    const obs = new MutationObserver(() => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!page.isConnected) return;
+        classifyFee();
+        mountQuickPay(page);
+      });
+    });
     obs.observe(page, { childList: true, subtree: true });
   };
 
@@ -1560,18 +1497,13 @@
     }
   };
 
-  // Semester picker. The site keeps its semester list inside a modal that covers the
-  // grades and groups nothing, so the button and the dialog are replaced by a local
-  // filter. The site's own items stay in the document, hidden, and keep their handlers:
-  // the new list mirrors them and replays the click, so the site still makes the request.
   const ACADEMIC_YEAR_RE = /(\d{4})\s*[\/\-]\s*(\d{4})/;
   const SEMESTER_TERM_BEFORE_RE = /(\d{1,2})\s*-?\s*й?\s*семестр/i;
   const SEMESTER_TERM_AFTER_RE = /семестр\s*(\d{1,2})/i;
   const ICON_SEMESTER = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   const ICON_CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
-  const parseSemester = (raw) => {
-    const text = (raw || '').replace(/\s+/g, ' ').trim();
+  const parseSemester = (text) => {
     const year = text.match(ACADEMIC_YEAR_RE);
     const term = text.match(SEMESTER_TERM_BEFORE_RE) || text.match(SEMESTER_TERM_AFTER_RE);
     if (!year || !term) return null;
@@ -1582,73 +1514,29 @@
     };
   };
 
-  // Innermost node per semester: a wrapper that matches the selector too is dropped so
-  // one semester cannot appear twice. Unknown markup yields fewer than two items and the
-  // caller keeps the site's own picker, which is better than an empty filter.
-  const siteSemesterItems = () => {
-    let nodes = [...document.querySelectorAll('.modal-semester')];
-    if (!nodes.length) {
-      nodes = [...document.querySelectorAll('.modal [class*="semester"], .semester-list [class*="semester"]')];
-    }
-    const leaves = nodes.filter((node) => !nodes.some((other) => other !== node && node.contains(other)));
-    const items = [];
-    leaves.forEach((node) => {
+  const siteSemesterItems = (modal) => {
+    const nodes = [...modal.querySelectorAll('button.modal-semester, a.modal-semester')];
+    const items = nodes.map((node) => {
       const parsed = parseSemester(textOf(node));
-      if (!parsed) return;
-      const active = node.classList.contains('active');
-      const known = items.find((item) => item.label === parsed.label);
-      if (!known) items.push({ ...parsed, node, active });
-      else if (active) Object.assign(known, { node, active });
+      return parsed && { ...parsed, node };
     });
+    // Leave the native picker intact if the mirror would lose or conflate any choices.
+    if (items.some((item) => !item) || new Set(items.map((item) => item.label)).size !== nodes.length) return [];
     return items;
   };
 
-  // The oldest academic year in the student's own list is the first course, so no
-  // admission year is hardcoded: masters, shortened programmes and older intakes fit.
-  // Courses read newest first, and inside a course the second semester sits above the first.
-  const groupSemestersByCourse = (items) => {
-    const indexed = items.map((item, index) => ({ ...item, index }));
-    return [...new Set(indexed.map((item) => item.year))]
-      .sort()
-      .map((year, index) => ({
-        year,
-        course: index + 1,
-        items: indexed.filter((item) => item.year === year).sort((a, b) => b.term - a.term)
-      }))
-      .reverse();
-  };
+  const groupSemestersByCourse = (items) => [...new Set(items.map((item) => item.year))]
+    .sort()
+    .map((year, index) => ({
+      year,
+      course: index + 1,
+      items: items.filter((item) => item.year === year).sort((a, b) => b.term - a.term)
+    }))
+    .reverse();
 
-  // Source nodes of the filter on screen: a page that swaps its own list (soft
-  // navigation, semester request) leaves stale mirrors, which are rebuilt instead.
-  const semesterFilterSource = new WeakMap();
-
-  const buildSemesterFilter = () => {
-    // The host markup is only restyled while the shell is applied: with the redesign
-    // switched off, the site's own picker must stay untouched and alone on the page.
-    if (document.documentElement.getAttribute('data-ztu-enabled') === 'false') return;
-    const items = siteSemesterItems();
-    if (items.length < 2) return;
-
-    const siteButton = document.querySelector('.semester-button');
-    const head = document.querySelector('.ztu-injected-head');
-    const host = head || document.querySelector('.session-block');
-    if (!host) return;
-
-    const existing = host.querySelector('.ztu-semester-filter');
-    const key = items.map((item) => item.label).join('|');
-    const known = existing && semesterFilterSource.get(existing);
-    if (known && known.key === key && known.nodes.every((node, index) => node === items[index].node && node.isConnected)) return;
-    if (existing) existing.remove();
-
-    const siteLabel = parseSemester(textOf(siteButton));
-    const selected = items.find((item) => item.active)
-      || items.find((item) => siteLabel && item.label === siteLabel.label)
-      || items[0];
+  const buildSemesterFilter = (items, host, siteButton) => {
     const groups = groupSemestersByCourse(items);
-    const courseOf = (item) => groups.find((group) => group.year === item.year)?.course || 1;
-
-    const filter = document.createElement('div');
-    filter.className = 'ztu-semester-filter';
+    const filter = makeElement('div', 'ztu-semester-filter');
     filter.innerHTML = `
       <button type="button" class="ztu-semester-filter__trigger" aria-haspopup="listbox" aria-controls="ztu-semester-menu" aria-expanded="false">
         <span class="ztu-semester-filter__icon">${ICON_SEMESTER}</span>
@@ -1664,134 +1552,160 @@
     const trigger = filter.querySelector('.ztu-semester-filter__trigger');
     const menu = filter.querySelector('.ztu-semester-filter__menu');
     const value = filter.querySelector('.ztu-semester-filter__value');
-    const setValue = (item) => {
-      const text = `${item.label} • ${courseOf(item)} курс`;
-      value.textContent = text;
-      trigger.title = text;
-    };
-    setValue(selected);
+    const options = [];
+    let selectedOption;
 
-    let current = selected.label;
-    const markSelected = () => {
-      menu.querySelectorAll('.ztu-semester-filter__opt').forEach((option) => {
-        option.setAttribute('aria-selected', String(option.dataset.label === current));
-      });
-    };
-
-    let rendered = 0;
-    groups.forEach((group) => {
-      const block = document.createElement('div');
-      block.className = 'ztu-semester-filter__group';
-      const title = document.createElement('div');
-      title.className = 'ztu-semester-filter__group-title';
-      title.textContent = `${group.course} курс (${group.year})`;
-      block.append(title);
-      group.items.forEach((item) => {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = 'ztu-semester-filter__opt';
-        option.setAttribute('role', 'option');
-        option.dataset.label = item.label;
-        const name = document.createElement('span');
-        name.className = 'ztu-semester-filter__name';
-        name.textContent = item.label;
-        option.append(name);
-        // The freshest semester of the list is the one being taught now
-        if (!rendered++) {
-          const badge = document.createElement('span');
-          badge.className = 'ztu-semester-filter__badge';
-          badge.textContent = 'Поточний';
-          option.append(badge);
-        }
-        const check = document.createElement('span');
-        check.className = 'ztu-semester-filter__check';
-        check.innerHTML = ICON_CHECK;
-        option.append(check);
-        block.append(option);
-      });
-      menu.append(block);
-    });
-    markSelected();
-
-    const onOutsideClick = (event) => {
-      if (!filter.contains(event.target)) close();
-    };
-    const onKeyDown = (event) => {
-      if (event.key !== 'Escape') return;
-      close();
-      trigger.focus();
-    };
     const close = () => {
       if (menu.hidden) return;
       menu.hidden = true;
       trigger.setAttribute('aria-expanded', 'false');
-      document.removeEventListener('click', onOutsideClick, true);
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onOutside, true);
     };
-    const open = ({ focusItem = false } = {}) => {
+
+    const onOutside = (event) => {
+      if (!filter.contains(event.target)) close();
+    };
+
+    const open = () => {
       menu.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
-      document.addEventListener('click', onOutsideClick, true);
-      document.addEventListener('keydown', onKeyDown);
-      // A keyboard user lands straight on the current semester; a mouse user keeps the
-      // pointer where it is and gets no focus ring across the list.
-      if (focusItem) menu.querySelector('[aria-selected="true"]')?.focus();
+      document.addEventListener('pointerdown', onOutside, true);
+      selectedOption?.focus({ preventScroll: true });
+      selectedOption?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
 
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
-      if (menu.hidden) open({ focusItem: event.detail === 0 });
+    groups.forEach((group) => {
+      const title = `${group.course} курс (${group.year})`;
+      const block = makeElement('div', 'ztu-semester-filter__group');
+      block.setAttribute('role', 'group');
+      block.setAttribute('aria-label', title);
+      const heading = makeElement('div', 'ztu-semester-filter__group-title', title);
+      heading.setAttribute('aria-hidden', 'true');
+      block.append(heading);
+
+      group.items.forEach((item) => {
+        const option = makeElement('button', 'ztu-semester-filter__opt');
+        option.type = 'button';
+        option.tabIndex = -1;
+        option.setAttribute('role', 'option');
+        option.append(makeElement('span', 'ztu-semester-filter__name', item.label));
+        if (!options.length) option.append(makeElement('span', 'ztu-semester-filter__badge', 'Поточний'));
+        const check = makeElement('span', 'ztu-semester-filter__check');
+        check.setAttribute('aria-hidden', 'true');
+        check.innerHTML = ICON_CHECK;
+        option.append(check);
+        option.addEventListener('click', () => {
+          item.node.click();
+          syncSelected();
+          close();
+          trigger.focus();
+        });
+        options.push({ option, item, course: group.course });
+        block.append(option);
+      });
+      menu.append(block);
+    });
+
+    const syncSelected = () => {
+      const siteLabel = parseSemester(textOf(siteButton))?.label;
+      const active = options.find(({ item }) => item.label === siteLabel)
+        || options.find(({ item }) => item.node.classList.contains('active'))
+        || options[0];
+      if (active.option === selectedOption) return;
+      selectedOption = active.option;
+      const label = `${active.item.label} • ${active.course} курс`;
+      value.textContent = label;
+      trigger.title = label;
+      options.forEach(({ option }) => option.setAttribute('aria-selected', String(option === selectedOption)));
+    };
+
+    trigger.addEventListener('click', () => {
+      if (menu.hidden) open();
       else close();
     });
+    filter.addEventListener('focusout', (event) => {
+      if (!filter.contains(event.relatedTarget)) close();
+    });
+    filter.addEventListener('keydown', (event) => {
+      const { key } = event;
+      if (key === 'Escape' && !menu.hidden) {
+        event.preventDefault();
+        close();
+        trigger.focus();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+      event.preventDefault();
+      if (menu.hidden) {
+        open();
+        return;
+      }
 
-    menu.addEventListener('click', (event) => {
-      const option = event.target.closest('.ztu-semester-filter__opt');
-      const item = option && items.find((entry) => entry.label === option.dataset.label);
-      if (!item) return;
-      current = item.label;
-      markSelected();
-      setValue(item);
-      close();
-      trigger.focus();
-      // The site owns the request and the grade list: replay the click on its own item
-      item.node.click();
+      const index = options.findIndex(({ option }) => option === document.activeElement);
+      const last = options.length - 1;
+      const next = key === 'Home' ? 0 : key === 'End' ? last
+        : key === 'ArrowDown' ? Math.min(last, index + 1) : Math.max(0, index - 1);
+      options[next].option.focus();
     });
 
-    if (head && host === head) head.classList.add('ztu-injected-head--with-action');
-    if (host === head) host.append(filter);
-    else host.prepend(filter);
+    host.insertBefore(filter, host === siteButton.parentElement ? siteButton : host.firstChild);
+    syncSelected();
+    return {
+      items,
+      syncSelected,
+      remove() {
+        close();
+        filter.remove();
+      }
+    };
+  };
 
-    if (siteButton) siteButton.setAttribute('data-ztu-replaced', '');
-    items[0].node.closest('.modal')?.setAttribute('data-ztu-replaced', '');
-    semesterFilterSource.set(filter, { key, nodes: items.map((item) => item.node) });
+  const semesterPickers = new WeakMap();
+
+  const enhanceSemesterPicker = (session) => {
+    if (!session || document.documentElement.getAttribute('data-ztu-enabled') === 'false' || semesterPickers.has(session)) return;
+    const siteButton = session.querySelector('.semester-button');
+    if (!siteButton) return;
+    const head = session.closest('.site-content')?.querySelector(':scope > .ztu-injected-head');
+    if (head) {
+      head.classList.add('ztu-injected-head--with-action');
+      head.append(siteButton);
+    }
+
+    const modal = session.querySelector('#semesterModal') || document.getElementById('semesterModal');
+    if (!modal) return;
+
+    let filter = null;
+    const sync = () => {
+      if (!session.isConnected) return;
+      const items = siteSemesterItems(modal);
+      const canMirror = items.length >= 2;
+      const sameItems = canMirror && filter && items.length === filter.items.length && items.every((item, index) => (
+        item.node === filter.items[index].node && item.label === filter.items[index].label
+      ));
+      if (sameItems) {
+        filter.syncSelected();
+        return;
+      }
+
+      filter?.remove();
+      filter = canMirror ? buildSemesterFilter(items, head || session, siteButton) : null;
+      siteButton.toggleAttribute('data-ztu-replaced', canMirror);
+      modal.toggleAttribute('data-ztu-replaced', canMirror);
+    };
+
+    const observer = new MutationObserver(sync);
+    observer.observe(modal, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    observer.observe(siteButton, { childList: true, subtree: true, characterData: true });
+    semesterPickers.set(session, observer);
+    sync();
   };
 
   const enhanceSessionPage = () => {
     const container = document.getElementById('pointsContainer');
     if (!container) return;
 
-    buildSemesterFilter();
-    // The site can render its semester list with the modal markup later in the page
-    // lifecycle. Build the filter as soon as two semesters are known, then stop. One
-    // watcher at a time: a soft navigation re-enters here with the same page.
-    const watchRoot = document.documentElement;
-    if (siteSemesterItems().length < 2 && watchRoot.dataset.ztuSemesterWatch !== 'true') {
-      watchRoot.dataset.ztuSemesterWatch = 'true';
-      let watching = true;
-      const watcher = new MutationObserver(() => {
-        if (!watching || siteSemesterItems().length < 2) return;
-        watching = false;
-        watcher.disconnect();
-        watchRoot.removeAttribute('data-ztu-semester-watch');
-        buildSemesterFilter();
-      });
-      watcher.observe(document.body, { childList: true, subtree: true });
-      setTimeout(() => {
-        watching = false;
-        watcher.disconnect();
-        watchRoot.removeAttribute('data-ztu-semester-watch');
-      }, 10000);
-    }
+    enhanceSemesterPicker(container.closest('.session-block'));
 
     const classifyCards = () => {
       container.querySelectorAll('.point-item, :scope > div').forEach((card) => {
@@ -2142,7 +2056,16 @@
     checkUpdateNotice(); // once per full page load, not on soft swaps
 
     window.__ZTU_ENHANCE__ = { refresh: refreshAfterSoftNavigation };
-    document.addEventListener('ztu:prefs-changed', updateThemeButtons);
+    document.addEventListener('ztu:prefs-changed', (event) => {
+      updateThemeButtons();
+      if (event.detail?.enabled === false) {
+        document.querySelector('.ztu-pay-qr-dialog[open]')?.close();
+        return;
+      }
+      const fee = document.querySelector('.sfee-page');
+      if (fee) mountQuickPay(fee);
+      enhanceSemesterPicker(document.querySelector('#pointsContainer')?.closest('.session-block'));
+    });
   };
 
   if (redirectEntryToSchedule()) return;
