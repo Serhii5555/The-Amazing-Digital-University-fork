@@ -1495,7 +1495,13 @@
         toggle.innerHTML = ICON_CHEVRON_SMALL;
         const rest = document.createElement('div');
         rest.className = 'ztu-grade-teachers';
-        rest.textContent = others.join(', ');
+        // One teacher per line: full names run past the card on one row
+        others.forEach((name) => {
+          const row = document.createElement('div');
+          row.className = 'ztu-grade-teachers__name';
+          row.textContent = name;
+          rest.append(row);
+        });
         rest.hidden = true;
         if (teacher.id) {
           rest.id = `ztu-teachers-${teacher.id.replace(/^teacher-name-/, '')}`;

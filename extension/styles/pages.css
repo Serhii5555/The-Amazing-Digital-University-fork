@@ -1637,6 +1637,11 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher
   color: var(--ztu-ink-secondary);
 }
 
+/* One name per line: a full name pair does not fit the card on one row */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teachers__name {
+  display: block;
+}
+
 /* Cancel an approved grade: the site renders a bare "X" inside ".agreed", which the
    rebuilt footer replaces with the status text, so the control comes back here.
    Neutral at rest so the status stays the loudest thing in the footer, red on hover
