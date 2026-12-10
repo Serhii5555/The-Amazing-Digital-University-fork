@@ -1459,6 +1459,8 @@
         line.title = typeParts.map((p) => p.text).join(' · ');
         head.append(line);
         badges.setAttribute('data-ztu-replaced', '');
+      } else {
+        badges?.removeAttribute('data-ztu-replaced');
       }
       if (dateText) {
         const when = document.createElement('div');
@@ -1467,7 +1469,15 @@
         when.append(dateText);
         head.append(when);
         date.setAttribute('data-ztu-replaced', '');
+      } else {
+        date?.removeAttribute('data-ztu-replaced');
       }
+    } else if (!typeParts.length && !dateText && head) {
+      // The site dropped both captions: a stale header would keep showing a date
+      // and a type the card no longer has, so remove it and unhide the originals
+      head.remove();
+      badges?.removeAttribute('data-ztu-replaced');
+      date?.removeAttribute('data-ztu-replaced');
     }
 
     // Teachers: the site shows one name and hides the rest behind a "Показати всіх"
@@ -1518,8 +1528,12 @@
       }
       teacher.setAttribute('data-ztu-replaced', '');
       info.querySelector('.show-more')?.setAttribute('data-ztu-replaced', '');
-    } else if (tutor) {
-      tutor.remove();
+    } else {
+      // No fold to show: give the site's own teacher line and its link back,
+      // they stay hidden while the fold stands in for them
+      if (tutor) tutor.remove();
+      teacher?.removeAttribute('data-ztu-replaced');
+      info.querySelector('.show-more')?.removeAttribute('data-ztu-replaced');
     }
 
     // Score: the number and ECTS letter come from the ring's label, the word below it
@@ -1552,6 +1566,8 @@
         score.setAttribute('aria-label', graded ? `Оцінка ${num}${letter ? ` (${letter})` : ''}${word ? `, ${word}` : ''}` : 'Оцінки ще немає');
         chart.setAttribute('data-ztu-replaced', '');
       }
+    } else {
+      upper.querySelector(':scope > .ztu-grade-score')?.remove();
     }
 
     // Footer: the approval status keeps the bottom line of the card to itself
