@@ -1480,6 +1480,18 @@
         ok.innerHTML = ICON_CHECK;
         ok.append(/погоджено/i.test(agreedText) ? 'Оцінку погоджено' : agreedText);
         foot.append(ok);
+        // The site's cancel button sits inside the hidden ".agreed" span and keeps its
+        // handler and its agreement id there, so the mirror button replays its click.
+        const siteCancel = card.querySelector('.cancel-agreement');
+        if (siteCancel) {
+          const undo = document.createElement('button');
+          undo.type = 'button';
+          undo.className = 'ztu-grade-foot__undo';
+          undo.textContent = 'Скасувати';
+          undo.setAttribute('aria-label', 'Скасувати погодження оцінки');
+          undo.addEventListener('click', () => siteCancel.click());
+          foot.append(undo);
+        }
       }
       if (dateText) {
         const when = document.createElement('span');

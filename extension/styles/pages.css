@@ -1554,6 +1554,33 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__d
   margin-left: auto;
 }
 
+/* Cancel an approved grade: the site renders a bare "X" inside ".agreed", which the
+   rebuilt footer replaces with the status text, so the control comes back here.
+   Neutral at rest so the status stays the loudest thing in the footer, red on hover
+   because the click withdraws the student's own approval. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__undo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px !important;
+  min-height: 0 !important;
+  border: 1px solid var(--ztu-border) !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  font-family: inherit !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  cursor: pointer;
+  transition: color var(--ztu-dur-fast) var(--ztu-ease), border-color var(--ztu-dur-fast) var(--ztu-ease), background-color var(--ztu-dur-fast) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__undo:hover {
+  border-color: var(--ztu-red) !important;
+  background: var(--ztu-red-soft) !important;
+  color: var(--ztu-red-ink) !important;
+}
+
 /* --------------------------------------------------------------------------
    5. ELECTIVE CHOICE (/student/elective-choice): Clear Scannable Layout
    -------------------------------------------------------------------------- */
