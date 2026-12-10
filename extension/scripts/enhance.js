@@ -1396,8 +1396,22 @@
   const GRADE_TYPE_SHORT = new Map([['диференційований залік', 'Диф. залік']]);
   const ICON_CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  // Sits inline after the teacher name, so it matches that line, not the page controls
+  const ICON_CHEVRON_SMALL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
   const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+
+  // The site renders each teacher in the modal list as "- Прізвище Ім'я По батькові"
+  const teacherNameOf = (el) => textOf(el).replace(/^[\s\-–—•]+/, '').trim();
+
+  // Everyone but the main teacher, deduplicated: the modal list repeats the main one
+  const otherTeachers = (card, main) => {
+    const mainName = teacherNameOf(main).toLowerCase();
+    const names = [...card.querySelectorAll('.teacher-modal li')].map(teacherNameOf).filter(Boolean);
+    return names.filter(
+      (name, index) => name.toLowerCase() !== mainName && names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
+    );
+  };
 
   const rebuildGradeCard = (card) => {
     const upper = card.querySelector('.upper');
@@ -1454,6 +1468,52 @@
         head.append(when);
         date.setAttribute('data-ztu-replaced', '');
       }
+    }
+
+    // Teachers: the site shows one name and hides the rest behind a "Показати всіх"
+    // link and a modal. The card keeps the main name in place and folds the rest
+    // behind an arrow, in smaller type, so a card still reads as one teacher.
+    const teacher = info.querySelector('.info__teacher');
+    const others = teacher ? otherTeachers(card, teacher) : [];
+    const teacherKey = `${textOf(teacher)}|${others.join('|')}`;
+    let tutor = info.querySelector(':scope > .ztu-grade-teacher');
+    if (teacher && others.length) {
+      if (!tutor || tutor.dataset.key !== teacherKey) {
+        if (!tutor) {
+          tutor = document.createElement('div');
+          tutor.className = 'ztu-grade-teacher';
+          teacher.after(tutor);
+        }
+        tutor.dataset.key = teacherKey;
+        tutor.replaceChildren();
+        const main = document.createElement('span');
+        main.className = 'info__teacher ztu-grade-teacher__name';
+        main.textContent = textOf(teacher);
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'ztu-grade-teacher__toggle';
+        toggle.innerHTML = ICON_CHEVRON_SMALL;
+        const rest = document.createElement('div');
+        rest.className = 'ztu-grade-teachers';
+        rest.textContent = others.join(', ');
+        rest.hidden = true;
+        if (teacher.id) {
+          rest.id = `ztu-teachers-${teacher.id.replace(/^teacher-name-/, '')}`;
+          toggle.setAttribute('aria-controls', rest.id);
+        }
+        const setState = (open) => {
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Згорнути список викладачів' : 'Показати всіх викладачів');
+          rest.hidden = !open;
+        };
+        setState(false);
+        toggle.addEventListener('click', () => setState(toggle.getAttribute('aria-expanded') !== 'true'));
+        tutor.append(main, toggle, rest);
+      }
+      teacher.setAttribute('data-ztu-replaced', '');
+      info.querySelector('.show-more')?.setAttribute('data-ztu-replaced', '');
+    } else if (tutor) {
+      tutor.remove();
     }
 
     // Score: the number and ECTS letter come from the ring's label, the word below it

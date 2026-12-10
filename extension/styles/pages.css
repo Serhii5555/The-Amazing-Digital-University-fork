@@ -1587,6 +1587,56 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-date sv
   flex-shrink: 0;
 }
 
+/* Extra teachers: the site kept everyone but the main name behind a "Показати всіх"
+   link and a modal. An arrow after the name opens the rest in place, in smaller
+   muted type: those colleagues are not the ones the card is about. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 4px;
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__name {
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: var(--ztu-radius-tag) !important;
+  background: transparent !important;
+  color: var(--ztu-ink-secondary) !important;
+  cursor: pointer;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle:hover {
+  background: var(--ztu-surface-subtle) !important;
+  color: var(--ztu-blue) !important;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle svg {
+  transition: transform var(--ztu-dur-fast) var(--ztu-ease);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teacher__toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-teachers {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ztu-ink-secondary);
+}
+
 /* Cancel an approved grade: the site renders a bare "X" inside ".agreed", which the
    rebuilt footer replaces with the status text, so the control comes back here.
    Neutral at rest so the status stays the loudest thing in the footer, red on hover
