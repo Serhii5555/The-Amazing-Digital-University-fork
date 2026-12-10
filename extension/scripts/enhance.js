@@ -1391,6 +1391,9 @@
   // The site's own nodes are only hidden (never moved or removed), so its scripts
   // ("show all teachers", modals) keep working on them.
   const GRADE_TYPE_NOISE = /^навчальна дисципліна$/i;
+  // The header shares its one line with the exam date, so the site's longest assessment
+  // name ships in the short form students already use. The full label stays in the title.
+  const GRADE_TYPE_SHORT = new Map([['диференційований залік', 'Диф. залік']]);
   const ICON_CHECK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
   const ICON_CALENDAR = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
@@ -1434,9 +1437,12 @@
           if (index) line.append(' · ');
           const span = document.createElement('span');
           if (p.selective) span.className = 'ztu-grade-type__sel';
-          span.textContent = p.text;
+          span.textContent = GRADE_TYPE_SHORT.get(p.text.toLowerCase()) || p.text;
           line.append(span);
         });
+        // The header is one line at every width, so a long type is cut with an ellipsis
+        // and the full text stays reachable on hover instead of pushing the date away.
+        line.title = typeParts.map((p) => p.text).join(' · ');
         head.append(line);
         badges.setAttribute('data-ztu-replaced', '');
       }

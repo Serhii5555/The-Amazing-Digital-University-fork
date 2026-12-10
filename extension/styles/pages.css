@@ -1551,21 +1551,34 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__o
 }
 
 /* Card header row: type line on the left, exam date on the right. The date moved up
-   from the footer, where it shared a line with the approval status and wrapped. */
+   from the footer, where it shared a line with the approval status and wrapped.
+   One row at every width: the type is cut with an ellipsis (full text on hover)
+   rather than the date breaking onto a line of its own. */
 html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 10px;
+  min-width: 0;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-head .ztu-grade-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-date {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 5px;
   margin-left: auto;
   font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--ztu-ink-secondary);
   font-variant-numeric: tabular-nums;
 }
