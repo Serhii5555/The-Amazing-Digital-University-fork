@@ -1550,8 +1550,28 @@ html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__o
   color: var(--ztu-green-ink);
 }
 
-html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-foot__date {
+/* Card header row: type line on the left, exam date on the right. The date moved up
+   from the footer, where it shared a line with the approval status and wrapped. */
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ztu-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ztu-enabled="true"] .session-block #pointsContainer .ztu-grade-date svg {
+  flex-shrink: 0;
 }
 
 /* Cancel an approved grade: the site renders a bare "X" inside ".agreed", which the

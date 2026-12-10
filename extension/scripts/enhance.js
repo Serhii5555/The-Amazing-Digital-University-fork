@@ -1404,26 +1404,49 @@
 
     // Type line: "Залік · Вибіркова" (the generic "Навчальна дисципліна" says nothing)
     const badges = info.querySelector('.badges');
-    if (badges && !info.querySelector(':scope > .ztu-grade-type')) {
-      const parts = [...badges.querySelectorAll('.form-control-span, .edu-component, .bg-mandarine, .is-selective')]
-        .filter((el) => !el.parentElement.closest('.form-control-span, .edu-component, .bg-mandarine, .is-selective'))
-        .map((el) => ({ text: textOf(el), selective: el.classList.contains('is-selective') }))
-        .filter((p) => p.text && !GRADE_TYPE_NOISE.test(p.text));
-      const seen = new Set();
-      const line = document.createElement('div');
-      line.className = 'ztu-grade-type';
-      parts.forEach((p) => {
-        if (seen.has(p.text)) return;
-        seen.add(p.text);
-        if (line.childNodes.length) line.append(' · ');
-        const span = document.createElement('span');
-        if (p.selective) span.className = 'ztu-grade-type__sel';
-        span.textContent = p.text;
-        line.append(span);
-      });
-      if (line.childNodes.length) {
-        badges.before(line);
+    const typeParts = badges
+      ? [...badges.querySelectorAll('.form-control-span, .edu-component, .bg-mandarine, .is-selective')]
+          .filter((el) => !el.parentElement.closest('.form-control-span, .edu-component, .bg-mandarine, .is-selective'))
+          .map((el) => ({ text: textOf(el), selective: el.classList.contains('is-selective') }))
+          .filter((p) => p.text && !GRADE_TYPE_NOISE.test(p.text))
+          .filter((p, index, all) => all.findIndex((other) => other.text === p.text) === index)
+      : [];
+
+    // Header: the type line and the exam date are captions above the discipline name.
+    // The date used to share the footer line with the approval status and wrapped away
+    // from it on narrow cards, where the two had nothing to do with each other.
+    const date = card.querySelector('.date-control, .date-block');
+    const dateText = textOf(date).replace(/\s*\/\s*/, ', ');
+    const headKey = `${typeParts.map((p) => p.text).join('|')}|${dateText}`;
+    let head = card.querySelector(':scope > .ztu-grade-head');
+    if ((typeParts.length || dateText) && (!head || head.dataset.key !== headKey)) {
+      if (!head) {
+        head = document.createElement('div');
+        head.className = 'ztu-grade-head';
+        card.prepend(head);
+      }
+      head.dataset.key = headKey;
+      head.replaceChildren();
+      if (typeParts.length) {
+        const line = document.createElement('div');
+        line.className = 'ztu-grade-type';
+        typeParts.forEach((p, index) => {
+          if (index) line.append(' · ');
+          const span = document.createElement('span');
+          if (p.selective) span.className = 'ztu-grade-type__sel';
+          span.textContent = p.text;
+          line.append(span);
+        });
+        head.append(line);
         badges.setAttribute('data-ztu-replaced', '');
+      }
+      if (dateText) {
+        const when = document.createElement('div');
+        when.className = 'ztu-grade-date';
+        when.innerHTML = ICON_CALENDAR;
+        when.append(dateText);
+        head.append(when);
+        date.setAttribute('data-ztu-replaced', '');
       }
     }
 
@@ -1459,53 +1482,44 @@
       }
     }
 
-    // Footer: agreed status and date in one line, pinned to the bottom of the card
+    // Footer: the approval status keeps the bottom line of the card to itself
     const agreed = card.querySelector('.agreed');
-    const date = card.querySelector('.date-control, .date-block');
     const agreedText = textOf(agreed);
-    const dateText = textOf(date).replace(/\s*\/\s*/, ', ');
-    const footKey = `${agreedText}|${dateText}`;
     let foot = card.querySelector(':scope > .ztu-grade-foot');
-    if ((agreedText || dateText) && (!foot || foot.dataset.key !== footKey)) {
+    if (agreedText && (!foot || foot.dataset.key !== agreedText)) {
       if (!foot) {
         foot = document.createElement('div');
         foot.className = 'ztu-grade-foot';
         card.append(foot);
       }
-      foot.dataset.key = footKey;
-      foot.innerHTML = '';
-      if (agreedText) {
-        const ok = document.createElement('span');
-        ok.className = 'ztu-grade-foot__ok';
-        ok.innerHTML = ICON_CHECK;
-        ok.append(/погоджено/i.test(agreedText) ? 'Оцінку погоджено' : agreedText);
-        foot.append(ok);
-        // The site's cancel button sits inside the hidden ".agreed" span and keeps its
-        // handler and its agreement id there, so the mirror button replays its click.
-        const siteCancel = card.querySelector('.cancel-agreement');
-        if (siteCancel) {
-          const undo = document.createElement('button');
-          undo.type = 'button';
-          undo.className = 'ztu-grade-foot__undo';
-          undo.textContent = 'Скасувати';
-          undo.setAttribute('aria-label', 'Скасувати погодження оцінки');
-          undo.addEventListener('click', () => siteCancel.click());
-          foot.append(undo);
-        }
-      }
-      if (dateText) {
-        const when = document.createElement('span');
-        when.className = 'ztu-grade-foot__date';
-        when.innerHTML = ICON_CALENDAR;
-        when.append(dateText);
-        foot.append(when);
+      foot.dataset.key = agreedText;
+      foot.replaceChildren();
+      const ok = document.createElement('span');
+      ok.className = 'ztu-grade-foot__ok';
+      ok.innerHTML = ICON_CHECK;
+      ok.append(/погоджено/i.test(agreedText) ? 'Оцінку погоджено' : agreedText);
+      foot.append(ok);
+      // The site's cancel button sits inside the hidden ".agreed" span and keeps its
+      // handler and its agreement id there, so the mirror button replays its click.
+      const siteCancel = card.querySelector('.cancel-agreement');
+      if (siteCancel) {
+        const undo = document.createElement('button');
+        undo.type = 'button';
+        undo.className = 'ztu-grade-foot__undo';
+        undo.textContent = 'Скасувати';
+        undo.setAttribute('aria-label', 'Скасувати погодження оцінки');
+        undo.addEventListener('click', () => siteCancel.click());
+        foot.append(undo);
       }
       if (agreed) agreed.setAttribute('data-ztu-replaced', '');
-      if (date) date.setAttribute('data-ztu-replaced', '');
       const agreedBlock = card.querySelector('.agreed-block');
       if (agreedBlock && ![...agreedBlock.children].some((c) => !c.hasAttribute('data-ztu-replaced'))) {
         agreedBlock.setAttribute('data-ztu-replaced', '');
       }
+    } else if (!agreedText && foot) {
+      // The site dropped the agreement (its own cancel did go through): a stale
+      // "Оцінку погоджено" with a dead button would be worse than no line at all
+      foot.remove();
     }
   };
 
